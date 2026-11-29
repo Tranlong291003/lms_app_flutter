@@ -106,6 +106,7 @@ Danh sách là điểm bắt đầu, không phải giới hạn: bổ sung compo
 - [x] Chuyển ba form dialog bài học, câu hỏi và quiz của mentor sang `AppAlertDialog`, `AppTextField`, `AppButton`, `AppText` và token khoảng cách; chưa kiểm tra thao tác thực tế. Dashboard mentor chưa hoàn tất.
 - [x] Chuyển `QuestionListDialog` và các hộp thoại liên quan sang component dialog, button, card và list dùng chung; chưa kiểm tra thao tác thực tế.
 - [x] Chuyển button và text trong `CustomDialog`, `EmptyStateWidget` sang core; các màn hình đang dùng helper này kế thừa thay đổi. Chưa kiểm tra giao diện thực tế.
+- [x] Chuyển `LanguageScreen` và `SecurityScreen` sang screen, app bar, card, text và status dùng chung; chưa kiểm tra giao diện thực tế. Nhóm cài đặt còn các màn hình khác.
 
 ## Sử dụng core UI
 

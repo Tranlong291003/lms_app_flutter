@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/config/app_router.dart';
-import 'package:lms/apps/utils/customAppBar.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
-import 'package:lms/apps/utils/status_chip.dart';
 
 /// Màn hình bảo mật tài khoản.
 ///
@@ -31,11 +30,7 @@ class SecurityScreen extends StatelessWidget {
       'Thiết bị đã đăng nhập',
       'Xem và quản lý các thiết bị đã đăng nhập',
     ),
-    (
-      Icons.history,
-      'Lịch sử đăng nhập',
-      'Xem lịch sử đăng nhập gần đây',
-    ),
+    (Icons.history, 'Lịch sử đăng nhập', 'Xem lịch sử đăng nhập gần đây'),
     (
       Icons.visibility_outlined,
       'Quyền truy cập dữ liệu',
@@ -45,8 +40,11 @@ class SecurityScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: const CustomAppBar(title: 'Bảo mật', showBack: true),
+    return AppScreen(
+      safeArea: false,
+      appBar: const AppAppBar(
+        title: AppText('Bảo mật', variant: AppTextVariant.titleLarge),
+      ),
       body: ListView(
         // Cộng thêm vùng an toàn đáy: mục cuối từng nằm dưới home indicator.
         padding: listPaddingWithBottomInset(context),
@@ -58,8 +56,7 @@ class SecurityScreen extends StatelessWidget {
             icon: Icons.lock_outline,
             title: 'Đổi mật khẩu',
             subtitle: 'Cập nhật mật khẩu của bạn',
-            onTap: () =>
-                Navigator.pushNamed(context, AppRouter.changePassword),
+            onTap: () => Navigator.pushNamed(context, AppRouter.changePassword),
           ),
 
           for (final (icon, title, subtitle) in _comingSoon)
@@ -89,12 +86,10 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(
-        top: AppSpacing.lg,
-        bottom: AppSpacing.md,
-      ),
-      child: Text(
+      padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.md),
+      child: AppText(
         title,
+        variant: AppTextVariant.titleMedium,
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.bold,
           color: Theme.of(context).colorScheme.primary,
@@ -131,8 +126,9 @@ class _SecurityOption extends StatelessWidget {
 
     final accent = isDestructive ? scheme.error : scheme.primary;
 
-    return Card(
+    return AppCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: EdgeInsets.zero,
       child: InkWell(
         onTap: onTap,
         borderRadius: AppRadius.borderLg,
@@ -149,9 +145,7 @@ class _SecurityOption extends StatelessWidget {
                 ),
                 child: Icon(
                   icon,
-                  color: isAvailable
-                      ? accent
-                      : scheme.onSurfaceVariant,
+                  color: isAvailable ? accent : scheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(width: AppSpacing.lg),
@@ -159,24 +153,28 @@ class _SecurityOption extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       title,
+                      variant: AppTextVariant.titleMedium,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w500,
-                        color: isAvailable && !isDestructive
-                            ? null
-                            : (isDestructive
-                                  ? scheme.error
-                                  : scheme.onSurfaceVariant),
+                        color:
+                            isAvailable && !isDestructive
+                                ? null
+                                : (isDestructive
+                                    ? scheme.error
+                                    : scheme.onSurfaceVariant),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
-                    Text(
+                    AppText(
                       subtitle,
+                      variant: AppTextVariant.bodySmall,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: isDestructive
-                            ? scheme.error.withValues(alpha: 0.85)
-                            : scheme.onSurfaceVariant,
+                        color:
+                            isDestructive
+                                ? scheme.error.withValues(alpha: 0.85)
+                                : scheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -190,7 +188,7 @@ class _SecurityOption extends StatelessWidget {
                   color: scheme.onSurfaceVariant,
                 )
               else
-                const StatusChip(
+                const AppStatusChip(
                   label: 'Sắp ra mắt',
                   tone: StatusTone.neutral,
                   showDot: false,

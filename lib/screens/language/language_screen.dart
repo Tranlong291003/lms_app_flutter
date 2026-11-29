@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_dimens.dart';
-import 'package:lms/apps/utils/customAppBar.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 
 /// Màn hình chọn ngôn ngữ.
 ///
@@ -23,36 +23,39 @@ class LanguageScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Scaffold(
-      appBar: const CustomAppBar(title: 'Ngôn ngữ', showBack: true),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Card(
-            child: ClipRRect(
-              borderRadius: AppRadius.borderLg,
-              child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.lg,
-                  vertical: AppSpacing.sm,
+    return AppScreen(
+      appBar: const AppAppBar(
+        title: AppText('Ngôn ngữ', variant: AppTextVariant.titleLarge),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: AppCard(
+          padding: EdgeInsets.zero,
+          child: ClipRRect(
+            borderRadius: AppRadius.borderLg,
+            child: AppListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
+              ),
+              title: AppText(
+                'Tiếng Việt',
+                variant: AppTextVariant.titleMedium,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
                 ),
-                title: Text(
-                  'Tiếng Việt',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: Text(
-                  'Ngôn ngữ duy nhất hiện được hỗ trợ',
-                  style: theme.textTheme.bodySmall,
-                ),
-                leading: const Text('🇻🇳', style: TextStyle(fontSize: 28)),
-                // Chỉ có một lựa chọn nên hiện dấu chọn thay vì nút radio có
-                // thể bấm — nút bấm được mà không đổi gì sẽ gây hiểu sai.
-                trailing: Icon(
-                  Icons.check_circle_rounded,
-                  color: colorScheme.primary,
-                ),
+              ),
+              subtitle: AppText(
+                'Ngôn ngữ duy nhất hiện được hỗ trợ',
+                variant: AppTextVariant.bodySmall,
+                style: theme.textTheme.bodySmall,
+              ),
+              leading: const AppText('🇻🇳', style: TextStyle(fontSize: 28)),
+              // Chỉ có một lựa chọn nên hiện dấu chọn thay vì nút radio có
+              // thể bấm — nút bấm được mà không đổi gì sẽ gây hiểu sai.
+              trailing: Icon(
+                Icons.check_circle_rounded,
+                color: colorScheme.primary,
               ),
             ),
           ),
