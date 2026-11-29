@@ -157,29 +157,33 @@ class ApiConfig {
 
   /// Helper method để nối URL với đường dẫn ảnh
   static String getImageUrl(String? imagePath) {
-    if (imagePath == null || imagePath.isEmpty) {
+    if (imagePath == null || imagePath.trim().isEmpty) {
       return "";
     }
 
+    final normalizedPath = imagePath.trim().replaceAll('\\', '/');
+
     // Nếu đã là URL đầy đủ, trả về nguyên bản
-    if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+    if (normalizedPath.startsWith('http://') || normalizedPath.startsWith('https://')) {
       // Không đi qua server proxy nếu là placeholder.com
-      if (imagePath.contains('placeholder.com')) {
+      if (normalizedPath.contains('placeholder.com')) {
         return "";
       }
-      return imagePath;
+      return normalizedPath;
     }
 
+    if (normalizedPath.startsWith('//')) return 'https:$normalizedPath';
+
     // Đảm bảo imagePath không bắt đầu bằng / nếu baseUrl đã kết thúc bằng /
-    if (imagePath.startsWith('/') && baseUrl.endsWith('/')) {
-      return baseUrl + imagePath.substring(1);
+    if (normalizedPath.startsWith('/') && baseUrl.endsWith('/')) {
+      return baseUrl + normalizedPath.substring(1);
     }
 
     // Đảm bảo có dấu / giữa baseUrl và imagePath
-    if (!imagePath.startsWith('/') && !baseUrl.endsWith('/')) {
-      return "$baseUrl/$imagePath";
+    if (!normalizedPath.startsWith('/') && !baseUrl.endsWith('/')) {
+      return "$baseUrl/$normalizedPath";
     }
 
-    return baseUrl + imagePath;
+    return baseUrl + normalizedPath;
   }
 }
