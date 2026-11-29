@@ -175,6 +175,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                       ReviewsTab(
                         courseId: detail.courseId,
                         hasBottomBar: hasBottomBar,
+                        isEnrolled: _isEnrolled == true,
                       ),
                     ],
                   ),

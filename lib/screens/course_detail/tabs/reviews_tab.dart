@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/api_config.dart';
+import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/config/app_theme.dart';
 import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/reviews/review_cubit.dart';
@@ -11,11 +12,13 @@ import 'package:lms/screens/login/cubit/auth_cubit.dart';
 class ReviewsTab extends StatefulWidget {
   final int courseId;
   final bool hasBottomBar;
+  final bool isEnrolled;
 
   const ReviewsTab({
     super.key,
     required this.courseId,
     this.hasBottomBar = false,
+    this.isEnrolled = false,
   });
 
   @override
@@ -26,7 +29,6 @@ class _ReviewsTabState extends State<ReviewsTab> {
   @override
   void initState() {
     super.initState();
-    // Load reviews when entering the tab
     context.read<ReviewCubit>().loadCourseReviews(widget.courseId);
   }
 
@@ -35,13 +37,11 @@ class _ReviewsTabState extends State<ReviewsTab> {
     Review? review,
     required ReviewCubit reviewCubit,
   }) {
-    final userUid = context.read<AuthCubit>().state.userId;
-    if (userUid == null || userUid.isEmpty) return;
-
-    final TextEditingController commentController = TextEditingController(
+    final userUid = context.read<AuthCubit>().state.userId ?? '';
+    int rating = review?.rating ?? 5;
+    final commentController = TextEditingController(
       text: review?.comment ?? '',
     );
-    int rating = review?.rating ?? 5;
 
     showDialog(
       context: context,
@@ -62,7 +62,7 @@ class _ReviewsTabState extends State<ReviewsTab> {
                           return AppIconButton(
                             size: AppSize.large,
                             icon: Icon(
-                              index < rating ? Icons.star : Icons.star_border,
+                              index < rating ? Icons.star_rounded : Icons.star_border_rounded,
                               color: AppColors.of(context).warning,
                             ),
                             onPressed: () {
@@ -73,7 +73,7 @@ class _ReviewsTabState extends State<ReviewsTab> {
                           );
                         }),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpacing.lg),
                       AppTextField(
                         controller: commentController,
                         decoration: const InputDecoration(
@@ -127,7 +127,10 @@ class _ReviewsTabState extends State<ReviewsTab> {
       context: context,
       builder:
           (context) => AppAlertDialog(
-            title: const AppText('Xác nhận xóa', variant: AppTextVariant.titleLarge),
+            title: const AppText(
+              'Xác nhận xóa',
+              variant: AppTextVariant.titleLarge,
+            ),
             content: const AppText('Bạn có chắc chắn muốn xóa đánh giá này?'),
             actions: [
               AppButton.label(
@@ -152,18 +155,23 @@ class _ReviewsTabState extends State<ReviewsTab> {
     );
   }
 
+  String _formatDate(DateTime date) {
+    final day = date.day.toString().padLeft(2, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    return '$day/$month/${date.year}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final userUid = context.read<AuthCubit>().state.userId;
+    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
 
     return BlocBuilder<ReviewCubit, ReviewState>(
       builder: (context, state) {
-        if (state is ReviewInitial) {
-          return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.mentors));
-        }
-
-        if (state is ReviewLoading) {
-          return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.mentors));
+        if (state is ReviewInitial || state is ReviewLoading) {
+          return const AppScreenPadding(
+            child: AppLoadingState(variant: AppLoadingVariant.reviews),
+          );
         }
 
         if (state is ReviewError) {
@@ -193,179 +201,216 @@ class _ReviewsTabState extends State<ReviewsTab> {
                 ),
           );
 
-          final showReviewButton = userReview.reviewId == -1;
-          final headerCount = showReviewButton ? 1 : 0;
-          final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+          if (reviews.isEmpty) {
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: widget.hasBottomBar ? bottomInset + 80 : bottomInset,
+              ),
+              child: AppEmptyState(
+                icon: Icons.rate_review_outlined,
+                title: 'Chưa có đánh giá nào',
+                message:
+                    widget.isEnrolled
+                        ? 'Hãy là người đầu tiên chia sẻ cảm nhận về khoá học này.'
+                        : 'Các đánh giá từ học viên đã tham gia sẽ xuất hiện tại đây.',
+                actionLabel: widget.isEnrolled ? 'Đánh giá khóa học' : null,
+                onAction:
+                    widget.isEnrolled
+                        ? () => _showReviewDialog(
+                          context,
+                          reviewCubit: context.read<ReviewCubit>(),
+                        )
+                        : null,
+              ),
+            );
+          }
+
+          final showReviewButton =
+              widget.isEnrolled && userReview.reviewId == -1;
+          final headerItems = <Widget>[
+            _ReviewSummaryCard(reviews: reviews),
+            if (showReviewButton) ...[
+              const SizedBox(height: AppSpacing.md),
+              AppButton.label(
+                fullWidth: true,
+                onPressed:
+                    () => _showReviewDialog(
+                      context,
+                      reviewCubit: context.read<ReviewCubit>(),
+                    ),
+                icon: const Icon(Icons.rate_review_outlined),
+                label: 'Viết đánh giá của bạn',
+              ),
+            ],
+            const SizedBox(height: AppSpacing.lg),
+          ];
 
           return ListView.builder(
             padding: EdgeInsets.fromLTRB(
-              16,
-              16,
-              16,
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.lg,
               widget.hasBottomBar ? bottomInset + 96 : bottomInset + 24,
             ),
-            itemCount: reviews.length + headerCount,
+            itemCount: reviews.length + 1,
             itemBuilder: (context, index) {
-              if (showReviewButton && index == 0) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: AppButton.label(
-                    fullWidth: true,
-                    onPressed:
-                        () => _showReviewDialog(
-                          context,
-                          reviewCubit: context.read<ReviewCubit>(),
-                        ),
-                    icon: const Icon(Icons.rate_review),
-                    label: 'Đánh giá khóa học',
-                  ),
+              if (index == 0) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: headerItems,
                 );
               }
 
-              final review = reviews[index - headerCount];
-                    final isCurrentUserReview = review.userUid == userUid;
-                    final avatarUrl =
-                        review.userAvatarUrl.isNotEmpty
-                            ? (review.userAvatarUrl.startsWith('http')
-                                ? review.userAvatarUrl
-                                : ApiConfig.getImageUrl(review.userAvatarUrl))
-                            : 'https://www.gravatar.com/avatar/?d=mp';
+              final review = reviews[index - 1];
+              final isCurrentUserReview = review.userUid == userUid;
+              final avatarUrl =
+                  review.userAvatarUrl.isNotEmpty
+                      ? (review.userAvatarUrl.startsWith('http')
+                          ? review.userAvatarUrl
+                          : ApiConfig.getImageUrl(review.userAvatarUrl))
+                      : 'https://www.gravatar.com/avatar/?d=mp';
 
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 16),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          CircleAvatar(
+                            radius: 20,
+                            backgroundColor: Theme.of(
+                              context,
+                            ).colorScheme.primary.withValues(alpha: 0.12),
+                            backgroundImage: NetworkImage(avatarUrl),
+                            onBackgroundImageError: (_, __) {},
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                CircleAvatar(
-                                  radius: 20,
-                                  backgroundColor: Theme.of(
-                                    context,
-                                  ).colorScheme.primary.withValues(alpha: 0.12),
-                                  backgroundImage: NetworkImage(avatarUrl),
-                                  onBackgroundImageError: (_, __) {},
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: AppText(
                                         review.userName,
+                                        variant: AppTextVariant.titleSmall,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
-                                      const SizedBox(height: 4),
-                                      Row(
+                                    ),
+                                    if (isCurrentUserReview) ...[
+                                      const SizedBox(width: AppSpacing.sm),
+                                      const AppStatusChip(
+                                        label: 'Của bạn',
+                                        tone: StatusTone.info,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                const SizedBox(height: AppSpacing.xs),
+                                Row(
+                                  children: [
+                                    ...List.generate(5, (starIndex) {
+                                      return Icon(
+                                        starIndex < review.rating
+                                            ? Icons.star_rounded
+                                            : Icons.star_border_rounded,
+                                        color: AppColors.of(context).warning,
+                                        size: 16,
+                                      );
+                                    }),
+                                    const SizedBox(width: AppSpacing.sm),
+                                    AppText(
+                                      _formatDate(review.createdAt),
+                                      variant: AppTextVariant.bodySmall,
+                                      style: TextStyle(
+                                        color:
+                                            Theme.of(
+                                              context,
+                                            ).colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (isCurrentUserReview)
+                            PopupMenuButton<String>(
+                              icon: const Icon(Icons.more_vert),
+                              onSelected: (value) {
+                                if (value == 'edit') {
+                                  _showReviewDialog(
+                                    context,
+                                    review: review,
+                                    reviewCubit: context.read<ReviewCubit>(),
+                                  );
+                                } else if (value == 'delete') {
+                                  _showDeleteConfirmation(
+                                    context,
+                                    review: review,
+                                    reviewCubit: context.read<ReviewCubit>(),
+                                  );
+                                }
+                              },
+                              itemBuilder:
+                                  (context) => [
+                                    const PopupMenuItem(
+                                      value: 'edit',
+                                      child: Row(
                                         children: [
-                                          ...List.generate(5, (index) {
-                                            return Icon(
-                                              index < review.rating
-                                                  ? Icons.star
-                                                  : Icons.star_border,
-                                              color:
-                                                  AppColors.of(context).warning,
-                                              size: 16,
-                                            );
-                                          }),
+                                          Icon(Icons.edit, size: 20),
+                                          SizedBox(width: 8),
+                                          Text('Chỉnh sửa'),
+                                        ],
+                                      ),
+                                    ),
+                                    PopupMenuItem(
+                                      value: 'delete',
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            Icons.delete,
+                                            size: 20,
+                                            color: AppColors.of(context).error,
+                                          ),
                                           const SizedBox(width: 8),
                                           Text(
-                                            review.createdAt.toString().split(
-                                              ' ',
-                                            )[0],
+                                            'Xóa',
                                             style: TextStyle(
                                               color:
-                                                  AppColors.of(context).neutral,
-                                              fontSize: 12,
+                                                  AppColors.of(context).error,
                                             ),
                                           ),
                                         ],
                                       ),
-                                    ],
-                                  ),
-                                ),
-                                if (isCurrentUserReview)
-                                  PopupMenuButton<String>(
-                                    icon: const Icon(Icons.more_vert),
-                                    onSelected: (value) {
-                                      if (value == 'edit') {
-                                        _showReviewDialog(
-                                          context,
-                                          review: review,
-                                          reviewCubit:
-                                              context.read<ReviewCubit>(),
-                                        );
-                                      } else if (value == 'delete') {
-                                        _showDeleteConfirmation(
-                                          context,
-                                          review: review,
-                                          reviewCubit:
-                                              context.read<ReviewCubit>(),
-                                        );
-                                      }
-                                    },
-                                    itemBuilder:
-                                        (context) => [
-                                          const PopupMenuItem(
-                                            value: 'edit',
-                                            child: Row(
-                                              children: [
-                                                Icon(Icons.edit, size: 20),
-                                                SizedBox(width: 8),
-                                                Text('Chỉnh sửa'),
-                                              ],
-                                            ),
-                                          ),
-                                          PopupMenuItem(
-                                            value: 'delete',
-                                            child: Row(
-                                              children: [
-                                                Icon(
-                                                  Icons.delete,
-                                                  size: 20,
-                                                  color:
-                                                      AppColors.of(
-                                                        context,
-                                                      ).error,
-                                                ),
-                                                SizedBox(width: 8),
-                                                Text(
-                                                  'Xóa',
-                                                  style: TextStyle(
-                                                    color:
-                                                        AppColors.of(
-                                                          context,
-                                                        ).error,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                  ),
-                              ],
+                                    ),
+                                  ],
                             ),
-                            if (review.comment.isNotEmpty) ...[
-                              const SizedBox(height: 12),
-                              Text(
-                                review.comment,
-                                style: const TextStyle(fontSize: 14),
-                              ),
-                            ],
-                          ],
-                        ),
+                        ],
                       ),
-                    );
-                  },
-                );
-              }
+                      if (review.comment.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        AppText(
+                          review.comment,
+                          variant: AppTextVariant.bodyMedium,
+                          style: const TextStyle(height: 1.45),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        }
 
         return const SizedBox.shrink();
       },
@@ -373,94 +418,112 @@ class _ReviewsTabState extends State<ReviewsTab> {
   }
 }
 
-class _ReviewCard extends StatelessWidget {
-  final Review review;
-  static const String defaultAvatarAsset = 'assets/images/default_avatar.png';
-  static const String defaultAvatarNet =
-      'https://www.gravatar.com/avatar/?d=mp';
+class _ReviewSummaryCard extends StatelessWidget {
+  const _ReviewSummaryCard({required this.reviews});
 
-  const _ReviewCard({required this.review});
+  final List<Review> reviews;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final avatarUrl =
-        (review.userAvatarUrl.isNotEmpty)
-            ? (review.userAvatarUrl.startsWith('http')
-                ? review.userAvatarUrl
-                : ApiConfig.getImageUrl(review.userAvatarUrl))
-            : defaultAvatarNet;
-    return Card(
-      margin: EdgeInsets.zero,
-      elevation: 1,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CircleAvatar(
-                  radius: 20,
-                  backgroundColor: Theme.of(
-                    context,
-                  ).colorScheme.primary.withValues(alpha: 0.12),
-                  backgroundImage: NetworkImage(avatarUrl),
-                  onBackgroundImageError: (_, __) {},
+    final colors = Theme.of(context).colorScheme;
+    final semantic = AppColors.of(context);
+    final total = reviews.length;
+    final avg =
+        total == 0
+            ? 0.0
+            : reviews.fold<int>(0, (sum, r) => sum + r.rating) / total;
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest.withValues(alpha: 0.45),
+        borderRadius: AppRadius.borderLg,
+        border: Border.all(
+          color: colors.outlineVariant.withValues(alpha: 0.45),
+        ),
+      ),
+      child: Row(
+        children: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppText(
+                avg.toStringAsFixed(1),
+                variant: AppTextVariant.displayLarge,
+                style: const TextStyle(
+                  fontSize: 36,
+                  fontWeight: FontWeight.bold,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: List.generate(5, (i) {
+                  return Icon(
+                    i < avg.round()
+                        ? Icons.star_rounded
+                        : Icons.star_border_rounded,
+                    size: 16,
+                    color: semantic.warning,
+                  );
+                }),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              AppText(
+                '$total đánh giá',
+                variant: AppTextVariant.bodySmall,
+                style: TextStyle(color: colors.onSurfaceVariant),
+              ),
+            ],
+          ),
+          const SizedBox(width: AppSpacing.xl),
+          Expanded(
+            child: Column(
+              children: List.generate(5, (index) {
+                final star = 5 - index;
+                final count = reviews.where((r) => r.rating == star).length;
+                final ratio = total == 0 ? 0.0 : count / total;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Row(
                     children: [
-                      Text(
-                        review.userName,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w600),
+                      SizedBox(
+                        width: 14,
+                        child: AppText(
+                          '$star',
+                          variant: AppTextVariant.labelSmall,
+                          style: TextStyle(color: colors.onSurfaceVariant),
+                        ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _formatDate(review.createdAt),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.onSurface.withValues(alpha: 0.5),
+                      Icon(
+                        Icons.star_rounded,
+                        size: 12,
+                        color: semantic.warning,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: AppRadius.borderPill,
+                          child: LinearProgressIndicator(
+                            value: ratio,
+                            minHeight: 6,
+                            backgroundColor: colors.outlineVariant.withValues(
+                              alpha: 0.35,
+                            ),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              semantic.warning,
+                            ),
+                          ),
                         ),
                       ),
                     ],
                   ),
-                ),
-                Row(
-                  children: List.generate(
-                    review.rating,
-                    (_) => Padding(
-                      padding: const EdgeInsets.only(left: 2),
-                      child: Icon(
-                        Icons.star,
-                        color: AppColors.of(context).warning,
-                        size: 18,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+                );
+              }),
             ),
-            const SizedBox(height: 12),
-            Text(
-              review.comment,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(height: 1.5),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
-  }
-
-  String _formatDate(DateTime date) {
-    return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
   }
 }
