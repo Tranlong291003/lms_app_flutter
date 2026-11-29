@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_dimens.dart';
+import 'package:lms/apps/ui/app_button.dart';
+import 'package:lms/apps/ui/app_text.dart';
 
 /// Trạng thái rỗng / lỗi dùng chung cho mọi danh sách trong app.
 ///
@@ -57,8 +59,9 @@ class EmptyStateWidget extends StatelessWidget {
               child: Icon(icon, size: 42, color: fg),
             ),
             const SizedBox(height: AppSpacing.xl),
-            Text(
+            AppText(
               title,
+              variant: AppTextVariant.titleMedium,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
@@ -67,8 +70,9 @@ class EmptyStateWidget extends StatelessWidget {
             ),
             if (message != null) ...[
               const SizedBox(height: AppSpacing.sm),
-              Text(
+              AppText(
                 message!,
+                variant: AppTextVariant.bodyMedium,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
@@ -77,10 +81,11 @@ class EmptyStateWidget extends StatelessWidget {
             ],
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSpacing.xxl),
-              OutlinedButton.icon(
+              AppButton.label(
                 onPressed: onAction,
                 icon: const Icon(Icons.refresh_rounded, size: 20),
-                label: Text(actionLabel!),
+                label: actionLabel!,
+                variant: AppButtonVariant.outlined,
               ),
             ],
           ],

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lms/apps/ui/app_button.dart';
+import 'package:lms/apps/ui/app_text.dart';
 
 class CustomDialog extends StatelessWidget {
   final String title;
@@ -36,26 +38,28 @@ class CustomDialog extends StatelessWidget {
             const SizedBox(width: 12),
           ],
           Expanded(
-            child: Text(
+            child: AppText(
               title,
-              style: theme.textTheme.titleLarge?.copyWith(
+              variant: AppTextVariant.titleLarge,
+              style: const TextStyle(
                 fontWeight: FontWeight.bold,
               ),
             ),
           ),
         ],
       ),
-      content: Text(content, style: theme.textTheme.bodyLarge),
+      content: AppText(content, variant: AppTextVariant.bodyLarge),
       actions: [
         if (cancelText != null)
-          TextButton(
+          AppButton.label(
             onPressed: () {
               Navigator.pop(context);
               onCancel?.call();
             },
-            child: Text(cancelText!),
+            label: cancelText!,
+            variant: AppButtonVariant.text,
           ),
-        ElevatedButton(
+        AppButton.label(
           onPressed: () {
             Navigator.pop(context);
             onConfirm();
@@ -72,7 +76,7 @@ class CustomDialog extends StatelessWidget {
                     ? Colors.white
                     : Colors.black87,
           ),
-          child: Text(confirmText),
+          label: confirmText,
         ),
       ],
     );
