@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_dimens.dart';
-import 'package:lms/apps/utils/customAppBar.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
-import 'package:lms/apps/utils/status_chip.dart';
 
 /// Màn hình thanh toán.
 ///
@@ -26,8 +25,11 @@ class PaymentScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Scaffold(
-      appBar: const CustomAppBar(title: 'Thanh toán', showBack: true),
+    return AppScreen(
+      safeArea: false,
+      appBar: const AppAppBar(
+        title: AppText('Thanh toán', variant: AppTextVariant.titleLarge),
+      ),
       body: ListView(
         // Cộng thêm vùng an toàn đáy: mục cuối từng nằm dưới home indicator.
         padding: listPaddingWithBottomInset(context),
@@ -43,7 +45,7 @@ class PaymentScreen extends StatelessWidget {
           // Khối này trước đây vẽ CỨNG "Chưa có giao dịch nào" mà không gọi API
           // nào cả — nên người dùng ĐÃ có giao dịch vẫn thấy thông báo trống,
           // tức là thông tin sai.
-          const EmptyStateWidget(
+          const AppEmptyState(
             icon: Icons.receipt_long_outlined,
             title: 'Lịch sử giao dịch chưa được hỗ trợ',
             message:
@@ -53,24 +55,21 @@ class PaymentScreen extends StatelessWidget {
           const SizedBox(height: AppSpacing.xxl),
           _SectionTitle('Mã giảm giá'),
 
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.local_offer_outlined,
-                    color: theme.colorScheme.onSurfaceVariant,
+          AppCard(
+            child: Row(
+              children: [
+                Icon(
+                  Icons.local_offer_outlined,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: AppText(
+                    'Mã giảm giá sẽ khả dụng khi tính năng thanh toán hoàn thiện.',
+                    variant: AppTextVariant.bodyMedium,
                   ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Text(
-                      'Mã giảm giá sẽ khả dụng khi tính năng thanh toán hoàn thiện.',
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ],
@@ -87,12 +86,10 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(
-        top: AppSpacing.lg,
-        bottom: AppSpacing.md,
-      ),
-      child: Text(
+      padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.md),
+      child: AppText(
         title,
+        variant: AppTextVariant.titleMedium,
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.bold,
           color: Theme.of(context).colorScheme.primary,
@@ -116,30 +113,22 @@ class _PaymentMethodTile extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    return Card(
+    return AppCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHighest,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, color: scheme.onSurfaceVariant),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest,
+              shape: BoxShape.circle,
             ),
-            const SizedBox(width: AppSpacing.lg),
-            Expanded(
-              child: Text(
-                title,
-                style: theme.textTheme.titleMedium,
-              ),
-            ),
-            const StatusChip(label: 'Sắp ra mắt', tone: StatusTone.neutral),
-          ],
-        ),
+            child: Icon(icon, color: scheme.onSurfaceVariant),
+          ),
+          const SizedBox(width: AppSpacing.lg),
+          Expanded(child: AppText(title, variant: AppTextVariant.titleMedium)),
+          const AppStatusChip(label: 'Sắp ra mắt', tone: StatusTone.neutral),
+        ],
       ),
     );
   }

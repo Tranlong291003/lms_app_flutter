@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_dimens.dart';
-import 'package:lms/apps/utils/customAppBar.dart';
-import 'package:lms/apps/utils/empty_state_widget.dart';
-import 'package:lms/apps/utils/custom_snackbar.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 
 class InviteScreen extends StatelessWidget {
   const InviteScreen({super.key});
@@ -10,10 +8,13 @@ class InviteScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
-      appBar: CustomAppBar(showBack: true, title: 'Mời bạn bè'),
+    return AppScreen(
+      safeArea: false,
+      appBar: const AppAppBar(
+        title: AppText('Mời bạn bè', variant: AppTextVariant.titleLarge),
+      ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
           _buildHeader(theme),
           const SizedBox(height: 32),
@@ -48,7 +49,7 @@ class InviteScreen extends StatelessWidget {
   }
 
   void _showUnavailable(BuildContext context, String feature) {
-    CustomSnackBar.showInfo(
+    AppSnackBar.show(
       context: context,
       message: '$feature chưa được hỗ trợ trên phiên bản này.',
     );
@@ -83,16 +84,18 @@ class InviteScreen extends StatelessWidget {
             color: theme.colorScheme.onPrimary,
           ),
           const SizedBox(height: 16),
-          Text(
+          AppText(
             'Mời bạn bè tham gia',
+            variant: AppTextVariant.headlineSmall,
             style: theme.textTheme.headlineSmall?.copyWith(
               color: theme.colorScheme.onPrimary,
               fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          AppText(
             'Nhận ưu đãi đặc biệt khi mời bạn bè tham gia',
+            variant: AppTextVariant.bodyLarge,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyLarge?.copyWith(
               color: theme.colorScheme.onPrimary.withValues(alpha: 0.8),
@@ -105,8 +108,9 @@ class InviteScreen extends StatelessWidget {
               color: theme.colorScheme.onPrimary.withValues(alpha: 0.2),
               borderRadius: AppRadius.borderPill,
             ),
-            child: Text(
+            child: AppText(
               'Nhận 50% giá trị khóa học',
+              variant: AppTextVariant.titleMedium,
               style: theme.textTheme.titleMedium?.copyWith(
                 color: theme.colorScheme.onPrimary,
                 fontWeight: FontWeight.bold,
@@ -121,8 +125,9 @@ class InviteScreen extends StatelessWidget {
   Widget _buildSectionTitle(String title, ThemeData theme) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Text(
+      child: AppText(
         title,
+        variant: AppTextVariant.titleMedium,
         style: theme.textTheme.titleMedium?.copyWith(
           color: theme.textTheme.titleMedium?.color?.withValues(alpha: 0.7),
           fontWeight: FontWeight.bold,
@@ -138,12 +143,10 @@ class InviteScreen extends StatelessWidget {
     required VoidCallback onTap,
     required ThemeData theme,
   }) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 16),
-      elevation: 4,
-      color: theme.cardColor,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: ListTile(
+    return AppCard(
+      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
+      padding: EdgeInsets.zero,
+      child: AppListTile(
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
@@ -152,14 +155,16 @@ class InviteScreen extends StatelessWidget {
           ),
           child: Icon(icon, size: 24, color: theme.primaryColor),
         ),
-        title: Text(
+        title: AppText(
           title,
+          variant: AppTextVariant.titleMedium,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w500,
           ),
         ),
-        subtitle: Text(
+        subtitle: AppText(
           subtitle,
+          variant: AppTextVariant.bodyMedium,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
           ),
@@ -181,7 +186,7 @@ class InviteScreen extends StatelessWidget {
   /// Người dùng bị dẫn tới tin rằng đã mời được bạn và đang được hưởng ưu đãi.
   /// App chưa có API cho tính năng mời bạn, nên hiển thị trạng thái rỗng thật.
   Widget _buildFriendList(ThemeData theme) {
-    return const EmptyStateWidget(
+    return const AppEmptyState(
       icon: Icons.group_outlined,
       title: 'Chưa có bạn bè nào tham gia',
       message:
