@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/api_config.dart';
 import 'package:lms/apps/config/app_router.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/searchBarWidget.dart';
 import 'package:lms/cubits/category/category_cubit.dart';
 import 'package:lms/cubits/courses/course_cubit.dart';
@@ -101,7 +101,7 @@ class _CourseManagementAdminScreenState
               child: BlocBuilder<CourseCubit, CourseState>(
                 builder: (context, state) {
                   if (state is CourseLoading) {
-                    return const Center(child: LoadingIndicator());
+                    return const AppScreenPadding(child: AppLoadingState());
                   }
 
                   if (state is CourseError) {

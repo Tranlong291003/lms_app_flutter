@@ -6,7 +6,7 @@ import 'package:lms/apps/utils/custom_snackbar.dart';
 import 'package:lms/apps/config/app_theme.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
 import 'package:lms/apps/utils/status_chip.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/mentor_request_cubit.dart';
 
 class MentorRequestAdminScreen extends StatefulWidget {
@@ -134,7 +134,7 @@ class _MentorRequestAdminScreenState extends State<MentorRequestAdminScreen> {
       body: BlocBuilder<MentorRequestCubit, MentorRequestState>(
         builder: (context, state) {
           if (state is MentorRequestLoading) {
-            return const Center(child: LoadingIndicator());
+            return const AppScreenPadding(child: AppLoadingState());
           }
           if (state is MentorRequestError) {
             return EmptyStateWidget(

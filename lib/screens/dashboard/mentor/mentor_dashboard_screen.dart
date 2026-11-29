@@ -6,7 +6,7 @@ import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/config/app_theme.dart';
 import 'package:lms/apps/utils/customAppBar.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/stat_grid.dart';
 import 'package:lms/cubits/admin/app_stats_cubit.dart';
 import 'package:lms/repositories/app_stats_repository.dart';
@@ -42,7 +42,7 @@ class MentorDashboardScreen extends StatelessWidget {
           (route) => false,
         );
       });
-      return const Scaffold(body: Center(child: LoadingIndicator()));
+      return const Scaffold(body: AppScreenPadding(child: AppLoadingState()));
     }
 
     return BlocProvider(
@@ -81,7 +81,7 @@ class MentorDashboardScreen extends StatelessWidget {
                             'Loading stats...',
                             name: 'MentorDashboard',
                           );
-                          return const Center(child: LoadingIndicator());
+                          return const AppScreenPadding(child: AppLoadingState());
                         }
 
                         if (state is AppStatsError) {
@@ -155,7 +155,7 @@ class MentorDashboardScreen extends StatelessWidget {
                           'Unknown state: ${state.runtimeType}',
                           name: 'MentorDashboard',
                         );
-                        return const Center(child: LoadingIndicator());
+                        return const AppScreenPadding(child: AppLoadingState());
                       },
                     ),
                   ],

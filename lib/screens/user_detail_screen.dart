@@ -6,7 +6,7 @@ import 'package:lms/apps/config/app_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:lms/apps/config/api_config.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/blocs/mentors/mentor_detail_bloc.dart';
 import 'package:lms/blocs/mentors/mentors_event.dart';
 import 'package:lms/blocs/mentors/mentors_state.dart';
@@ -40,7 +40,7 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
       body: BlocBuilder<MentorDetailBloc, MentorsState>(
         builder: (context, state) {
           if (state is MentorsLoading) {
-            return const Center(child: LoadingIndicator());
+            return const AppScreenPadding(child: AppLoadingState());
           } else if (state is MentorsLoaded) {
             final mentor = state.mentors.first;
             final avatarUrl =

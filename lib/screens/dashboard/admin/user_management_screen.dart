@@ -5,7 +5,7 @@ import 'package:lms/apps/config/app_router.dart';
 import 'package:lms/apps/config/app_theme.dart';
 import 'package:lms/apps/utils/customAppBar.dart';
 import 'package:lms/apps/utils/status_chip.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/blocs/mentors/mentor_detail_bloc.dart';
 import 'package:lms/blocs/mentors/mentors_event.dart';
 import 'package:lms/cubits/admin/admin_user_cubit.dart';
@@ -534,7 +534,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
         builder: (context, state) {
           if (state is AdminUserLoading || _isLoading) {
             // Chỉ hiển thị loading indicator ở giữa
-            return const Center(child: LoadingIndicator());
+            return const AppScreenPadding(child: AppLoadingState());
           }
           if (state is AdminUserError) {
             return _buildErrorState(state.message, colorScheme, theme);

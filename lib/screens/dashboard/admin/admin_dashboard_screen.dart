@@ -9,7 +9,7 @@ import 'package:lms/apps/utils/customAppBar.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
 import 'package:lms/apps/utils/stat_grid.dart';
 import 'package:lms/apps/utils/status_chip.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/admin/app_stats_cubit.dart';
 import 'package:lms/repositories/app_stats_repository.dart';
 import 'package:lms/screens/login/cubit/auth_cubit.dart';
@@ -42,7 +42,7 @@ class AdminDashboardScreen extends StatelessWidget {
           (route) => false,
         );
       });
-      return const Scaffold(body: Center(child: LoadingIndicator()));
+      return const Scaffold(body: AppScreenPadding(child: AppLoadingState()));
     }
 
     return BlocProvider(
@@ -81,7 +81,7 @@ class AdminDashboardScreen extends StatelessWidget {
                             'Loading stats...',
                             name: 'AdminDashboard',
                           );
-                          return const Center(child: LoadingIndicator());
+                          return const AppScreenPadding(child: AppLoadingState());
                         }
 
                         if (state is AppStatsError) {
@@ -146,7 +146,7 @@ class AdminDashboardScreen extends StatelessWidget {
                           'Unknown state: ${state.runtimeType}',
                           name: 'AdminDashboard',
                         );
-                        return const Center(child: LoadingIndicator());
+                        return const AppScreenPadding(child: AppLoadingState());
                       },
                     ),
                   ],
