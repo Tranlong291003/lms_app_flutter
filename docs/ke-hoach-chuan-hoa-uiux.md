@@ -94,6 +94,7 @@ Danh sách là điểm bắt đầu, không phải giới hạn: bổ sung compo
 - [x] Thêm bước đầu `AppText`, `AppButton` và file export `app_ui.dart`; test mới báo 2 test đạt, nhưng lệnh Flutter trả exit code 1 kèm hai dòng `The system cannot find the path specified.` Cần xác định nguyên nhân môi trường và kiểm tra lại. Chưa chuyển các màn hình sang component này; giai đoạn 2 vẫn chưa hoàn thành.
 - [x] Bổ sung API core UI theo danh sách dự kiến, sử dụng lại dialog, snackbar, loading, empty state và status hiện có. `flutter analyze --no-pub lib/apps/ui` báo không có issue nhưng tiến trình trả exit code 1 kèm hai dòng lỗi đường dẫn; `flutter analyze --no-pub` toàn dự án báo 430 issue. Smoke test hiện có báo 29 test đạt nhưng cũng trả exit code 1; có log timeout API. Chưa xác minh giao diện trên thiết bị.
 - [x] Thêm `AppTokens`, `AppSize`, skeleton và quy tắc trong `AGENTS.md`; loading mới dùng skeleton. Test `app_button_test.dart` thất bại vì vẫn yêu cầu `CircularProgressIndicator`, trái với yêu cầu skeleton mới; giữ nguyên test theo chỉ dẫn. Test `AppText` và 12 test trong `design_consistency_test.dart` đạt trong cùng lượt chạy. Cần xử lý xung đột test khi có chỉ dẫn cho phép sửa test.
+- [x] Chuyển nút gửi yêu cầu trong `forgotpassword_screen.dart` sang `AppButton` và skeleton khi tải. Analyze riêng file báo một info có sẵn về `BuildContext` qua async gap; chưa kiểm tra luồng thực tế trên thiết bị. Nhóm xác thực chưa hoàn tất.
 
 ## Sử dụng core UI
 

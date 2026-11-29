@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_theme.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/services/auth_service.dart';
 
 class ForgotpasswordScreen extends StatefulWidget {
@@ -202,34 +202,10 @@ class _ForgotpasswordScreenState extends State<ForgotpasswordScreen>
                           const SizedBox(height: 28),
                           SizedBox(
                             width: double.infinity,
-                            child: ElevatedButton(
-                              onPressed: _isLoading ? null : _resetPassword,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppTheme.primary,
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 16,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(30),
-                                ),
-                                elevation: 2,
-                              ),
-                              child:
-                                  _isLoading
-                                      ? const SizedBox(
-                                        width: 24,
-                                        height: 24,
-                                        child: LoadingIndicator(),
-                                      )
-                                      : const Text(
-                                        'Gửi yêu cầu',
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.white,
-                                        ),
-                                      ),
+                            child: AppButton(
+                              onPressed: _resetPassword,
+                              isLoading: _isLoading,
+                              child: const Text('Gửi yêu cầu'),
                             ),
                           ),
                         ],
