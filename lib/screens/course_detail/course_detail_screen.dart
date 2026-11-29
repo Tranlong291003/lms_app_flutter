@@ -55,16 +55,16 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         // KHÔNG có `appBar` — người dùng nhìn thấy màn hình trắng/trống và
         // không có nút quay lại, chỉ thoát được bằng cử chỉ hệ thống.
         if (state is CourseDetailError) {
-          return Scaffold(
+          return AppScreen(
+            safeArea: false,
             backgroundColor: theme.scaffoldBackgroundColor,
-            appBar: const CustomAppBar(title: 'Khoá học', showBack: true),
-            body: EmptyStateWidget(
+            appBar: const AppSearchAppBar(title: 'Khoá học', showBack: true),
+            body: AppErrorState(
               icon: Icons.cloud_off_rounded,
               title: 'Không tải được khoá học',
               message: state.message,
-              isError: true,
               actionLabel: 'Thử lại',
-              onAction:
+              onRetry:
                   () => context.read<CourseDetailCubit>().fetchCourseDetail(
                     widget.courseId,
                   ),
@@ -77,7 +77,8 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           final userUid = context.read<AuthCubit>().state.userId ?? '';
           return BlocProvider.value(
             value: _bookmarkCubit,
-            child: Scaffold(
+            child: AppScreen(
+              safeArea: false,
               backgroundColor: theme.scaffoldBackgroundColor,
               body: CustomScrollView(
                 slivers: [
@@ -142,9 +143,10 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         }
 
         // Đang tải (và mọi trạng thái chưa xác định khác).
-        return Scaffold(
+        return AppScreen(
+          safeArea: false,
           backgroundColor: theme.scaffoldBackgroundColor,
-          appBar: const CustomAppBar(title: 'Khoá học', showBack: true),
+          appBar: const AppSearchAppBar(title: 'Khoá học', showBack: true),
           body: const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.courseDetail)),
         );
       },
@@ -163,7 +165,8 @@ class CourseAppBarDynamic extends StatelessWidget {
       pinned: true,
       expandedHeight: 240,
       backgroundColor: theme.scaffoldBackgroundColor,
-      leading: IconButton(
+      leading: AppIconButton(
+        size: AppSize.small,
         icon: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(

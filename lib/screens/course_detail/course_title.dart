@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/bookmark_button.dart';
 import 'package:lms/cubits/bookmark/bookmark_cubit.dart';
 import 'package:lms/screens/login/cubit/auth_cubit.dart';
@@ -47,28 +48,24 @@ class CourseTitle extends StatelessWidget {
                       size: buttonSize,
                       bookmarkCubit: bookmarkCubit,
                     )
-                    : IconButton(
+                    : AppIconButton(
                       icon: Icon(
                         Icons.bookmark_border,
                         size: buttonSize,
                         color: theme.colorScheme.outline,
                       ),
                       onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Vui lòng đăng nhập để lưu khóa học'),
-                            duration: Duration(seconds: 2),
-                          ),
+                        AppSnackBar.show(
+                          context,
+                          message: 'Vui lòng đăng nhập để lưu khóa học',
                         );
                       },
                       tooltip: 'Đăng nhập để lưu khóa học',
-                      constraints: const BoxConstraints(
-                        minWidth: buttonSize,
-                        minHeight: buttonSize,
-                        maxWidth: buttonSize,
-                        maxHeight: buttonSize,
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size(buttonSize, buttonSize),
+                        maximumSize: const Size(buttonSize, buttonSize),
+                        padding: EdgeInsets.zero,
                       ),
-                      padding: EdgeInsets.zero,
                     ),
           ),
         ),

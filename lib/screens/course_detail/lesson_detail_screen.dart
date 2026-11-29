@@ -177,27 +177,23 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
     final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
 
-    return Scaffold(
+    return AppScreen(
+      safeArea: false,
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar:
           isFullScreen
               ? null
-              : AppBar(
+              : AppAppBar(
                 automaticallyImplyLeading: false, // ẩn nút back
-                title: Text(
+                title: AppText(
                   'Chi tiết bài học',
-                  style: theme.textTheme.titleLarge?.copyWith(
+                  variant: AppTextVariant.titleLarge,
+                  style: TextStyle(
                     color:
                         isDark ? colorScheme.onSurface : colorScheme.onPrimary,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                backgroundColor:
-                    isDark ? colorScheme.surface : colorScheme.primary,
-                iconTheme: IconThemeData(
-                  color: isDark ? colorScheme.onSurface : colorScheme.onPrimary,
-                ),
-                elevation: isDark ? 0 : 2,
               ),
       body: BlocProvider.value(
         value: _lessonDetailCubit,
@@ -214,50 +210,10 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
 
             if (state is LessonDetailError) {
               _isStateLoaded = false;
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.error_outline,
-                        size: 64,
-                        color: colorScheme.error,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'Không thể tải bài học',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: colorScheme.onSurface,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        state.message,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      ElevatedButton.icon(
-                        onPressed: _loadLessonDetail,
-                        icon: const Icon(Icons.refresh),
-                        label: const Text('Thử lại'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: colorScheme.primary,
-                          foregroundColor: colorScheme.onPrimary,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 24,
-                            vertical: 12,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              return AppErrorState(
+                title: 'Không thể tải bài học',
+                message: state.message,
+                onRetry: _loadLessonDetail,
               );
             }
 
@@ -543,7 +499,9 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.all(20),
-                        child: ElevatedButton.icon(
+                        child: AppButton.label(
+                          fullWidth: true,
+                          size: AppSize.large,
                           onPressed: () {
                             _lessonDetailCubit.completeLesson(
                               widget.lessonId,
@@ -552,15 +510,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                             );
                           },
                           icon: const Icon(Icons.check_circle_outline),
-                          label: const Text('Đánh dấu đã hoàn thành'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: colorScheme.primary,
-                            foregroundColor: colorScheme.onPrimary,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
+                          label: 'Đánh dấu đã hoàn thành',
                         ),
                       ),
                     ),
@@ -707,7 +657,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
               ],
             ),
           ),
-          IconButton(
+          AppIconButton(
             onPressed: () async {
               if (fileUrl.isEmpty) {
                 CustomSnackBar.showError(

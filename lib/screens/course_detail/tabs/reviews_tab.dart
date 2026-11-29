@@ -43,9 +43,10 @@ class _ReviewsTabState extends State<ReviewsTab> {
       builder:
           (context) => StatefulBuilder(
             builder:
-                (context, setState) => AlertDialog(
-                  title: Text(
+                (context, setState) => AppAlertDialog(
+                  title: AppText(
                     review == null ? 'Đánh giá khóa học' : 'Chỉnh sửa đánh giá',
+                    variant: AppTextVariant.titleLarge,
                   ),
                   content: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -53,11 +54,11 @@ class _ReviewsTabState extends State<ReviewsTab> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: List.generate(5, (index) {
-                          return IconButton(
+                          return AppIconButton(
+                            size: AppSize.large,
                             icon: Icon(
                               index < rating ? Icons.star : Icons.star_border,
                               color: AppColors.of(context).warning,
-                              size: 32,
                             ),
                             onPressed: () {
                               setState(() {
@@ -68,7 +69,7 @@ class _ReviewsTabState extends State<ReviewsTab> {
                         }),
                       ),
                       const SizedBox(height: 16),
-                      TextField(
+                      AppTextField(
                         controller: commentController,
                         decoration: const InputDecoration(
                           labelText: 'Nhận xét của bạn',
@@ -79,11 +80,12 @@ class _ReviewsTabState extends State<ReviewsTab> {
                     ],
                   ),
                   actions: [
-                    TextButton(
+                    AppButton.label(
+                      variant: AppButtonVariant.text,
                       onPressed: () => Navigator.pop(context),
-                      child: const Text('Hủy'),
+                      label: 'Hủy',
                     ),
-                    ElevatedButton(
+                    AppButton.label(
                       onPressed: () {
                         if (review == null) {
                           reviewCubit.submitReview(
@@ -103,7 +105,7 @@ class _ReviewsTabState extends State<ReviewsTab> {
                         }
                         Navigator.pop(context);
                       },
-                      child: Text(review == null ? 'Gửi' : 'Cập nhật'),
+                      label: review == null ? 'Gửi' : 'Cập nhật',
                     ),
                   ],
                 ),
@@ -119,15 +121,17 @@ class _ReviewsTabState extends State<ReviewsTab> {
     showDialog(
       context: context,
       builder:
-          (context) => AlertDialog(
-            title: const Text('Xác nhận xóa'),
-            content: const Text('Bạn có chắc chắn muốn xóa đánh giá này?'),
+          (context) => AppAlertDialog(
+            title: const AppText('Xác nhận xóa', variant: AppTextVariant.titleLarge),
+            content: const AppText('Bạn có chắc chắn muốn xóa đánh giá này?'),
             actions: [
-              TextButton(
+              AppButton.label(
+                variant: AppButtonVariant.text,
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Hủy'),
+                label: 'Hủy',
               ),
-              ElevatedButton(
+              AppButton.label(
+                variant: AppButtonVariant.destructive,
                 onPressed: () {
                   reviewCubit.deleteReview(
                     reviewId: review.reviewId,
@@ -136,11 +140,7 @@ class _ReviewsTabState extends State<ReviewsTab> {
                   );
                   Navigator.pop(context);
                 },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.of(context).error,
-                  foregroundColor: Colors.white,
-                ),
-                child: const Text('Xóa'),
+                label: 'Xóa',
               ),
             ],
           ),
@@ -162,26 +162,12 @@ class _ReviewsTabState extends State<ReviewsTab> {
         }
 
         if (state is ReviewError) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  state.message,
-                  style: TextStyle(color: AppColors.of(context).error),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 16),
-                ElevatedButton(
-                  onPressed: () {
-                    context.read<ReviewCubit>().loadCourseReviews(
-                      widget.courseId,
-                    );
-                  },
-                  child: const Text('Thử lại'),
-                ),
-              ],
-            ),
+          return AppErrorState(
+            title: 'Không thể tải đánh giá',
+            message: state.message,
+            onRetry: () {
+              context.read<ReviewCubit>().loadCourseReviews(widget.courseId);
+            },
           );
         }
 
@@ -212,17 +198,15 @@ class _ReviewsTabState extends State<ReviewsTab> {
                 // lại), nên người đã học xong vẫn bị chặn đánh giá.
                 Padding(
                   padding: const EdgeInsets.all(16.0),
-                  child: ElevatedButton.icon(
+                  child: AppButton.label(
+                    fullWidth: true,
                     onPressed:
                         () => _showReviewDialog(
                           context,
                           reviewCubit: context.read<ReviewCubit>(),
                         ),
                     icon: const Icon(Icons.rate_review),
-                    label: const Text('Đánh giá khóa học'),
-                    style: ElevatedButton.styleFrom(
-                      minimumSize: const Size(double.infinity, 48),
-                    ),
+                    label: 'Đánh giá khóa học',
                   ),
                 ),
               Expanded(

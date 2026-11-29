@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_theme.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 
 /// Màu ngữ nghĩa của theme hiện tại.
 AppColors _c(BuildContext context) => AppColors.of(context);
@@ -23,19 +24,22 @@ class _ExpandableDescriptionState extends State<ExpandableDescription> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        AppText(
           _expanded || _text.length <= 120
               ? _text
               : '${_text.substring(0, 120)}...',
+          variant: AppTextVariant.bodyMedium,
           textAlign: TextAlign.justify,
-          style: const TextStyle(fontSize: 14),
         ),
         if (_text.length > 120)
-          TextButton(
+          AppButton(
+            variant: AppButtonVariant.text,
+            size: AppSize.small,
             style: TextButton.styleFrom(padding: EdgeInsets.zero),
             onPressed: () => setState(() => _expanded = !_expanded),
-            child: Text(
+            child: AppText(
               _expanded ? 'Thu gọn' : 'Xem thêm...',
+              variant: AppTextVariant.labelLarge,
               style: TextStyle(color: _c(context).info),
             ),
           ),
