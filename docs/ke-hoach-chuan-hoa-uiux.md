@@ -109,6 +109,7 @@ Danh sách là điểm bắt đầu, không phải giới hạn: bổ sung compo
 - [x] Chuyển `LanguageScreen` và `SecurityScreen` sang screen, app bar, card, text và status dùng chung; chưa kiểm tra giao diện thực tế. Nhóm cài đặt còn các màn hình khác.
 - [x] Chuyển `HelpScreen` và `PrivacyScreen` sang screen, app bar, card, input, button, snackbar và text chung; chưa kiểm tra giao diện hoặc thao tác mở ứng dụng ngoài.
 - [x] Chuyển `InviteScreen` và `PaymentScreen` sang screen, app bar, card, text và trạng thái chung; chưa kiểm tra giao diện thực tế.
+- [x] Chuyển `NotificationSettingScreen` sang screen, card, switch, button và skeleton chung; chưa kiểm tra lưu tùy chọn hoặc giao diện thực tế.
 
 ## Sử dụng core UI
 

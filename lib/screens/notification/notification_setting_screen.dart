@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_router.dart';
-import 'package:lms/apps/utils/customAppBar.dart';
+import 'package:lms/apps/config/app_dimens.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/services/notification_preferences.dart';
 
 class NotificationSettingScreen extends StatefulWidget {
@@ -11,8 +12,7 @@ class NotificationSettingScreen extends StatefulWidget {
       _NotificationSettingScreenState();
 }
 
-class _NotificationSettingScreenState
-    extends State<NotificationSettingScreen> {
+class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
   bool _course = NotificationPreferences.defaultCourse;
   bool _message = NotificationPreferences.defaultMessage;
   bool _promotion = NotificationPreferences.defaultPromotion;
@@ -42,17 +42,17 @@ class _NotificationSettingScreenState
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Scaffold(
-      appBar: CustomAppBar(title: 'Thông báo', showBack: true),
+    return AppScreen(
+      safeArea: false,
+      appBar: const AppAppBar(
+        title: AppText('Thông báo', variant: AppTextVariant.titleLarge),
+      ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
           _buildSectionTitle('Cài đặt thông báo', theme),
           if (!_loaded)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 32),
-              child: Center(child: CircularProgressIndicator()),
-            )
+            const AppLoadingState()
           else ...[
             _buildNotificationOption(
               context: context,
@@ -104,26 +104,32 @@ class _NotificationSettingScreenState
                     color: colorScheme.onSurface.withValues(alpha: 0.3),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  AppText(
                     'Xem tất cả thông báo',
+                    variant: AppTextVariant.titleMedium,
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: colorScheme.onSurface.withValues(alpha: 0.7),
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
+                  AppText(
                     'Danh sách thông báo của bạn nằm ở màn hình riêng.',
+                    variant: AppTextVariant.bodyMedium,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurface.withValues(alpha: 0.5),
                     ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 20),
-                  OutlinedButton.icon(
-                    onPressed: () =>
-                        Navigator.pushNamed(context, AppRouter.notifications),
+                  AppButton.label(
+                    onPressed:
+                        () => Navigator.pushNamed(
+                          context,
+                          AppRouter.notifications,
+                        ),
                     icon: const Icon(Icons.list_alt_rounded, size: 20),
-                    label: const Text('Mở danh sách thông báo'),
+                    label: 'Mở danh sách thông báo',
+                    variant: AppButtonVariant.outlined,
                   ),
                 ],
               ),
@@ -137,8 +143,9 @@ class _NotificationSettingScreenState
   Widget _buildSectionTitle(String title, ThemeData theme) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Text(
+      child: AppText(
         title,
+        variant: AppTextVariant.titleMedium,
         style: theme.textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.bold,
           color: theme.colorScheme.primary,
@@ -156,43 +163,35 @@ class _NotificationSettingScreenState
   }) {
     final theme = Theme.of(context);
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
+    return AppCard(
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppText(
+                  title,
+                  variant: AppTextVariant.titleMedium,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w500,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                    ),
+                ),
+                const SizedBox(height: 4),
+                AppText(
+                  subtitle,
+                  variant: AppTextVariant.bodySmall,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            Switch(
-              value: isEnabled,
-              onChanged: onChanged,
-              activeColor: theme.colorScheme.primary,
-            ),
-          ],
-        ),
+          ),
+          AppSwitch(value: isEnabled, onChanged: onChanged),
+        ],
       ),
     );
   }
 }
-
