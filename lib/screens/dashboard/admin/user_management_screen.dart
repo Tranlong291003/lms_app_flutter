@@ -92,12 +92,12 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
     showDialog(
       context: context,
       builder:
-          (context) => AlertDialog(
+          (context) => AppAlertDialog(
             title: Row(
               children: [
                 Icon(currentRole.icon, color: currentRole.colorOf(context)),
                 const SizedBox(width: 12),
-                const Text('Cập nhật vai trò'),
+                const AppText('Cập nhật vai trò', variant: AppTextVariant.titleLarge),
               ],
             ),
             content: Column(
@@ -208,10 +208,11 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
               ],
             ),
             actions: [
-              TextButton.icon(
+              AppButton.label(
+                variant: AppButtonVariant.text,
                 onPressed: () => Navigator.pop(context),
                 icon: const Icon(Icons.close),
-                label: const Text('Hủy'),
+                label: 'Hủy',
               ),
             ],
           ),
@@ -224,21 +225,27 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
     showDialog(
       context: context,
       builder:
-          (dialogContext) => AlertDialog(
-            title: Text(
+          (dialogContext) => AppAlertDialog(
+            title: AppText(
               user.isActive ? 'Vô hiệu hóa người dùng' : 'Kích hoạt người dùng',
+              variant: AppTextVariant.titleLarge,
             ),
-            content: Text(
+            content: AppText(
               user.isActive
                   ? 'Bạn có chắc chắn muốn vô hiệu hóa tài khoản của ${user.name}?'
                   : 'Bạn có chắc chắn muốn kích hoạt tài khoản của ${user.name}?',
             ),
             actions: [
-              TextButton(
+              AppButton.label(
+                variant: AppButtonVariant.text,
                 onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('Hủy'),
+                label: 'Hủy',
               ),
-              ElevatedButton(
+              AppButton.label(
+                variant:
+                    user.isActive
+                        ? AppButtonVariant.destructive
+                        : AppButtonVariant.tonal,
                 onPressed: () async {
                   Navigator.pop(dialogContext);
                   if (!mounted) return;
@@ -274,17 +281,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                     }
                   }
                 },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      user.isActive
-                          ? Theme.of(context).colorScheme.error
-                          : Theme.of(context).colorScheme.secondaryContainer,
-                  foregroundColor:
-                      user.isActive
-                          ? Theme.of(context).colorScheme.onError
-                          : Theme.of(context).colorScheme.onSecondaryContainer,
-                ),
-                child: Text(user.isActive ? 'Vô hiệu hóa' : 'Kích hoạt'),
+                label: user.isActive ? 'Vô hiệu hóa' : 'Kích hoạt',
               ),
             ],
           ),
@@ -294,34 +291,19 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
   void _showFilterBottomSheet() {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        return AppBottomSheet(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    color: _c(context).neutral,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              Text(
+              AppText(
                 'Lọc theo vai trò',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                variant: AppTextVariant.titleLarge,
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 20),
               Wrap(
@@ -355,19 +337,17 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
               if (_selectedRole != null) ...[
                 const SizedBox(height: 24),
                 Center(
-                  child: OutlinedButton.icon(
+                  child: AppButton.label(
+                    variant: AppButtonVariant.outlined,
                     onPressed: () {
                       setState(() => _selectedRole = null);
                       Navigator.pop(context);
                     },
                     icon: const Icon(Icons.filter_alt_off),
-                    label: const Text('Xóa bộ lọc'),
+                    label: 'Xóa bộ lọc',
                     style: OutlinedButton.styleFrom(
                       foregroundColor: colorScheme.error,
                       side: BorderSide(color: colorScheme.error),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
                     ),
                   ),
                 ),
@@ -433,8 +413,9 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Scaffold(
-      appBar: CustomAppBar(
+    return AppScreen(
+      safeArea: false,
+      appBar: AppSearchAppBar(
         title: 'Quản lý người dùng',
         showSearch: true,
         onSearchChanged: _onSearchChanged,
@@ -594,9 +575,9 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          ElevatedButton.icon(
+          AppButton.label(
             icon: const Icon(Icons.refresh),
-            label: const Text('Thử lại'),
+            label: 'Thử lại',
             onPressed: _fetchUsers,
           ),
         ],
@@ -756,30 +737,30 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
               Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  IconButton(
+                  AppIconButton(
+                    size: AppSize.small,
                     onPressed: () => _showRoleUpdateDialog(user),
-                    icon: Icon(role.icon, size: 22),
-                    color: role.colorOf(context),
+                    icon: Icon(role.icon, color: role.colorOf(context)),
                     tooltip: 'Thay đổi vai trò',
                   ),
                   const SizedBox(height: 8),
-                  IconButton(
+                  AppIconButton(
+                    size: AppSize.small,
                     onPressed: () => _toggleUserStatus(user),
                     icon: Icon(
                       isActive ? Icons.lock : Icons.lock_open,
-                      size: 22,
+                      color:
+                          isActive
+                              ? colorScheme.error
+                              : AppColors.of(context).success,
                     ),
-                    color:
-                        isActive
-                            ? colorScheme.error
-                            : AppColors.of(context).success,
                     tooltip: isActive ? 'Vô hiệu hoá' : 'Kích hoạt',
                   ),
                   const SizedBox(height: 8),
-                  IconButton(
+                  AppIconButton(
+                    size: AppSize.small,
                     onPressed: () => _confirmDeleteUser(user),
-                    icon: const Icon(Icons.delete_outline, size: 22),
-                    color: colorScheme.error,
+                    icon: Icon(Icons.delete_outline, color: colorScheme.error),
                     tooltip: 'Xoá người dùng',
                   ),
                 ],
@@ -799,23 +780,22 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder:
-          (ctx) => AlertDialog(
-            title: const Text('Xoá người dùng'),
-            content: Text(
+          (ctx) => AppAlertDialog(
+            title: const AppText('Xoá người dùng', variant: AppTextVariant.titleLarge),
+            content: AppText(
               'Bạn có chắc muốn xoá "${user.name}"? '
               'Thao tác này không thể hoàn tác.',
             ),
             actions: [
-              TextButton(
+              AppButton.label(
+                variant: AppButtonVariant.text,
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Huỷ'),
+                label: 'Huỷ',
               ),
-              TextButton(
+              AppButton.label(
+                variant: AppButtonVariant.destructive,
                 onPressed: () => Navigator.pop(ctx, true),
-                style: TextButton.styleFrom(
-                  foregroundColor: Theme.of(ctx).colorScheme.error,
-                ),
-                child: const Text('Xoá'),
+                label: 'Xoá',
               ),
             ],
           ),
@@ -879,40 +859,41 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
     showDialog(
       context: context,
       builder:
-          (context) => AlertDialog(
-            title: const Text('Thông tin trợ giúp'),
+          (context) => AppAlertDialog(
+            title: const AppText('Thông tin trợ giúp', variant: AppTextVariant.titleLarge),
             content: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(stateInfo),
+                  AppText(stateInfo),
                   const Divider(),
-                  const Text(
+                  const AppText(
                     'API Endpoints:',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
-                  const Text('GET /api/users - Lấy danh sách người dùng'),
+                  const AppText('GET /api/users - Lấy danh sách người dùng'),
                   // Trước đây ghi PUT; API thực tế dùng PATCH (xem
                   // admin_user_service.dart và tài liệu API mục 3.7).
-                  const Text(
+                  const AppText(
                     'PATCH /api/users/:id/status - Khoá/mở tài khoản',
                   ),
-                  const Text('PUT /api/users/updaterole - Đổi vai trò'),
+                  const AppText('PUT /api/users/updaterole - Đổi vai trò'),
                 ],
               ),
             ),
             actions: [
-              TextButton(
+              AppButton.label(
+                variant: AppButtonVariant.text,
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Đóng'),
+                label: 'Đóng',
               ),
-              ElevatedButton(
+              AppButton.label(
                 onPressed: () {
                   Navigator.of(context).pop();
                   _fetchUsers();
                 },
-                child: const Text('Làm mới'),
+                label: 'Làm mới',
               ),
             ],
           ),

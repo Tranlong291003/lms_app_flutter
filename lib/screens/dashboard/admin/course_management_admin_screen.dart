@@ -59,9 +59,10 @@ class _CourseManagementAdminScreenState
 
     return DefaultTabController(
       length: 3,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Quản lý khóa học - Admin'),
+      child: AppScreen(
+        safeArea: false,
+        appBar: AppAppBar(
+          title: const AppText('Quản lý khóa học - Admin', variant: AppTextVariant.titleLarge),
           bottom: TabBar(
             dividerColor: Colors.transparent,
             labelColor: colorScheme.primary,
@@ -254,8 +255,8 @@ class _CourseManagementAdminScreenState
       builder:
           (ctx) => StatefulBuilder(
             builder:
-                (ctx, setDialogState) => AlertDialog(
-                  title: const Text('Lọc khóa học'),
+                (ctx, setDialogState) => AppAlertDialog(
+                  title: const AppText('Lọc khóa học', variant: AppTextVariant.titleLarge),
                   content: SizedBox(
                     width: double.maxFinite,
                     child: Column(
@@ -305,16 +306,17 @@ class _CourseManagementAdminScreenState
                     ),
                   ),
                   actions: [
-                    TextButton(
+                    AppButton.label(
+                      variant: AppButtonVariant.text,
                       onPressed: () => Navigator.pop(ctx),
-                      child: const Text('Huỷ'),
+                      label: 'Huỷ',
                     ),
-                    FilledButton(
+                    AppButton.label(
                       // `-1` = đã bấm "Áp dụng" với lựa chọn "Tất cả danh
                       // mục". Cần sentinel vì `null` cũng là giá trị của nút
                       // "Huỷ" (đóng dialog không trả gì).
                       onPressed: () => Navigator.pop(ctx, selected ?? -1),
-                      child: const Text('Áp dụng'),
+                      label: 'Áp dụng',
                     ),
                   ],
                 ),
@@ -333,15 +335,16 @@ class _CourseManagementAdminScreenState
     showDialog(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: const Text('Xác nhận duyệt khóa học'),
-          content: Text(
+        return AppAlertDialog(
+          title: const AppText('Xác nhận duyệt khóa học', variant: AppTextVariant.titleLarge),
+          content: AppText(
             'Bạn có chắc chắn muốn duyệt khóa học "${course.title}"?',
           ),
           actions: [
-            TextButton(
+            AppButton.label(
+              variant: AppButtonVariant.text,
               onPressed: () => Navigator.pop(context),
-              child: const Text('Hủy'),
+              label: 'Hủy',
             ),
             FilledButton(
               onPressed: () async {
@@ -403,8 +406,8 @@ class _CourseManagementAdminScreenState
       builder: (dialogContext) {
         return StatefulBuilder(
           builder: (context, setState) {
-            return AlertDialog(
-              title: const Text('Từ chối khóa học'),
+            return AppAlertDialog(
+              title: const AppText('Từ chối khóa học', variant: AppTextVariant.titleLarge),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -445,7 +448,7 @@ class _CourseManagementAdminScreenState
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
-                    TextField(
+                    AppTextField(
                       controller: reasonController,
                       decoration: InputDecoration(
                         hintText: 'Nhập hoặc chỉnh sửa lý do từ chối',
@@ -459,9 +462,10 @@ class _CourseManagementAdminScreenState
                 ),
               ),
               actions: [
-                TextButton(
+                AppButton.label(
+                  variant: AppButtonVariant.text,
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Hủy'),
+                  label: 'Hủy',
                 ),
                 FilledButton(
                   onPressed: () async {
@@ -653,23 +657,12 @@ class CourseCardWidget extends StatelessWidget {
                     duration: _parseDuration(course.totalDuration),
                   ),
                   const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: onViewDetail,
-                      icon: const Icon(Icons.visibility_outlined),
-                      label: const Text('Xem chi tiết'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: colorScheme.primary,
-                        side: BorderSide(
-                          color: colorScheme.primary.withValues(alpha: 0.5),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                      ),
-                    ),
+                  AppButton.label(
+                    fullWidth: true,
+                    variant: AppButtonVariant.outlined,
+                    onPressed: onViewDetail,
+                    icon: const Icon(Icons.visibility_outlined),
+                    label: 'Xem chi tiết',
                   ),
                 ],
               ),
@@ -805,20 +798,18 @@ class PendingCourseCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: OutlinedButton.icon(
+                        child: AppButton.label(
+                          variant: AppButtonVariant.outlined,
                           onPressed: onReject,
                           icon: Icon(
                             Icons.close,
                             color: colorScheme.error,
                             size: 18,
                           ),
-                          label: Text(
-                            'Từ chối',
-                            style: TextStyle(color: colorScheme.error),
-                          ),
+                          label: 'Từ chối',
                           style: OutlinedButton.styleFrom(
+                            foregroundColor: colorScheme.error,
                             side: BorderSide(color: colorScheme.error),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
                         ),
                       ),

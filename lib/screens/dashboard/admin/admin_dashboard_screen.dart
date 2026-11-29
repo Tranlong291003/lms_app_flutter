@@ -42,7 +42,7 @@ class AdminDashboardScreen extends StatelessWidget {
           (route) => false,
         );
       });
-      return const Scaffold(body: AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.dashboard)));
+      return const AppScreen(body: AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.dashboard)));
     }
 
     return BlocProvider(
@@ -54,8 +54,9 @@ class AdminDashboardScreen extends StatelessWidget {
         return AppStatsCubit(AppStatsRepository(AppStatsService()))
           ..fetchStats(uid);
       },
-      child: Scaffold(
-        appBar: CustomAppBar(title: 'Trang điều khiển', centerTitle: true),
+      child: AppScreen(
+        safeArea: false,
+        appBar: const AppSearchAppBar(title: 'Trang điều khiển', centerTitle: true),
         body: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           child: Column(
