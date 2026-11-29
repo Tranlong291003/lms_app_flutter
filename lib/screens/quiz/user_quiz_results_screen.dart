@@ -25,7 +25,7 @@ class UserQuizResultsScreen extends StatelessWidget {
           (_) =>
               QuizResultListCubit(QuizRepository(QuizService()))
                 ..fetchUserQuizResults(userUid),
-      child: Scaffold(
+      child: AppScreen(
         body: BlocBuilder<QuizResultListCubit, QuizResultListState>(
           builder: (context, state) {
             if (state is QuizResultListLoading) {

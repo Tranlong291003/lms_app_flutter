@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 
 class QuizQuestionList extends StatelessWidget {
   final int totalQuestions;
@@ -226,27 +227,11 @@ class QuizQuestionList extends StatelessWidget {
                 const SizedBox(height: 20),
 
                 // Nút nộp bài
-                SizedBox(
-                  width: double.infinity,
-                  height: 54,
-                  child: ElevatedButton(
-                    onPressed: onSubmit,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: colorScheme.primary,
-                      foregroundColor: colorScheme.onPrimary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      elevation: 4,
-                    ),
-                    child: const Text(
-                      'Nộp bài',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
+                AppButton.label(
+                  fullWidth: true,
+                  size: AppSize.large,
+                  onPressed: onSubmit,
+                  label: 'Nộp bài',
                 ),
                 const SizedBox(height: 8),
               ],

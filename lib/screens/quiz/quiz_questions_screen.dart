@@ -355,7 +355,8 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: OutlinedButton(
+                        child: AppButton.label(
+                          variant: AppButtonVariant.outlined,
                           onPressed: () {
                             // Đóng dialog kết quả
                             Navigator.of(context).pop();
@@ -364,18 +365,12 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
                             // Lùi thêm 1 màn hình nữa
                             Navigator.of(context).pop();
                           },
-                          child: const Text(
-                            'Đóng',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                          label: 'Đóng',
                         ),
                       ),
                       const SizedBox(width: 18),
                       Expanded(
-                        child: ElevatedButton(
+                        child: AppButton.label(
                           onPressed:
                               resultId != null
                                   ? () {
@@ -387,16 +382,7 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
                                     );
                                   }
                                   : null,
-                          // Không truyền style: nút dùng `elevatedButtonTheme`
-                          // và tự chuyển sang màu vô hiệu hoá chuẩn của theme
-                          // khi `onPressed == null` (trước đây tự pha màu xám).
-                          child: const Text(
-                            'Xem chi tiết kết quả',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                          label: 'Xem chi tiết kết quả',
                         ),
                       ),
                     ],
@@ -409,12 +395,9 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
   }
 
   void _showQuestionList() {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       backgroundColor: Theme.of(context).colorScheme.surface,
       builder: (context) {
         return BlocProvider.value(
@@ -548,22 +531,20 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
             context: context,
             barrierDismissible: false,
             builder:
-                (context) => AlertDialog(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  title: const Text('Cảnh báo'),
-                  content: const Text(
+                (context) => AppAlertDialog(
+                  title: const AppText('Cảnh báo', variant: AppTextVariant.titleLarge),
+                  content: const AppText(
                     'Không thể quay lại khi đang làm kiểm tra. Nếu quay lại, hệ thống sẽ tự động nộp bài.',
                   ),
                   actions: [
-                    TextButton(
+                    AppButton.label(
+                      variant: AppButtonVariant.text,
                       onPressed: () => Navigator.of(context).pop(false),
-                      child: const Text('Hủy'),
+                      label: 'Hủy',
                     ),
-                    ElevatedButton(
+                    AppButton.label(
                       onPressed: () => Navigator.of(context).pop(true),
-                      child: const Text('Đồng ý'),
+                      label: 'Đồng ý',
                     ),
                   ],
                 ),
@@ -579,10 +560,11 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
       },
       child: BlocProvider.value(
         value: _questionCubit,
-        child: Scaffold(
-          appBar: AppBar(
-            title: Text(
+        child: AppScreen(
+          appBar: AppAppBar(
+            title: AppText(
               widget.quizInfo?.title ?? 'Bài kiểm tra ${widget.quizId}',
+              variant: AppTextVariant.titleLarge,
             ),
             actions: [
               if (widget.quizInfo != null &&
@@ -597,7 +579,7 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
                     ),
                   ),
                 ),
-              IconButton(
+              AppIconButton(
                 icon: const Icon(Icons.list),
                 onPressed: _showQuestionList,
                 tooltip: 'Danh sách câu hỏi',

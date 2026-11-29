@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 
 import '../../apps/config/app_router.dart';
 
@@ -72,12 +73,12 @@ class QuizScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        elevation: 0,
+    return AppScreen(
+      appBar: const AppAppBar(
         centerTitle: true,
-        title: const Text(
+        title: AppText(
           'Danh sách bài kiểm tra',
+          variant: AppTextVariant.titleLarge,
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),

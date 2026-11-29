@@ -23,9 +23,9 @@ class QuizResultDetailScreen extends StatelessWidget {
     // dạng chuỗi) — ép thẳng bằng `as int?` sẽ ném lỗi và màn hình trắng.
     final resultId = args != null ? asIntOrNull(args['resultId']) : null;
     if (resultId == null) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Kết quả kiểm tra')),
-        body: const Center(child: Text('Không tìm thấy kết quả.')),
+      return const AppScreen(
+        appBar: AppAppBar(title: AppText('Kết quả kiểm tra')),
+        body: Center(child: AppText('Không tìm thấy kết quả.')),
       );
     }
     return BlocProvider(
@@ -44,8 +44,8 @@ class _QuizResultDetailView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Kết quả kiểm tra')),
+    return AppScreen(
+      appBar: const AppAppBar(title: AppText('Kết quả kiểm tra')),
       body: BlocBuilder<QuizResultCubit, QuizResultState>(
         builder: (context, state) {
           if (state is QuizResultLoading) {

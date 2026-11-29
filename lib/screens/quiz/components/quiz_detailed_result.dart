@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_theme.dart';
+import 'package:lms/apps/ui/app_ui.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 
 class QuizDetailedResult extends StatelessWidget {
   final Map<String, dynamic> result;
@@ -35,13 +37,12 @@ class QuizDetailedResult extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                const AppText(
                   'Kết quả chi tiết',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                  variant: AppTextVariant.titleLarge,
+                  style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-                IconButton(icon: const Icon(Icons.close), onPressed: onClose),
+                AppAppIconButton(icon: const Icon(Icons.close), onPressed: onClose),
               ],
             ),
             const Divider(),

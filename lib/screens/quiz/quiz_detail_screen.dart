@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_theme.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../apps/config/app_router.dart';
@@ -184,15 +185,12 @@ class _QuizDetailScreenState extends State<QuizDetailScreen> {
       context: context,
       barrierDismissible: false,
       builder:
-          (context) => AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
+          (context) => AppAlertDialog(
             title: Row(
               children: [
                 Icon(Icons.block, color: _semantic(context).error),
                 const SizedBox(width: 8),
-                const Text('Đã đạt giới hạn'),
+                const AppText('Đã đạt giới hạn', variant: AppTextVariant.titleLarge),
               ],
             ),
             content: Column(
@@ -232,15 +230,11 @@ class _QuizDetailScreenState extends State<QuizDetailScreen> {
               ],
             ),
             actions: [
-              ElevatedButton(
+              AppButton.label(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.primary,
-                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                ),
-                child: const Text('Đóng'),
+                label: 'Đóng',
               ),
             ],
           ),
@@ -253,21 +247,21 @@ class _QuizDetailScreenState extends State<QuizDetailScreen> {
     final args = ModalRoute.of(context)?.settings.arguments;
     print('DEBUG: build args = $args');
     if (args == null || args is! Map<String, dynamic>) {
-      return Scaffold(
-        appBar: AppBar(
-          elevation: 0,
+      return AppScreen(
+        appBar: AppAppBar(
           centerTitle: true,
-          leading: IconButton(
+          leading: AppIconButton(
             icon: const Icon(Icons.arrow_back_ios),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
+          title: const AppText(
             'Chi tiết bài kiểm tra',
+            variant: AppTextVariant.titleLarge,
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
         body: const Center(
-          child: Text('Không tìm thấy thông tin bài kiểm tra'),
+          child: AppText('Không tìm thấy thông tin bài kiểm tra'),
         ),
       );
     }
@@ -279,16 +273,16 @@ class _QuizDetailScreenState extends State<QuizDetailScreen> {
     final attemptLimit = quizInfo?.attemptLimit ?? 3;
     final timeLimit = quizInfo?.timeLimit ?? 30;
 
-    return Scaffold(
-      appBar: AppBar(
-        elevation: 0,
+    return AppScreen(
+      appBar: AppAppBar(
         centerTitle: true,
-        leading: IconButton(
+        leading: AppIconButton(
           icon: const Icon(Icons.arrow_back_ios),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: const AppText(
           'Chi tiết bài kiểm tra',
+          variant: AppTextVariant.titleLarge,
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
@@ -445,33 +439,25 @@ class _QuizDetailScreenState extends State<QuizDetailScreen> {
                     ),
                   ]),
                   const SizedBox(height: 32),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 56,
-                    child: ElevatedButton(
-                      onPressed:
-                          (_questionsCount == 0 || attemptsUsed >= attemptLimit)
-                              ? null
-                              : () => _startQuiz(context, quiz),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: quizColor,
-                        disabledBackgroundColor: _semantic(context).neutral,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      child: Text(
-                        _questionsCount == 0
-                            ? 'Bài kiểm tra chưa có câu hỏi'
-                            : (attemptsUsed >= attemptLimit
-                                ? 'Đã đạt giới hạn số lần làm'
-                                : 'Bắt đầu làm bài'),
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
+                  AppButton.label(
+                    fullWidth: true,
+                    size: AppSize.large,
+                    onPressed:
+                        (_questionsCount == 0 || attemptsUsed >= attemptLimit)
+                            ? null
+                            : () => _startQuiz(context, quiz),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: quizColor,
+                      disabledBackgroundColor: _semantic(context).neutral,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
                       ),
                     ),
+                    label: _questionsCount == 0
+                        ? 'Bài kiểm tra chưa có câu hỏi'
+                        : (attemptsUsed >= attemptLimit
+                            ? 'Đã đạt giới hạn số lần làm'
+                            : 'Bắt đầu làm bài'),
                   ),
                 ],
               ),

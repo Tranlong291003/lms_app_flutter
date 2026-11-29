@@ -108,23 +108,23 @@ class _QuizListScreenState extends State<QuizListScreen>
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return const Scaffold(body: AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.quizzes)));
+      return const AppScreen(body: AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.quizzes)));
     }
 
     if (_userUid == null) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Bài kiểm tra')),
-        body: const Center(
-          child: Text('Vui lòng đăng nhập để xem bài kiểm tra'),
+      return const AppScreen(
+        appBar: AppAppBar(title: AppText('Bài kiểm tra')),
+        body: Center(
+          child: AppText('Vui lòng đăng nhập để xem bài kiểm tra'),
         ),
       );
     }
 
     return BlocProvider.value(
       value: _quizCubit,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Bài kiểm tra'),
+      child: AppScreen(
+        appBar: AppAppBar(
+          title: const AppText('Bài kiểm tra'),
           bottom: TabBar(
             controller: _tabController,
             dividerColor: Colors.transparent,
@@ -160,22 +160,10 @@ class _QuizListScreenState extends State<QuizListScreen>
             }
 
             if (state.status == QuizStatus.error) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Đã xảy ra lỗi: ${state.errorMessage}',
-                      style: TextStyle(color: _semantic(context).error),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: _loadQuizzes,
-                      child: const Text('Thử lại'),
-                    ),
-                  ],
-                ),
+              return AppErrorState(
+                title: 'Không tải được bài kiểm tra',
+                message: state.errorMessage,
+                onRetry: _loadQuizzes,
               );
             }
 

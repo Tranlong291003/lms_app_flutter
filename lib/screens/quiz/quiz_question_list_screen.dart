@@ -37,9 +37,9 @@ class _QuizQuestionListView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Danh sách câu hỏi')),
-      floatingActionButton: FloatingActionButton(
+    return AppScreen(
+      appBar: const AppAppBar(title: AppText('Danh sách câu hỏi')),
+      floatingActionButton: AppFloatingButton(
         onPressed: () => showCreateQuestionDialog(context, quizId),
         tooltip: 'Thêm câu hỏi mới',
         child: const Icon(Icons.add),
@@ -123,25 +123,22 @@ class _QuizQuestionListView extends StatelessWidget {
                           final confirm = await showDialog<bool>(
                             context: context,
                             builder:
-                                (ctx) => AlertDialog(
-                                  title: const Text('Xác nhận xoá'),
-                                  content: const Text(
+                                (ctx) => AppAlertDialog(
+                                  title: const AppText('Xác nhận xoá', variant: AppTextVariant.titleLarge),
+                                  content: const AppText(
                                     'Bạn có chắc chắn muốn xoá câu hỏi này?',
                                   ),
                                   actions: [
-                                    TextButton(
+                                    AppButton.label(
+                                      variant: AppButtonVariant.text,
                                       onPressed:
                                           () => Navigator.pop(ctx, false),
-                                      child: const Text('Huỷ'),
+                                      label: 'Huỷ',
                                     ),
-                                    TextButton(
+                                    AppButton.label(
+                                      variant: AppButtonVariant.destructive,
                                       onPressed: () => Navigator.pop(ctx, true),
-                                      child: Text(
-                                        'Xoá',
-                                        style: TextStyle(
-                                          color: _semantic(context).error,
-                                        ),
-                                      ),
+                                      label: 'Xoá',
                                     ),
                                   ],
                                 ),
@@ -239,21 +236,22 @@ class _QuizQuestionListView extends StatelessWidget {
   }
 
   void showCreateQuestionDialog(BuildContext context, int quizId) async {
-    final option = await showModalBottomSheet<String>(
+    final option = await AppBottomSheet.show<String>(
       context: context,
       builder:
-          (ctx) => SafeArea(
+          (ctx) => AppBottomSheet(
+            padding: EdgeInsets.zero,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                ListTile(
+                AppListTile(
                   leading: const Icon(Icons.create_new_folder_outlined),
-                  title: const Text('Tạo thủ công'),
+                  title: const AppText('Tạo thủ công'),
                   onTap: () => Navigator.pop(ctx, 'manual'),
                 ),
-                ListTile(
+                AppListTile(
                   leading: const Icon(Icons.auto_awesome_outlined),
-                  title: const Text('Tạo bằng AI'),
+                  title: const AppText('Tạo bằng AI'),
                   onTap: () => Navigator.pop(ctx, 'ai'),
                 ),
               ],
@@ -340,15 +338,15 @@ class _EditQuestionDialogState extends State<_EditQuestionDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Sửa câu hỏi'),
+    return AppAlertDialog(
+      title: const AppText('Sửa câu hỏi', variant: AppTextVariant.titleLarge),
       content: Form(
         key: formKey,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextFormField(
+              AppTextField(
                 controller: questionController,
                 decoration: const InputDecoration(
                   labelText: 'Nội dung câu hỏi',
@@ -367,7 +365,7 @@ class _EditQuestionDialogState extends State<_EditQuestionDialog> {
                       onChanged: (v) => setState(() => correctIndex = v ?? 0),
                     ),
                     Expanded(
-                      child: TextFormField(
+                      child: AppTextField(
                         controller: optionControllers[i],
                         decoration: InputDecoration(
                           labelText: 'Đáp án ${String.fromCharCode(65 + i)}',
@@ -385,11 +383,12 @@ class _EditQuestionDialogState extends State<_EditQuestionDialog> {
         ),
       ),
       actions: [
-        TextButton(
+        AppButton.label(
+          variant: AppButtonVariant.text,
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Huỷ'),
+          label: 'Huỷ',
         ),
-        ElevatedButton(
+        AppButton.label(
           onPressed: () async {
             if (!formKey.currentState!.validate()) return;
             final uid = context.read<AuthCubit>().state.userId ?? '';
@@ -414,7 +413,7 @@ class _EditQuestionDialogState extends State<_EditQuestionDialog> {
               );
             }
           },
-          child: const Text('Lưu'),
+          label: 'Lưu',
         ),
       ],
     );
@@ -452,15 +451,15 @@ class _CreateQuestionManualDialogState
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Tạo câu hỏi thủ công'),
+    return AppAlertDialog(
+      title: const AppText('Tạo câu hỏi thủ công', variant: AppTextVariant.titleLarge),
       content: Form(
         key: formKey,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextFormField(
+              AppTextField(
                 controller: questionController,
                 decoration: const InputDecoration(
                   labelText: 'Nội dung câu hỏi',
@@ -479,7 +478,7 @@ class _CreateQuestionManualDialogState
                       onChanged: (v) => setState(() => correctIndex = v ?? 0),
                     ),
                     Expanded(
-                      child: TextFormField(
+                      child: AppTextField(
                         controller: optionControllers[i],
                         decoration: InputDecoration(
                           labelText: 'Đáp án ${String.fromCharCode(65 + i)}',
@@ -497,15 +496,14 @@ class _CreateQuestionManualDialogState
         ),
       ),
       actions: [
-        TextButton(
+        AppButton.label(
+          variant: AppButtonVariant.text,
           onPressed: isLoading ? null : () => Navigator.pop(context, false),
-          child: const Text('Huỷ'),
+          label: 'Huỷ',
         ),
-        ElevatedButton(
-          onPressed:
-              isLoading
-                  ? null
-                  : () async {
+        AppButton.label(
+          isLoading: isLoading,
+          onPressed: () async {
                     if (!formKey.currentState!.validate()) return;
                     setState(() {
                       isLoading = true;
@@ -532,14 +530,7 @@ class _CreateQuestionManualDialogState
                       Navigator.pop(context, ok);
                     }
                   },
-          child:
-              isLoading
-                  ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: AppSkeleton.circle(size: 20),
-                  )
-                  : const Text('Tạo'),
+          label: 'Tạo',
         ),
       ],
     );
@@ -576,21 +567,21 @@ class _CreateQuestionAIDialogState extends State<_CreateQuestionAIDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Tạo câu hỏi bằng AI'),
+    return AppAlertDialog(
+      title: const AppText('Tạo câu hỏi bằng AI', variant: AppTextVariant.titleLarge),
       content: Form(
         key: formKey,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.max,
             children: [
-              TextFormField(
+              AppTextField(
                 controller: topicController,
                 decoration: const InputDecoration(labelText: 'Chủ đề câu hỏi'),
                 validator: (v) => v == null || v.isEmpty ? 'Nhập chủ đề' : null,
               ),
               const SizedBox(height: 12),
-              TextFormField(
+              AppTextField(
                 initialValue: number.toString(),
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(
@@ -686,15 +677,14 @@ class _CreateQuestionAIDialogState extends State<_CreateQuestionAIDialog> {
         ),
       ),
       actions: [
-        TextButton(
+        AppButton.label(
+          variant: AppButtonVariant.text,
           onPressed: isLoading ? null : () => Navigator.pop(context, false),
-          child: const Text('Huỷ'),
+          label: 'Huỷ',
         ),
-        ElevatedButton(
-          onPressed:
-              isLoading
-                  ? null
-                  : () async {
+        AppButton.label(
+          isLoading: isLoading,
+          onPressed: () async {
                     if (!formKey.currentState!.validate()) return;
                     setState(() {
                       isLoading = true;
@@ -721,14 +711,7 @@ class _CreateQuestionAIDialogState extends State<_CreateQuestionAIDialog> {
                       Navigator.pop(context, ok);
                     }
                   },
-          child:
-              isLoading
-                  ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: AppSkeleton.circle(size: 20),
-                  )
-                  : const Text('Tạo'),
+          label: 'Tạo',
         ),
       ],
     );
