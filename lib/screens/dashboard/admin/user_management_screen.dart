@@ -534,7 +534,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
         builder: (context, state) {
           if (state is AdminUserLoading || _isLoading) {
             // Chỉ hiển thị loading indicator ở giữa
-            return const AppScreenPadding(child: AppLoadingState());
+            return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.mentors));
           }
           if (state is AdminUserError) {
             return _buildErrorState(state.message, colorScheme, theme);

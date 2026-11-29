@@ -41,7 +41,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           if (state is NotificationInitial || state is NotificationLoading) {
             return const Padding(
               padding: EdgeInsets.all(AppSpacing.lg),
-              child: AppLoadingState(),
+              child: AppLoadingState(variant: AppLoadingVariant.notifications),
             );
           }
 
@@ -106,7 +106,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
           return const Padding(
             padding: EdgeInsets.all(AppSpacing.lg),
-            child: AppLoadingState(),
+            child: AppLoadingState(variant: AppLoadingVariant.notifications),
           );
         },
       ),

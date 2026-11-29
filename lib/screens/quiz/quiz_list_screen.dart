@@ -108,7 +108,7 @@ class _QuizListScreenState extends State<QuizListScreen>
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return const Scaffold(body: AppScreenPadding(child: AppLoadingState()));
+      return const Scaffold(body: AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.quizzes)));
     }
 
     if (_userUid == null) {
@@ -156,7 +156,7 @@ class _QuizListScreenState extends State<QuizListScreen>
           builder: (context, state) {
             if (state.status == QuizStatus.loading &&
                 state.enrolledCourses.isEmpty) {
-              return const AppScreenPadding(child: AppLoadingState());
+              return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.quizzes));
             }
 
             if (state.status == QuizStatus.error) {

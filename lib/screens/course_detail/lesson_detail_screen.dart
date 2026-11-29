@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:lms/apps/config/api_config.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/youtube_video_player.dart';
 import 'package:lms/cubits/lessons/lesson_detail_cubit.dart';
 import 'package:lms/cubits/lessons/lesson_detail_state.dart';
@@ -207,20 +207,8 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
 
             if (state is LessonDetailLoading) {
               _isStateLoaded = false;
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    LoadingIndicator(),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Đang tải bài học...',
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-                  ],
-                ),
+              return const AppScreenPadding(
+                child: AppLoadingState(variant: AppLoadingVariant.courseDetail),
               );
             }
 
@@ -356,9 +344,8 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                                     vertical: 6,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.of(
-                                      context,
-                                    ).successContainer,
+                                    color:
+                                        AppColors.of(context).successContainer,
                                     borderRadius: BorderRadius.circular(16),
                                   ),
                                   child: Row(
@@ -374,7 +361,8 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                                         'Đã hoàn thành',
                                         style: theme.textTheme.bodySmall
                                             ?.copyWith(
-                                              color: AppColors.of(context).success,
+                                              color:
+                                                  AppColors.of(context).success,
                                               fontWeight: FontWeight.bold,
                                             ),
                                       ),
@@ -435,13 +423,17 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                             decoration: BoxDecoration(
                               color:
                                   isDark
-                                      ? colorScheme.primaryContainer
-                                          .withValues(alpha: 0.3)
-                                      : colorScheme.primaryContainer
-                                          .withValues(alpha: 0.2),
+                                      ? colorScheme.primaryContainer.withValues(
+                                        alpha: 0.3,
+                                      )
+                                      : colorScheme.primaryContainer.withValues(
+                                        alpha: 0.2,
+                                      ),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                color: colorScheme.primary.withValues(alpha: 0.2),
+                                color: colorScheme.primary.withValues(
+                                  alpha: 0.2,
+                                ),
                                 width: 1,
                               ),
                             ),
@@ -476,7 +468,9 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                                       ? []
                                       : [
                                         BoxShadow(
-                                          color: Colors.black.withValues(alpha: 0.05),
+                                          color: Colors.black.withValues(
+                                            alpha: 0.05,
+                                          ),
                                           blurRadius: 10,
                                           offset: const Offset(0, 4),
                                         ),
@@ -484,7 +478,9 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                               border:
                                   isDark
                                       ? Border.all(
-                                        color: colorScheme.outline.withValues(alpha: 0.1),
+                                        color: colorScheme.outline.withValues(
+                                          alpha: 0.1,
+                                        ),
                                         width: 1,
                                       )
                                       : null,

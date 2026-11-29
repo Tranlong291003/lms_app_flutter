@@ -40,7 +40,7 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
       body: BlocBuilder<MentorDetailBloc, MentorsState>(
         builder: (context, state) {
           if (state is MentorsLoading) {
-            return const AppScreenPadding(child: AppLoadingState());
+            return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.profile));
           } else if (state is MentorsLoaded) {
             final mentor = state.mentors.first;
             final avatarUrl =

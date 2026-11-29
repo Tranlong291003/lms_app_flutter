@@ -42,7 +42,7 @@ class MentorDashboardScreen extends StatelessWidget {
           (route) => false,
         );
       });
-      return const Scaffold(body: AppScreenPadding(child: AppLoadingState()));
+      return const Scaffold(body: AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.dashboard)));
     }
 
     return BlocProvider(
@@ -81,7 +81,7 @@ class MentorDashboardScreen extends StatelessWidget {
                             'Loading stats...',
                             name: 'MentorDashboard',
                           );
-                          return const AppScreenPadding(child: AppLoadingState());
+                          return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.dashboard));
                         }
 
                         if (state is AppStatsError) {
@@ -155,7 +155,7 @@ class MentorDashboardScreen extends StatelessWidget {
                           'Unknown state: ${state.runtimeType}',
                           name: 'MentorDashboard',
                         );
-                        return const AppScreenPadding(child: AppLoadingState());
+                        return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.dashboard));
                       },
                     ),
                   ],

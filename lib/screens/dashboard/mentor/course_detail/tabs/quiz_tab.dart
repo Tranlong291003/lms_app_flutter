@@ -29,7 +29,7 @@ class QuizTab extends StatelessWidget {
         BlocBuilder<QuizCubit, QuizState>(
           builder: (context, state) {
             if (state.isLoading) {
-              return const AppScreenPadding(child: AppLoadingState());
+              return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.quizzes));
             }
             if (state.status == QuizStatus.error) {
               return Center(child: Text('Lỗi: \\${state.errorMessage}'));

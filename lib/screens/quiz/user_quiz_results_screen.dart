@@ -29,7 +29,7 @@ class UserQuizResultsScreen extends StatelessWidget {
         body: BlocBuilder<QuizResultListCubit, QuizResultListState>(
           builder: (context, state) {
             if (state is QuizResultListLoading) {
-              return const AppScreenPadding(child: AppLoadingState());
+              return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.quizzes));
             }
             if (state is QuizResultListError) {
               return Center(

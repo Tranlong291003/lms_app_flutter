@@ -101,7 +101,7 @@ class _CourseManagementAdminScreenState
               child: BlocBuilder<CourseCubit, CourseState>(
                 builder: (context, state) {
                   if (state is CourseLoading) {
-                    return const AppScreenPadding(child: AppLoadingState());
+                    return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.courses));
                   }
 
                   if (state is CourseError) {

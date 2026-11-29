@@ -72,7 +72,7 @@ class _ListCoursescreenState extends State<ListCoursescreen> {
           child: BlocBuilder<CourseCubit, CourseState>(
             builder: (context, state) {
               if (state is CourseLoading) {
-                return const AppLoadingState();
+                return const AppLoadingState(variant: AppLoadingVariant.courses);
               }
 
               if (state is CourseError) {

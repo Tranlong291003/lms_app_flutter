@@ -4,13 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/question/question_cubit.dart';
 import 'package:lms/models/quiz/question_model.dart';
 import 'package:lms/repositories/question_repository.dart';
 import 'package:lms/screens/login/cubit/auth_cubit.dart';
 import 'package:lms/services/question_service.dart';
-
 
 /// Màu ngữ nghĩa của theme hiện tại — gọi tại chỗ để không phải khai báo biến
 /// trong từng phương thức dựng giao diện.
@@ -48,7 +47,9 @@ class _QuizQuestionListView extends StatelessWidget {
       body: BlocBuilder<QuestionCubit, QuestionState>(
         builder: (context, state) {
           if (state.status == QuestionStatus.loading) {
-            return const Center(child: LoadingIndicator());
+            return const AppScreenPadding(
+              child: AppLoadingState(variant: AppLoadingVariant.quizzes),
+            );
           }
           // Loi mang truoc day bi bao thanh "Chua co cau hoi nao" — nguoi dung
           // tuong quiz khong co du lieu nen khong thu lai.
@@ -59,8 +60,10 @@ class _QuizQuestionListView extends StatelessWidget {
               message: state.errorMessage,
               isError: true,
               actionLabel: 'Thu lai',
-              onAction: () =>
-                  context.read<QuestionCubit>().loadQuestionsByQuizId(quizId),
+              onAction:
+                  () => context.read<QuestionCubit>().loadQuestionsByQuizId(
+                    quizId,
+                  ),
             );
           }
           final questions = state.questions;
@@ -203,7 +206,10 @@ class _QuizQuestionListView extends StatelessWidget {
                                   isCorrect
                                       ? Icons.check_circle
                                       : Icons.circle_outlined,
-                                  color: isCorrect ? _semantic(context).success : _semantic(context).neutral,
+                                  color:
+                                      isCorrect
+                                          ? _semantic(context).success
+                                          : _semantic(context).neutral,
                                   size: 18,
                                 ),
                                 const SizedBox(width: 8),
@@ -531,7 +537,7 @@ class _CreateQuestionManualDialogState
                   ? const SizedBox(
                     width: 20,
                     height: 20,
-                    child: LoadingIndicator(),
+                    child: AppSkeleton.circle(size: 20),
                   )
                   : const Text('Tạo'),
         ),
@@ -674,7 +680,7 @@ class _CreateQuestionAIDialogState extends State<_CreateQuestionAIDialog> {
                 borderRadius: BorderRadius.circular(16),
               ),
               const SizedBox(height: 12),
-              if (isLoading) const Center(child: LoadingIndicator()),
+              if (isLoading) const AppSkeleton.text(),
             ],
           ),
         ),
@@ -720,7 +726,7 @@ class _CreateQuestionAIDialogState extends State<_CreateQuestionAIDialog> {
                   ? const SizedBox(
                     width: 20,
                     height: 20,
-                    child: LoadingIndicator(),
+                    child: AppSkeleton.circle(size: 20),
                   )
                   : const Text('Tạo'),
         ),

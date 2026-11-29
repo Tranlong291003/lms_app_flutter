@@ -56,7 +56,7 @@ class _ListMentorScreenState extends State<ListMentorScreen> {
           if (state is MentorsLoading) {
             return const Padding(
               padding: EdgeInsets.all(AppSpacing.lg),
-              child: AppLoadingState(),
+              child: AppLoadingState(variant: AppLoadingVariant.mentors),
             );
           } else if (state is MentorsLoaded) {
             final mentors = state.mentors;
@@ -95,7 +95,7 @@ class _ListMentorScreenState extends State<ListMentorScreen> {
           }
           return const Padding(
             padding: EdgeInsets.all(AppSpacing.lg),
-            child: AppLoadingState(),
+            child: AppLoadingState(variant: AppLoadingVariant.mentors),
           );
         },
       ),

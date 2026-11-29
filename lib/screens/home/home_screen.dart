@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/app_router.dart';
+import 'package:lms/apps/config/app_dimens.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/courseCategory_widget.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
 import 'package:lms/apps/utils/listCourses_widget.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
 import 'package:lms/apps/utils/route_observer.dart';
 import 'package:lms/apps/utils/searchBarWidget.dart';
 import 'package:lms/blocs/mentors/mentors_bloc.dart';
@@ -20,6 +21,20 @@ import 'package:lms/screens/home/discountSlider_widget.dart';
 import 'package:lms/screens/home/topMentors_widget.dart';
 import 'package:lms/screens/login/cubit/auth_cubit.dart';
 import 'package:lms/services/user_service.dart';
+
+class _MentorSkeleton extends StatelessWidget {
+  const _MentorSkeleton();
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      AppSkeleton.avatar(size: 60),
+      SizedBox(height: AppSpacing.sm),
+      AppSkeleton.text(width: 60),
+    ],
+  );
+}
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -174,7 +189,20 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                   child: BlocBuilder<MentorsBloc, MentorsState>(
                     builder: (context, state) {
                       if (state is MentorsLoading) {
-                        return const LoadingIndicator();
+                        return const SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              _MentorSkeleton(),
+                              SizedBox(width: AppSpacing.lg),
+                              _MentorSkeleton(),
+                              SizedBox(width: AppSpacing.lg),
+                              _MentorSkeleton(),
+                              SizedBox(width: AppSpacing.lg),
+                              _MentorSkeleton(),
+                            ],
+                          ),
+                        );
                       } else if (state is MentorsLoaded) {
                         return TopMentors(mentors: state.mentors);
                       } else if (state is MentorsError) {
@@ -184,9 +212,10 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                           message: state.message,
                           isError: true,
                           actionLabel: 'Thử lại',
-                          onAction: () => context.read<MentorsBloc>().add(
-                            RefreshMentorsEvent(),
-                          ),
+                          onAction:
+                              () => context.read<MentorsBloc>().add(
+                                RefreshMentorsEvent(),
+                              ),
                         );
                       }
                       return const SizedBox.shrink();
@@ -204,9 +233,9 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                       BlocBuilder<CourseCubit, CourseState>(
                         builder: (context, courseState) {
                           if (courseState is CourseLoading) {
-                            return const SizedBox(
-                              height: 200,
-                              child: Center(child: LoadingIndicator()),
+                            return const AppLoadingState(
+                              variant: AppLoadingVariant.courses,
+                              itemCount: 2,
                             );
                           } else if (courseState is CourseLoaded) {
                             var list = courseState.randomCourses;
@@ -228,15 +257,16 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                               return EmptyStateWidget(
                                 icon: Icons.school_outlined,
                                 title: 'Chưa có khoá học nào',
-                                message: categoryState is CategoryLoaded &&
-                                        categoryState.selectedId != null
-                                    ? 'Danh mục này chưa có khoá học. Thử chọn danh mục khác.'
-                                    : 'Các khoá học mới sẽ xuất hiện ở đây.',
+                                message:
+                                    categoryState is CategoryLoaded &&
+                                            categoryState.selectedId != null
+                                        ? 'Danh mục này chưa có khoá học. Thử chọn danh mục khác.'
+                                        : 'Các khoá học mới sẽ xuất hiện ở đây.',
                                 actionLabel: 'Làm mới',
                                 onAction: () {
-                                  context
-                                      .read<CategoryCubit>()
-                                      .selectCategory(null);
+                                  context.read<CategoryCubit>().selectCategory(
+                                    null,
+                                  );
                                   _loadCourses();
                                 },
                               );

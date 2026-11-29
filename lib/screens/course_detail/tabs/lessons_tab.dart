@@ -47,7 +47,7 @@ class _LessonsTabState extends State<LessonsTab> {
     return BlocBuilder<LessonsCubit, LessonsState>(
       builder: (context, state) {
         if (state is LessonsLoading) {
-          return const AppScreenPadding(child: AppLoadingState());
+          return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.lessons));
         }
         if (state is LessonsError) {
           return EmptyStateWidget(
@@ -65,7 +65,7 @@ class _LessonsTabState extends State<LessonsTab> {
             courseId: widget.courseId,
           );
         }
-        return const AppScreenPadding(child: AppLoadingState());
+        return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.lessons));
       },
     );
   }

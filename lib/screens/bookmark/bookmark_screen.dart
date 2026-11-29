@@ -156,7 +156,7 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
         ),
         body: const Padding(
           padding: EdgeInsets.all(AppSpacing.lg),
-          child: AppLoadingState(),
+          child: AppLoadingState(variant: AppLoadingVariant.courses),
         ),
       );
     }
@@ -197,7 +197,7 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
               if (bookmarkState.status == BookmarkStatus.loading) {
                 return const Padding(
                   padding: EdgeInsets.all(AppSpacing.lg),
-                  child: AppLoadingState(),
+                  child: AppLoadingState(variant: AppLoadingVariant.courses),
                 );
               }
 

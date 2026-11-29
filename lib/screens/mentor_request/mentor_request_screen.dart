@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lms/apps/config/app_theme.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/blocs/user/user_bloc.dart';
 import 'package:lms/blocs/user/user_state.dart';
 import 'package:lms/cubits/mentor_request_cubit.dart';
@@ -221,7 +221,7 @@ class _MentorRequestScreenState extends State<MentorRequestScreen> {
                               ? const SizedBox(
                                 width: 20,
                                 height: 20,
-                                child: LoadingIndicator(),
+                                child: AppSkeleton.circle(size: 20),
                               )
                               : const Icon(Icons.send_rounded),
                       label: Text(

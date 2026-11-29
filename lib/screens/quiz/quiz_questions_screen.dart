@@ -6,7 +6,7 @@ import 'package:lms/apps/config/app_theme.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
 import 'package:lms/apps/utils/json_parse.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/blocs/user/user_bloc.dart';
 import 'package:lms/blocs/user/user_state.dart';
 import 'package:lms/cubits/question/question_cubit.dart';
@@ -37,6 +37,7 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
   Timer? _timer;
   int _remainingSeconds = 0;
   bool _isTimeUp = false;
+
   /// Nộp bài tự động thất bại — cho phép người dùng thử lại.
   bool _submitFailed = false;
   bool _isLoading = true;
@@ -304,10 +305,7 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    'điểm',
-                    style: theme.textTheme.bodySmall,
-                  ),
+                  Text('điểm', style: theme.textTheme.bodySmall),
                   const SizedBox(height: 22),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -336,11 +334,7 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
                       const SizedBox(width: 40),
                       Column(
                         children: [
-                          Icon(
-                            Icons.cancel,
-                            color: semantic.error,
-                            size: 28,
-                          ),
+                          Icon(Icons.cancel, color: semantic.error, size: 28),
                           const SizedBox(height: 4),
                           Text(
                             'Sai',
@@ -612,11 +606,11 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
           ),
           body:
               _isLoading
-                  ? const Center(child: LoadingIndicator())
+                  ? const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.quizDetail))
                   : BlocBuilder<QuestionCubit, QuestionState>(
                     builder: (context, state) {
                       if (state.status == QuestionStatus.loading) {
-                        return const Center(child: LoadingIndicator());
+                        return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.quizDetail));
                       }
 
                       if (state.status == QuestionStatus.error) {
@@ -664,7 +658,9 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
                                   if (Theme.of(context).brightness ==
                                       Brightness.light)
                                     BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.06),
+                                      color: Colors.black.withValues(
+                                        alpha: 0.06,
+                                      ),
                                       blurRadius: 12,
                                       offset: const Offset(0, 4),
                                     ),

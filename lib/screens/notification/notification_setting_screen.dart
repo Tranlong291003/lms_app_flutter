@@ -52,7 +52,7 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
         children: [
           _buildSectionTitle('Cài đặt thông báo', theme),
           if (!_loaded)
-            const AppLoadingState()
+            const AppLoadingState(variant: AppLoadingVariant.settings)
           else ...[
             _buildNotificationOption(
               context: context,

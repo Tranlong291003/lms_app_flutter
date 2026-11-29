@@ -39,7 +39,7 @@ class LessonMentorTab extends StatelessWidget {
       body: BlocBuilder<LessonsCubit, LessonsState>(
         builder: (context, state) {
           if (state is LessonsLoading) {
-            return const AppScreenPadding(child: AppLoadingState());
+            return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.lessons));
           }
 
           if (state is LessonsError) {

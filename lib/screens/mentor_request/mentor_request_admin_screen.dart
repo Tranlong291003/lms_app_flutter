@@ -134,7 +134,7 @@ class _MentorRequestAdminScreenState extends State<MentorRequestAdminScreen> {
       body: BlocBuilder<MentorRequestCubit, MentorRequestState>(
         builder: (context, state) {
           if (state is MentorRequestLoading) {
-            return const AppScreenPadding(child: AppLoadingState());
+            return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.mentors));
           }
           if (state is MentorRequestError) {
             return EmptyStateWidget(

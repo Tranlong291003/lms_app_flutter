@@ -82,7 +82,7 @@ class _MyCompletedCoursesScreenState extends State<MyCompletedCoursesScreen> {
           if (state is EnrolledCourseLoading) {
             return const Padding(
               padding: EdgeInsets.all(AppSpacing.lg),
-              child: AppLoadingState(),
+              child: AppLoadingState(variant: AppLoadingVariant.enrolledCourses),
             );
           } else if (state is EnrolledCourseError) {
             return AppErrorState(
@@ -128,7 +128,7 @@ class _MyCompletedCoursesScreenState extends State<MyCompletedCoursesScreen> {
 
           return const Padding(
             padding: EdgeInsets.all(AppSpacing.lg),
-            child: AppLoadingState(),
+            child: AppLoadingState(variant: AppLoadingVariant.enrolledCourses),
           );
         },
       ),

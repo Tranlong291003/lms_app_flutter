@@ -111,7 +111,7 @@ class _ListCoursesWidgetState extends State<ListCoursesWidget> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const AppLoadingState();
+      return const AppLoadingState(variant: AppLoadingVariant.courses);
     }
 
     return BlocProvider.value(
@@ -127,7 +127,7 @@ class _ListCoursesWidgetState extends State<ListCoursesWidget> {
         builder: (context, bookmarkState) {
           if (bookmarkState.status == BookmarkStatus.loading &&
               widget.bookmarkCubit == null) {
-            return const AppLoadingState();
+            return const AppLoadingState(variant: AppLoadingVariant.courses);
           }
 
           final List<Course> coursesToDisplay = widget.courses;

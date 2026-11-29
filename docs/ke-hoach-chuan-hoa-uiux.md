@@ -120,6 +120,8 @@ Danh sách là điểm bắt đầu, không phải giới hạn: bổ sung compo
 - [x] Chuyển loading danh sách quiz/kết quả, tab bài học/đánh giá và tab bài học/quiz của mentor sang `AppLoadingState`; nút lưu bài học dùng `AppButton` khi tải. `AppLoadingState` có thể cuộn trong vùng thấp. Các loading khác vẫn còn; chưa kiểm tra thực tế.
 - [x] Chuyển loading của `BookmarkButton`, `CourseCategoryWidget`, `ListCoursesWidget` và `RoleGuard` sang skeleton phù hợp kích thước; chưa kiểm tra giao diện thực tế.
 - [x] Chuyển loading toàn trang và khối dữ liệu trong dashboard admin/mentor, quản lý khóa học/người dùng, yêu cầu mentor và chi tiết giảng viên sang skeleton; chưa kiểm tra giao diện thực tế.
+- [x] Chuyển loading của danh sách/câu hỏi quiz, chi tiết khóa học/bài học và nút gửi yêu cầu mentor sang skeleton; chưa kiểm tra các luồng thực tế.
+- [ ] Rà lại skeleton theo bố cục thực tế từng màn hình: đã thêm variant cho khóa học, giảng viên, thông báo, cài đặt, bài học, quiz, dashboard và chi tiết; trang chủ dùng hàng avatar và danh sách card riêng. Cần tiếp tục đối chiếu các màn còn lại; chưa kiểm tra trên thiết bị.
 
 ## Sử dụng core UI
 

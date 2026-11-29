@@ -4,7 +4,7 @@ import 'package:lms/apps/config/api_config.dart';
 import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/utils/customAppBar.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/bookmark/bookmark_cubit.dart';
 import 'package:lms/cubits/courses/course_cubit.dart';
 import 'package:lms/models/courses/course_detail_model.dart';
@@ -107,10 +107,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                       ),
                       child: SafeArea(
                         minimum: const EdgeInsets.all(20),
-                        child: SizedBox(
-                          height: 48,
-                          child: Center(child: LoadingIndicator()),
-                        ),
+                        child: SizedBox(height: 48, child: AppSkeleton.text()),
                       ),
                     );
                   }
@@ -148,7 +145,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         return Scaffold(
           backgroundColor: theme.scaffoldBackgroundColor,
           appBar: const CustomAppBar(title: 'Khoá học', showBack: true),
-          body: const Center(child: LoadingIndicator()),
+          body: const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.courseDetail)),
         );
       },
     );
@@ -215,7 +212,10 @@ class CourseAppBarDynamic extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, Colors.black.withValues(alpha: 0.7)],
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: 0.7),
+                    ],
                   ),
                 ),
               ),

@@ -154,11 +154,11 @@ class _ReviewsTabState extends State<ReviewsTab> {
     return BlocBuilder<ReviewCubit, ReviewState>(
       builder: (context, state) {
         if (state is ReviewInitial) {
-          return const AppScreenPadding(child: AppLoadingState());
+          return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.mentors));
         }
 
         if (state is ReviewLoading) {
-          return const AppScreenPadding(child: AppLoadingState());
+          return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.mentors));
         }
 
         if (state is ReviewError) {

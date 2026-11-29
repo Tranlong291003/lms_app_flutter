@@ -82,7 +82,7 @@ class _MyOngoingCoursesScreenState extends State<MyOngoingCoursesScreen> {
           if (state is EnrolledCourseLoading) {
             return const Padding(
               padding: EdgeInsets.all(AppSpacing.lg),
-              child: AppLoadingState(),
+              child: AppLoadingState(variant: AppLoadingVariant.enrolledCourses),
             );
           } else if (state is EnrolledCourseError) {
             return AppErrorState(
@@ -136,7 +136,7 @@ class _MyOngoingCoursesScreenState extends State<MyOngoingCoursesScreen> {
           // không biết là đang tải hay đã hỏng.
           return const Padding(
             padding: EdgeInsets.all(AppSpacing.lg),
-            child: AppLoadingState(),
+            child: AppLoadingState(variant: AppLoadingVariant.enrolledCourses),
           );
         },
       ),
