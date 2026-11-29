@@ -28,7 +28,7 @@ class AboutTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(right: 8.0),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 112),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

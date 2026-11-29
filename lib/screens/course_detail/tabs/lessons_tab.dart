@@ -100,9 +100,11 @@ class _LessonsList extends StatelessWidget {
         final isEnrolled = snapshot.data == true;
 
         return ListView.builder(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.md,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            112,
           ),
           itemCount: lessons.length,
           itemBuilder: (context, index) {

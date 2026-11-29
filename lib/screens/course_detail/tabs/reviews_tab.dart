@@ -188,16 +188,16 @@ class _ReviewsTabState extends State<ReviewsTab> {
                 ),
           );
 
-          return Column(
-            children: [
-              if (userReview.reviewId == -1)
-                // `POST /api/reviews/create` không yêu cầu hoàn thành bài học —
-                // nó chỉ từ chối khi đã đánh giá rồi (400). Trước đây màn hình
-                // tự đặt điều kiện "hoàn thành tất cả bài học", lấy trạng thái
-                // từ `LessonsCubit` (tải bất đồng bộ, không có nhánh lỗi/thử
-                // lại), nên người đã học xong vẫn bị chặn đánh giá.
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
+          final showReviewButton = userReview.reviewId == -1;
+          final headerCount = showReviewButton ? 1 : 0;
+
+          return ListView.builder(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 112),
+            itemCount: reviews.length + headerCount,
+            itemBuilder: (context, index) {
+              if (showReviewButton && index == 0) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
                   child: AppButton.label(
                     fullWidth: true,
                     onPressed:
@@ -208,13 +208,10 @@ class _ReviewsTabState extends State<ReviewsTab> {
                     icon: const Icon(Icons.rate_review),
                     label: 'Đánh giá khóa học',
                   ),
-                ),
-              Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: reviews.length,
-                  itemBuilder: (context, index) {
-                    final review = reviews[index];
+                );
+              }
+
+              final review = reviews[index - headerCount];
                     final isCurrentUserReview = review.userUid == userUid;
                     final avatarUrl =
                         review.userAvatarUrl.isNotEmpty
@@ -356,11 +353,8 @@ class _ReviewsTabState extends State<ReviewsTab> {
                       ),
                     );
                   },
-                ),
-              ),
-            ],
-          );
-        }
+                );
+              }
 
         return const SizedBox.shrink();
       },

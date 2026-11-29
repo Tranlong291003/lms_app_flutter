@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/api_config.dart';
 import 'package:lms/apps/config/app_dimens.dart';
-import 'package:lms/apps/utils/customAppBar.dart';
-import 'package:lms/apps/utils/empty_state_widget.dart';
 import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/bookmark/bookmark_cubit.dart';
 import 'package:lms/cubits/courses/course_cubit.dart';
@@ -13,6 +11,9 @@ import 'package:lms/screens/course_detail/course_stats_section.dart';
 import 'package:lms/screens/course_detail/course_tab_view.dart';
 import 'package:lms/screens/course_detail/course_title.dart';
 import 'package:lms/screens/course_detail/enroll_button.dart';
+import 'package:lms/screens/course_detail/tabs/about_tab.dart';
+import 'package:lms/screens/course_detail/tabs/lessons_tab.dart';
+import 'package:lms/screens/course_detail/tabs/reviews_tab.dart';
 import 'package:lms/screens/login/cubit/auth_cubit.dart';
 import 'package:lms/services/bookmark_service.dart';
 import 'package:lms/services/course_service.dart';
@@ -77,18 +78,44 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           final userUid = context.read<AuthCubit>().state.userId ?? '';
           return BlocProvider.value(
             value: _bookmarkCubit,
-            child: AppScreen(
-              safeArea: false,
-              backgroundColor: theme.scaffoldBackgroundColor,
-              body: CustomScrollView(
-                slivers: [
-                  CourseAppBarDynamic(
-                    imageUrl: ApiConfig.getImageUrl(detail.thumbnailUrl),
+            child: DefaultTabController(
+              length: 3,
+              child: AppScreen(
+                safeArea: false,
+                backgroundColor: theme.scaffoldBackgroundColor,
+                body: NestedScrollView(
+                  headerSliverBuilder: (context, innerBoxIsScrolled) => [
+                    CourseAppBarDynamic(
+                      imageUrl: ApiConfig.getImageUrl(detail.thumbnailUrl),
+                    ),
+                    SliverToBoxAdapter(
+                      child: _CourseHeaderSection(detail: detail),
+                    ),
+                    SliverPersistentHeader(
+                      pinned: true,
+                      delegate: CourseTabBarDelegate(
+                        backgroundColor: theme.scaffoldBackgroundColor,
+                      ),
+                    ),
+                  ],
+                  body: TabBarView(
+                    children: [
+                      AboutTab(
+                        description: detail.description,
+                        instructorName: detail.instructorName,
+                        instructorAvatarUrl: detail.instructorAvatarUrl,
+                        instructorBio: detail.instructorBio,
+                        instructorUid: detail.instructorUid,
+                        language: detail.language,
+                        tags: detail.tags,
+                        level: detail.level,
+                      ),
+                      LessonsTab(courseId: detail.courseId),
+                      ReviewsTab(courseId: detail.courseId),
+                    ],
                   ),
-                  SliverToBoxAdapter(child: _CourseBody(detail: detail)),
-                ],
-              ),
-              bottomNavigationBar: FutureBuilder<bool>(
+                ),
+                bottomNavigationBar: FutureBuilder<bool>(
                 future: CourseService().checkEnrollment(
                   userUid: userUid,
                   courseId: detail.courseId,
@@ -143,8 +170,9 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                 },
               ),
             ),
-          );
-        }
+          ),
+        );
+      }
 
         // Đang tải (và mọi trạng thái chưa xác định khác).
         return AppScreen(
@@ -234,59 +262,40 @@ class CourseAppBarDynamic extends StatelessWidget {
   }
 }
 
-class _CourseBody extends StatelessWidget {
+class _CourseHeaderSection extends StatelessWidget {
   final CourseDetail detail;
-  const _CourseBody({required this.detail});
+  const _CourseHeaderSection({required this.detail});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Stack(
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            color: theme.scaffoldBackgroundColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.scaffoldBackgroundColor,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.xxl,
+        AppSpacing.xl,
+        AppSpacing.lg,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CourseTitle(title: detail.title, courseId: detail.courseId),
+          const SizedBox(height: AppSpacing.lg),
+          CourseStatsSection(
+            category: detail.categoryName,
+            rating: detail.avgRating,
+            reviewCount: detail.reviewCount,
+            enrollmentCount: detail.enrollmentCount,
+            duration: detail.totalVideoDuration,
+            price: detail.price,
+            discountPrice: detail.discountPrice,
           ),
-          padding: const EdgeInsets.only(
-            top: AppSpacing.xxl,
-            left: AppSpacing.xl,
-            right: AppSpacing.xl,
-            // Nút "Đăng ký học" nằm trong `bottomNavigationBar`, tức là ĐÈ LÊN
-            // phần cuối của danh sách chứ không đẩy nó lên. Đệm đáy phải chừa
-            // đủ chỗ cho thanh đó, nếu không thẻ cuối cùng sẽ bị che.
-            bottom: AppSpacing.xl * 4,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CourseTitle(title: detail.title, courseId: detail.courseId),
-              const SizedBox(height: 16),
-              CourseStatsSection(
-                category: detail.categoryName,
-                rating: detail.avgRating,
-                reviewCount: detail.reviewCount,
-                enrollmentCount: detail.enrollmentCount,
-                duration: detail.totalVideoDuration,
-                price: detail.price,
-                discountPrice: detail.discountPrice,
-              ),
-              const SizedBox(height: 24),
-              CourseTabView(
-                courseId: detail.courseId,
-                description: detail.description,
-                instructorName: detail.instructorName,
-                instructorUid: detail.instructorUid,
-                instructorAvatarUrl: detail.instructorAvatarUrl,
-                instructorBio: detail.instructorBio,
-                language: detail.language,
-                tags: detail.tags,
-                level: detail.level,
-              ),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
