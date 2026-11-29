@@ -13,27 +13,29 @@ class AppLoadingState extends StatelessWidget {
     label: 'Đang tải nội dung',
     liveRegion: true,
     child: ExcludeSemantics(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: List.generate(
-          itemCount,
-          (index) => const Padding(
-            padding: EdgeInsets.only(bottom: AppSpacing.lg),
-            child: Row(
-              children: [
-                AppSkeleton(width: 64, height: 64),
-                SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AppSkeleton(width: double.infinity, height: 16),
-                      SizedBox(height: AppSpacing.sm),
-                      AppSkeleton(width: 120, height: 12),
-                    ],
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: List.generate(
+            itemCount,
+            (index) => const Padding(
+              padding: EdgeInsets.only(bottom: AppSpacing.lg),
+              child: Row(
+                children: [
+                  AppSkeleton(width: 64, height: 64),
+                  SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppSkeleton(width: double.infinity, height: 16),
+                        SizedBox(height: AppSpacing.sm),
+                        AppSkeleton(width: 120, height: 12),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

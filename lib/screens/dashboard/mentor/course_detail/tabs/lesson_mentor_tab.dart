@@ -6,7 +6,7 @@ import 'package:lms/apps/config/app_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/services/base_service.dart' show extractApiError;
 import 'package:lms/cubits/lessons/lessons_cubit.dart';
 import 'package:lms/cubits/lessons/lessons_state.dart';
@@ -39,7 +39,7 @@ class LessonMentorTab extends StatelessWidget {
       body: BlocBuilder<LessonsCubit, LessonsState>(
         builder: (context, state) {
           if (state is LessonsLoading) {
-            return const Center(child: LoadingIndicator());
+            return const AppScreenPadding(child: AppLoadingState());
           }
 
           if (state is LessonsError) {
@@ -76,8 +76,7 @@ class LessonMentorTab extends StatelessWidget {
 
             return RefreshIndicator(
               onRefresh: () async {
-                final userUid =
-                    context.read<AuthCubit>().state.userId ?? '';
+                final userUid = context.read<AuthCubit>().state.userId ?? '';
                 await context.read<LessonsCubit>().loadLessons(
                   courseId: courseId,
                   userUid: userUid,
@@ -201,7 +200,9 @@ class LessonMentorTab extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: () => Navigator.pop(context, true),
-                  style: TextButton.styleFrom(foregroundColor: _c(context).error),
+                  style: TextButton.styleFrom(
+                    foregroundColor: _c(context).error,
+                  ),
                   child: const Text('Xoá'),
                 ),
               ],
@@ -252,7 +253,8 @@ class LessonMentorTab extends StatelessWidget {
       if (!ctx.mounted) return;
       CustomSnackBar.showError(
         context: ctx,
-        message: 'Không tải được bài học: ${extractApiError(e, fallback: '$e')}',
+        message:
+            'Không tải được bài học: ${extractApiError(e, fallback: '$e')}',
       );
     }
   }
@@ -688,7 +690,9 @@ class _LessonFormDialogState extends State<LessonFormDialog> {
                                 .withValues(alpha: 0.3),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: theme.colorScheme.outline.withValues(alpha: 0.2),
+                              color: theme.colorScheme.outline.withValues(
+                                alpha: 0.2,
+                              ),
                             ),
                           ),
                           child: Column(
@@ -802,7 +806,9 @@ class _LessonFormDialogState extends State<LessonFormDialog> {
                             padding: const EdgeInsets.only(left: 16, right: 12),
                             child: Icon(
                               Icons.description_outlined,
-                              color: theme.colorScheme.primary.withValues(alpha: 0.8),
+                              color: theme.colorScheme.primary.withValues(
+                                alpha: 0.8,
+                              ),
                               size: 22,
                             ),
                           ),
@@ -812,13 +818,17 @@ class _LessonFormDialogState extends State<LessonFormDialog> {
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide(
-                              color: theme.colorScheme.outline.withValues(alpha: 0.5),
+                              color: theme.colorScheme.outline.withValues(
+                                alpha: 0.5,
+                              ),
                             ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide(
-                              color: theme.colorScheme.outline.withValues(alpha: 0.5),
+                              color: theme.colorScheme.outline.withValues(
+                                alpha: 0.5,
+                              ),
                             ),
                           ),
                           focusedBorder: OutlineInputBorder(
@@ -939,33 +949,17 @@ class _LessonFormDialogState extends State<LessonFormDialog> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  TextButton(
+                  AppButton.label(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Hủy'),
+                    label: 'Hủy',
+                    variant: AppButtonVariant.text,
                   ),
                   const SizedBox(width: 12),
-                  FilledButton.icon(
-                    onPressed: _isLoading ? null : _submit,
-                    icon:
-                        _isLoading
-                            ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  Colors.white,
-                                ),
-                              ),
-                            )
-                            : Icon(isEditing ? Icons.save : Icons.add),
-                    label: Text(isEditing ? 'Cập nhật' : 'Tạo bài học'),
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 12,
-                      ),
-                    ),
+                  AppButton.label(
+                    onPressed: _submit,
+                    isLoading: _isLoading,
+                    icon: Icon(isEditing ? Icons.save : Icons.add),
+                    label: isEditing ? 'Cập nhật' : 'Tạo bài học',
                   ),
                 ],
               ),

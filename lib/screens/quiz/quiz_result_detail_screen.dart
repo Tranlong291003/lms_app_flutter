@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/utils/json_parse.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/quiz/quiz_cubit.dart';
 import 'package:lms/models/quiz/quiz_result_model.dart';
 import 'package:lms/repositories/question_repository.dart';
@@ -49,7 +49,7 @@ class _QuizResultDetailView extends StatelessWidget {
       body: BlocBuilder<QuizResultCubit, QuizResultState>(
         builder: (context, state) {
           if (state is QuizResultLoading) {
-            return const Center(child: LoadingIndicator());
+            return const AppScreenPadding(child: AppLoadingState());
           }
           if (state is QuizResultError) {
             return Center(
@@ -243,7 +243,9 @@ class _QuizResultDetailView extends StatelessWidget {
           color:
               isCorrect
                   ? _colors(context).success
-                  : (userAnswer == null ? _colors(context).neutral : _colors(context).error),
+                  : (userAnswer == null
+                      ? _colors(context).neutral
+                      : _colors(context).error),
           width: 2,
         ),
       ),
@@ -257,7 +259,9 @@ class _QuizResultDetailView extends StatelessWidget {
                 backgroundColor:
                     isCorrect
                         ? _colors(context).success
-                        : (userAnswer == null ? _colors(context).neutral : _colors(context).error),
+                        : (userAnswer == null
+                            ? _colors(context).neutral
+                            : _colors(context).error),
                 radius: 14,
                 child: Icon(
                   isCorrect
@@ -292,17 +296,19 @@ class _QuizResultDetailView extends StatelessWidget {
                             Icon(
                               Icons.person,
                               size: 16,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
+                              color:
+                                  Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               'Bạn chọn: ',
                               style: TextStyle(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
+                                color:
+                                    Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
                                 fontSize: 13,
                               ),
                             ),
@@ -395,7 +401,11 @@ class _QuizResultDetailView extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (isRight)
-                    Icon(Icons.check, color: _colors(context).success, size: 18),
+                    Icon(
+                      Icons.check,
+                      color: _colors(context).success,
+                      size: 18,
+                    ),
                   if (!isRight && isUser)
                     Icon(
                       Icons.radio_button_checked,

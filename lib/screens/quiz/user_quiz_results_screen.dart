@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/app_router.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/quiz/quiz_cubit.dart';
 import 'package:lms/repositories/quiz_repository.dart';
 import 'package:lms/services/quiz_service.dart';
-
 
 /// Màu ngữ nghĩa của theme hiện tại — gọi tại chỗ để không phải khai báo biến
 /// trong từng phương thức dựng giao diện.
@@ -30,7 +29,7 @@ class UserQuizResultsScreen extends StatelessWidget {
         body: BlocBuilder<QuizResultListCubit, QuizResultListState>(
           builder: (context, state) {
             if (state is QuizResultListLoading) {
-              return const Center(child: LoadingIndicator());
+              return const AppScreenPadding(child: AppLoadingState());
             }
             if (state is QuizResultListError) {
               return Center(
@@ -103,7 +102,10 @@ class UserQuizResultsScreen extends StatelessWidget {
                       ),
                       leading: CircleAvatar(
                         radius: 24,
-                        backgroundColor: isPassed ? _semantic(context).success : _semantic(context).error,
+                        backgroundColor:
+                            isPassed
+                                ? _semantic(context).success
+                                : _semantic(context).error,
                         child: Text(
                           r.score.toStringAsFixed(1),
                           style: const TextStyle(
@@ -138,7 +140,10 @@ class UserQuizResultsScreen extends StatelessWidget {
                             child: Text(
                               isPassed ? 'Trạng thái: Đậu' : 'Trạng thái: Rớt',
                               style: TextStyle(
-                                color: isPassed ? _semantic(context).success : _semantic(context).error,
+                                color:
+                                    isPassed
+                                        ? _semantic(context).success
+                                        : _semantic(context).error,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14,
                               ),

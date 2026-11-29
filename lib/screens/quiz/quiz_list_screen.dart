@@ -3,7 +3,7 @@ import 'package:lms/apps/config/app_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/app_router.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/quiz/quiz_cubit.dart';
 import 'package:lms/cubits/quiz/quiz_state.dart';
 import 'package:lms/models/quiz/quiz_course_model.dart';
@@ -12,7 +12,6 @@ import 'package:lms/repositories/quiz_repository.dart';
 import 'package:lms/screens/login/cubit/auth_cubit.dart';
 import 'package:lms/screens/quiz/user_quiz_results_screen.dart';
 import 'package:lms/services/quiz_service.dart';
-
 
 /// Màu ngữ nghĩa của theme hiện tại — gọi tại chỗ để không phải khai báo biến
 /// trong từng phương thức dựng giao diện.
@@ -109,7 +108,7 @@ class _QuizListScreenState extends State<QuizListScreen>
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return const Scaffold(body: Center(child: LoadingIndicator()));
+      return const Scaffold(body: AppScreenPadding(child: AppLoadingState()));
     }
 
     if (_userUid == null) {
@@ -157,7 +156,7 @@ class _QuizListScreenState extends State<QuizListScreen>
           builder: (context, state) {
             if (state.status == QuizStatus.loading &&
                 state.enrolledCourses.isEmpty) {
-              return const Center(child: LoadingIndicator());
+              return const AppScreenPadding(child: AppLoadingState());
             }
 
             if (state.status == QuizStatus.error) {
@@ -212,7 +211,9 @@ class _QuizListScreenState extends State<QuizListScreen>
               Icon(
                 Icons.quiz_outlined,
                 size: 64,
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                color: Theme.of(
+                  context,
+                ).colorScheme.primary.withValues(alpha: 0.3),
               ),
               const SizedBox(height: 20),
               Text(
@@ -325,8 +326,12 @@ class _QuizListScreenState extends State<QuizListScreen>
           side: BorderSide(
             color:
                 isEnrolled
-                    ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)
-                    : Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
+                    ? Theme.of(
+                      context,
+                    ).colorScheme.primary.withValues(alpha: 0.2)
+                    : Theme.of(
+                      context,
+                    ).colorScheme.outline.withValues(alpha: 0.1),
             width: 1,
           ),
         ),
@@ -373,7 +378,11 @@ class _QuizListScreenState extends State<QuizListScreen>
                     ),
                     const Spacer(),
                     if (!isEnrolled)
-                      Icon(Icons.lock, size: 16, color: _semantic(context).neutral),
+                      Icon(
+                        Icons.lock,
+                        size: 16,
+                        color: _semantic(context).neutral,
+                      ),
                   ],
                 ),
                 const SizedBox(height: 8),

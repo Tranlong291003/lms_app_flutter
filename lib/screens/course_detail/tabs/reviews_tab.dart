@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/api_config.dart';
 import 'package:lms/apps/config/app_theme.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/reviews/review_cubit.dart';
 import 'package:lms/cubits/reviews/review_state.dart';
 import 'package:lms/models/reivew_model.dart';
@@ -154,11 +154,11 @@ class _ReviewsTabState extends State<ReviewsTab> {
     return BlocBuilder<ReviewCubit, ReviewState>(
       builder: (context, state) {
         if (state is ReviewInitial) {
-          return const Center(child: LoadingIndicator());
+          return const AppScreenPadding(child: AppLoadingState());
         }
 
         if (state is ReviewLoading) {
-          return const Center(child: LoadingIndicator());
+          return const AppScreenPadding(child: AppLoadingState());
         }
 
         if (state is ReviewError) {
@@ -231,8 +231,7 @@ class _ReviewsTabState extends State<ReviewsTab> {
                   itemCount: reviews.length,
                   itemBuilder: (context, index) {
                     final review = reviews[index];
-                    final isCurrentUserReview =
-                        review.userUid == userUid;
+                    final isCurrentUserReview = review.userUid == userUid;
                     final avatarUrl =
                         review.userAvatarUrl.isNotEmpty
                             ? (review.userAvatarUrl.startsWith('http')
@@ -279,7 +278,8 @@ class _ReviewsTabState extends State<ReviewsTab> {
                                               index < review.rating
                                                   ? Icons.star
                                                   : Icons.star_border,
-                                              color: AppColors.of(context).warning,
+                                              color:
+                                                  AppColors.of(context).warning,
                                               size: 16,
                                             );
                                           }),
@@ -289,7 +289,8 @@ class _ReviewsTabState extends State<ReviewsTab> {
                                               ' ',
                                             )[0],
                                             style: TextStyle(
-                                              color: AppColors.of(context).neutral,
+                                              color:
+                                                  AppColors.of(context).neutral,
                                               fontSize: 12,
                                             ),
                                           ),
@@ -337,13 +338,19 @@ class _ReviewsTabState extends State<ReviewsTab> {
                                                 Icon(
                                                   Icons.delete,
                                                   size: 20,
-                                                  color: AppColors.of(context).error,
+                                                  color:
+                                                      AppColors.of(
+                                                        context,
+                                                      ).error,
                                                 ),
                                                 SizedBox(width: 8),
                                                 Text(
                                                   'Xóa',
                                                   style: TextStyle(
-                                                    color: AppColors.of(context).error,
+                                                    color:
+                                                        AppColors.of(
+                                                          context,
+                                                        ).error,
                                                   ),
                                                 ),
                                               ],

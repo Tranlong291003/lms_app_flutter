@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/quiz/quiz_cubit.dart';
 import 'package:lms/cubits/quiz/quiz_state.dart';
 import 'package:lms/models/quiz/quiz_model.dart';
@@ -29,7 +29,7 @@ class QuizTab extends StatelessWidget {
         BlocBuilder<QuizCubit, QuizState>(
           builder: (context, state) {
             if (state.isLoading) {
-              return const Center(child: LoadingIndicator());
+              return const AppScreenPadding(child: AppLoadingState());
             }
             if (state.status == QuizStatus.error) {
               return Center(child: Text('Lỗi: \\${state.errorMessage}'));
@@ -424,7 +424,10 @@ class _QuizCard extends StatelessWidget {
           ),
 
           // Divider
-          Divider(height: 1, color: colors.outlineVariant.withValues(alpha: 0.2)),
+          Divider(
+            height: 1,
+            color: colors.outlineVariant.withValues(alpha: 0.2),
+          ),
 
           // Quiz info
           Padding(
