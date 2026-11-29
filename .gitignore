@@ -39,10 +39,15 @@ app.*.symbols
 # Obfuscation related
 app.*.map.json
 
-# Android Studio will place build artifacts here
+# Android: chỉ bỏ qua file build/local sinh tự động, GIỮ các file cần để build.
 /android/app/debug
 /android/app/profile
 /android/app/release
+/android/.gradle/
+/android/captures/
+/android/local.properties
+/android/build/
+/android/app/build/
 
 # iOS: chỉ bỏ qua phần sinh tự động, GIỮ các file cần để build.
 # Bỏ qua cả thư mục /ios/ sẽ khiến clone mới không build được iOS.
@@ -54,3 +59,6 @@ app.*.map.json
 /ios/Runner.xcworkspace/xcuserdata/
 /ios/Runner.xcodeproj/xcuserdata/
 /ios/Runner.xcodeproj/project.xcworkspace/xcuserdata/
+
+
+.cache

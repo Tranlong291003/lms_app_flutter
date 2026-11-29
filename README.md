@@ -1,13 +1,13 @@
 # LMS App (Flutter)
 
-Ứng dụng học trực tuyến (Learning Management System) xây dựng bằng Flutter, hoạt động dựa trên REST API backend (mặc định chạy ở cổng `3000`).
+Ứng dụng học trực tuyến (Learning Management System) xây dựng bằng Flutter, hoạt động dựa trên REST API backend trên Cloudflare Workers.
 
 Ứng dụng hỗ trợ 3 nhóm vai trò: **Học viên**, **Mentor** (giảng viên) và **Admin**.
 
 ## Tính năng chính
 
 ### Học viên
-- Đăng ký / đăng nhập (Firebase Auth + JWT), quên mật khẩu, đổi mật khẩu
+- Đăng ký / đăng nhập bằng API và JWT, quên mật khẩu, đổi mật khẩu
 - Trang chủ: khóa học nổi bật, danh mục, mentor hàng đầu
 - Khóa học: xem chi tiết, danh sách bài giảng (video YouTube), đăng ký học
 - Khóa học của tôi: đang học / đã hoàn thành, theo dõi tiến độ
@@ -95,20 +95,20 @@ test đổ ngay.
 |---|---|
 | State management | `flutter_bloc`, `provider`, `equatable` |
 | Networking | `dio` |
-| Firebase / thông báo | `firebase_core`, `firebase_auth`, `firebase_messaging`, `flutter_local_notifications` |
+| Firebase / thông báo | `firebase_core`, `firebase_messaging`, `flutter_local_notifications` |
 | Lưu trữ cục bộ | `shared_preferences` |
 | UI / Media | `cached_network_image`, `shimmer`, `flutter_slidable`, `google_fonts`, `page_transition`, `smooth_page_indicator`, `animated_text_kit`, `introduction_screen`, `loading_animation_widget` |
 | Video | `youtube_player_flutter` |
 | Tiện ích | `image_picker`, `file_picker`, `permission_handler`, `url_launcher`, `intl`, `flutter_datetime_picker_plus` |
 
-Yêu cầu môi trường: Flutter SDK 3.7.2+ (Dart `^3.7.2`). Ứng dụng hiện chỉ hỗ trợ **Android**.
+Yêu cầu môi trường: Flutter SDK 3.29.3 (Dart 3.7.2). Ứng dụng hiện chỉ hỗ trợ **Android**.
 
 ## Bắt đầu
 
 ### Yêu cầu
-- Flutter SDK 3.7.2 trở lên
+- Flutter SDK 3.29.3
 - Android SDK / thiết bị hoặc emulator Android
-- Backend LMS API đang chạy (mặc định `http://<host>:3000`)
+- Backend LMS API (mặc định là Cloudflare Workers production)
 
 ### Cài đặt
 
@@ -117,11 +117,13 @@ Yêu cầu môi trường: Flutter SDK 3.7.2+ (Dart `^3.7.2`). Ứng dụng hi�
    flutter pub get
    ```
 
-2. Cấu hình địa chỉ API trong `lib/apps/config/api_config.dart`:
+2. App mặc định dùng `https://lms.tranlong291003.workers.dev`. Khi cần chạy với backend khác, ghi đè địa chỉ bằng `--dart-define`:
    ```dart
-   static const String baseUrl = "http://192.168.10.203:3000";
+   flutter run --dart-define=API_BASE_URL=http://192.168.10.203:3000
    ```
    Lưu ý: khi chạy trên máy thật hoặc emulator, dùng IP LAN của máy chạy backend, không dùng `localhost`.
+
+   Backend production hiện giới hạn file tải lên 1,5 MiB và chưa có dịch vụ gửi email đặt lại mật khẩu.
 
 3. Cấu hình Firebase: file `android/app/google-services.json` đã có trong repo, cần đảm bảo đúng project Firebase đang dùng.
 
