@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_theme.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 
 class QuizSubmitDialog extends StatelessWidget {
   final int totalAnswered;
@@ -24,8 +25,7 @@ class QuizSubmitDialog extends StatelessWidget {
     final semantic = AppColors.of(context);
     final hasUnansweredQuestions = totalAnswered < totalQuestions;
 
-    return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    return AppAlertDialog(
       title: Row(
         children: [
           Icon(
@@ -52,7 +52,9 @@ class QuizSubmitDialog extends StatelessWidget {
               decoration: BoxDecoration(
                 color: semantic.warning.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: semantic.warning.withValues(alpha: 0.3)),
+                border: Border.all(
+                  color: semantic.warning.withValues(alpha: 0.3),
+                ),
               ),
               child: Row(
                 children: [
@@ -65,9 +67,9 @@ class QuizSubmitDialog extends StatelessWidget {
                   Expanded(
                     child: Text(
                       'Bạn còn ${totalQuestions - totalAnswered} câu chưa trả lời. Bạn có chắc chắn muốn nộp bài?',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: semantic.warning,
-                      ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(color: semantic.warning),
                     ),
                   ),
                 ],
@@ -79,7 +81,9 @@ class QuizSubmitDialog extends StatelessWidget {
               decoration: BoxDecoration(
                 color: semantic.success.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: semantic.success.withValues(alpha: 0.3)),
+                border: Border.all(
+                  color: semantic.success.withValues(alpha: 0.3),
+                ),
               ),
               child: Row(
                 children: [
@@ -88,9 +92,9 @@ class QuizSubmitDialog extends StatelessWidget {
                   Expanded(
                     child: Text(
                       'Bạn đã trả lời tất cả các câu hỏi!',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: semantic.success,
-                      ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(color: semantic.success),
                     ),
                   ),
                 ],
@@ -100,7 +104,7 @@ class QuizSubmitDialog extends StatelessWidget {
           const SizedBox(height: 16),
 
           // Explanation field
-          TextField(
+          AppTextField(
             onChanged: onExplanationChanged,
             maxLines: 3,
             decoration: InputDecoration(
@@ -117,16 +121,12 @@ class QuizSubmitDialog extends StatelessWidget {
         ],
       ),
       actions: [
-        TextButton(onPressed: onCancel, child: const Text('Hủy')),
-        ElevatedButton(
-          onPressed: onSubmit,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.primary,
-            foregroundColor: Theme.of(context).colorScheme.onPrimary,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          ),
-          child: const Text('Nộp bài'),
+        AppButton.label(
+          onPressed: onCancel,
+          label: 'Hủy',
+          variant: AppButtonVariant.text,
         ),
+        AppButton.label(onPressed: onSubmit, label: 'Nộp bài'),
       ],
     );
   }

@@ -102,6 +102,7 @@ Danh sách là điểm bắt đầu, không phải giới hạn: bổ sung compo
 - Build preview Android trước khi nhận yêu cầu dừng test thất bại tại `:app:compileFlutterBuildDebug`: Flutter trả exit code 1. Preview tạm đã xóa; từ đây không chạy test/build phục vụ kiểm chứng theo yêu cầu mới.
 - [x] Chuyển helper `botton`, `CustomTextField` sang core và nút đăng nhập mật khẩu sang `AppButton` với skeleton khi tải. Việc này ảnh hưởng các màn hình đang dùng hai helper; chưa xác minh tương tác theo yêu cầu hoãn test. Nhóm xác thực vẫn còn các vị trí chưa chuyển.
 - [x] Chuyển nút đổi mật khẩu trong `change_password_screen.dart` sang `AppButton` với skeleton khi tải; chưa kiểm tra luồng trên thiết bị.
+- [x] Chuyển dialog nộp bài và kết quả quiz sang `AppAlertDialog`, `AppButton`, `AppTextField`; chưa kiểm tra luồng theo yêu cầu hoãn test. Các màn hình quiz khác chưa hoàn tất.
 
 ## Sử dụng core UI
 

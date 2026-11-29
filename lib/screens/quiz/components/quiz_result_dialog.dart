@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_theme.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 
 class QuizResultDialog extends StatelessWidget {
   final int totalCorrect;
@@ -29,8 +30,7 @@ class QuizResultDialog extends StatelessWidget {
     final hasRemainingAttempts = attemptsUsed < attemptLimit;
     final percentage = (totalCorrect / totalQuestions * 100).toStringAsFixed(1);
 
-    return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    return AppAlertDialog(
       title: Row(
         children: [
           Icon(
@@ -50,7 +50,9 @@ class QuizResultDialog extends StatelessWidget {
             height: 120,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+              color: Theme.of(
+                context,
+              ).colorScheme.primary.withValues(alpha: 0.1),
               border: Border.all(
                 color: Theme.of(context).colorScheme.primary,
                 width: 4,
@@ -88,7 +90,9 @@ class QuizResultDialog extends StatelessWidget {
               ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+                color: Theme.of(
+                  context,
+                ).colorScheme.outline.withValues(alpha: 0.3),
               ),
             ),
             child: Column(
@@ -171,7 +175,8 @@ class QuizResultDialog extends StatelessWidget {
                   hasRemainingAttempts
                       ? Icons.info_outline
                       : Icons.warning_amber_rounded,
-                  color: hasRemainingAttempts ? semantic.info : semantic.warning,
+                  color:
+                      hasRemainingAttempts ? semantic.info : semantic.warning,
                   size: 24,
                 ),
                 const SizedBox(width: 12),
@@ -194,18 +199,18 @@ class QuizResultDialog extends StatelessWidget {
         ],
       ),
       actions: [
-        TextButton(onPressed: onClose, child: const Text('Đóng')),
-        if (hasRemainingAttempts && onRetry != null)
-          TextButton(onPressed: onRetry, child: const Text('Làm lại')),
-        ElevatedButton(
-          onPressed: onViewDetails,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.primary,
-            foregroundColor: Theme.of(context).colorScheme.onPrimary,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          ),
-          child: const Text('Xem chi tiết'),
+        AppButton.label(
+          onPressed: onClose,
+          label: 'Đóng',
+          variant: AppButtonVariant.text,
         ),
+        if (hasRemainingAttempts && onRetry != null)
+          AppButton.label(
+            onPressed: onRetry,
+            label: 'Làm lại',
+            variant: AppButtonVariant.text,
+          ),
+        AppButton.label(onPressed: onViewDetails, label: 'Xem chi tiết'),
       ],
     );
   }
