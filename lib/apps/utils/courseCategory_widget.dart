@@ -24,26 +24,26 @@ class CourseCategoryWidget extends StatelessWidget {
             child: Row(
               children: [
                 AppSkeleton(
-                  width: 84,
-                  height: 40,
+                  width: 76,
+                  height: 34,
                   borderRadius: AppRadius.borderPill,
                 ),
-                SizedBox(width: AppSpacing.md),
+                SizedBox(width: AppSpacing.sm),
                 AppSkeleton(
-                  width: 108,
-                  height: 40,
+                  width: 100,
+                  height: 34,
                   borderRadius: AppRadius.borderPill,
                 ),
-                SizedBox(width: AppSpacing.md),
+                SizedBox(width: AppSpacing.sm),
                 AppSkeleton(
-                  width: 96,
-                  height: 40,
+                  width: 88,
+                  height: 34,
                   borderRadius: AppRadius.borderPill,
                 ),
-                SizedBox(width: AppSpacing.md),
+                SizedBox(width: AppSpacing.sm),
                 AppSkeleton(
-                  width: 112,
-                  height: 40,
+                  width: 104,
+                  height: 34,
                   borderRadius: AppRadius.borderPill,
                 ),
               ],
@@ -74,16 +74,12 @@ class CourseCategoryWidget extends StatelessWidget {
           final cats = [allCat, ...state.categories];
           final selId = state.selectedId; // null => All
 
-          // Chiều cao cố định 40px sẽ cắt chữ khi người dùng tăng cỡ chữ hệ
-          // thống. Dùng chiều cao suy ra từ nội dung, có chặn trên/dưới.
-          return ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 40, maxHeight: 64),
+          return SizedBox(
+            height: 36,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              // Đệm thêm bên phải để chip cuối không dính sát mép và khi cuộn
-              // hết vẫn thấy được viền chip.
               padding: const EdgeInsets.only(left: 16, right: 24),
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
               itemCount: cats.length,
               itemBuilder: (_, i) {
                 final cat = cats[i];
@@ -119,41 +115,45 @@ class CourseCategoryWidget extends StatelessWidget {
                     // Gọi lại CourseCubit để lọc
                     context.read<CourseCubit>().loadCourses(categoryId: newSel);
                   },
-                  child: Container(
-                    // Vùng chạm tối thiểu 40px theo chiều cao: chip chỉ có
-                    // padding 8px nên với chữ nhỏ sẽ thấp hơn ngón tay.
-                    constraints: const BoxConstraints(minHeight: 40),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isSelected ? selectedBg : Colors.transparent,
-                      borderRadius: AppRadius.borderPill,
-                      border: Border.all(
-                        color:
-                            isSelected ? selectedBg : theme.colorScheme.outline,
-                        width: 1.5,
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
                       ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (iconWidget is! SizedBox) ...[
-                          iconWidget,
-                          const SizedBox(width: 4),
-                        ],
-                        Text(
-                          cat.name,
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w500,
-                            color:
-                                isSelected
-                                    ? selectedFg
-                                    : theme.colorScheme.onSurfaceVariant,
-                          ),
+                      decoration: BoxDecoration(
+                        color: isSelected ? selectedBg : Colors.transparent,
+                        borderRadius: AppRadius.borderPill,
+                        border: Border.all(
+                          color:
+                              isSelected
+                                  ? selectedBg
+                                  : theme.colorScheme.outline.withValues(
+                                    alpha: 0.7,
+                                  ),
+                          width: 1.2,
                         ),
-                      ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (iconWidget is! SizedBox) ...[
+                            iconWidget,
+                            const SizedBox(width: 4),
+                          ],
+                          AppText(
+                            cat.name,
+                            variant: AppTextVariant.labelMedium,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w500,
+                              color:
+                                  isSelected
+                                      ? selectedFg
+                                      : theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 );

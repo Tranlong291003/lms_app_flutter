@@ -202,6 +202,8 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                               _MentorSkeleton(),
                               SizedBox(width: AppSpacing.lg),
                               _MentorSkeleton(),
+                              SizedBox(width: AppSpacing.lg),
+                              _MentorSkeleton(),
                             ],
                           ),
                         );
