@@ -5,7 +5,7 @@ import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/utils/customAppBar.dart';
 import 'package:lms/apps/utils/custom_dialog.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/notifications/notification_cubit.dart';
 import 'package:lms/cubits/notifications/notification_state.dart';
 import 'package:lms/models/notification_model.dart';
@@ -39,17 +39,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       body: BlocBuilder<NotificationCubit, NotificationState>(
         builder: (context, state) {
           if (state is NotificationInitial || state is NotificationLoading) {
-            return const Center(child: LoadingIndicator());
+            return const Padding(
+              padding: EdgeInsets.all(AppSpacing.lg),
+              child: AppLoadingState(),
+            );
           }
 
           if (state is NotificationError) {
-            return EmptyStateWidget(
+            return AppErrorState(
               icon: Icons.cloud_off_rounded,
               title: 'Không tải được thông báo',
               message: state.message,
-              isError: true,
               actionLabel: 'Thử lại',
-              onAction: _reload,
+              onRetry: _reload,
             );
           }
 
@@ -68,7 +70,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   children: [
                     SizedBox(
                       height: MediaQuery.sizeOf(context).height * 0.6,
-                      child: const EmptyStateWidget(
+                      child: const AppEmptyState(
                         icon: Icons.notifications_none_rounded,
                         title: 'Chưa có thông báo nào',
                         message:
@@ -102,7 +104,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             );
           }
 
-          return const Center(child: LoadingIndicator());
+          return const Padding(
+            padding: EdgeInsets.all(AppSpacing.lg),
+            child: AppLoadingState(),
+          );
         },
       ),
     );
@@ -111,7 +116,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Future<void> _confirmDelete(NotificationModel notification) async {
     final cubit = context.read<NotificationCubit>();
     await context.showCustomDialog(
-
       icon: Icons.delete_outline_rounded,
       title: 'Xoá thông báo',
       content: 'Thông báo đã xoá sẽ không thể khôi phục. Bạn chắc chắn chứ?',
@@ -154,8 +158,9 @@ class _NotificationCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final isUnread = !notification.isRead;
 
-    return Card(
+    return AppCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.lg),
+      padding: EdgeInsets.zero,
       child: InkWell(
         borderRadius: AppRadius.borderLg,
         onTap: isUnread ? onMarkAsRead : null,
@@ -194,30 +199,36 @@ class _NotificationCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       notification.title,
+                      variant: AppTextVariant.titleMedium,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight:
                             isUnread ? FontWeight.bold : FontWeight.w500,
-                        color: isUnread ? scheme.onSurface : scheme.onSurfaceVariant,
+                        color:
+                            isUnread
+                                ? scheme.onSurface
+                                : scheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
-                    Text(
+                    AppText(
                       DateFormat(
                         'dd/MM/yyyy HH:mm',
                       ).format(notification.createdAt),
+                      variant: AppTextVariant.bodySmall,
                       style: theme.textTheme.bodySmall,
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    Text(
+                    AppText(
                       notification.content,
+                      variant: AppTextVariant.bodyMedium,
                       style: theme.textTheme.bodyMedium,
                     ),
                   ],
                 ),
               ),
-              IconButton(
+              AppIconButton(
                 icon: Icon(
                   Icons.delete_outline_rounded,
                   color: scheme.onSurfaceVariant,
