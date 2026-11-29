@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lms/apps/config/api_config.dart';
 import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/config/app_router.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/bookmark_button.dart';
 import 'package:lms/cubits/bookmark/bookmark_cubit.dart';
 import 'package:lms/models/courses/courses_model.dart';
@@ -99,15 +100,19 @@ class CourseCard extends StatelessWidget {
                           Flexible(
                             child: CourseTag(
                               label: courseLevelLabel(course.level),
-                              background: courseLevelColor(context, course.level),
+                              background: courseLevelColor(
+                                context,
+                                course.level,
+                              ),
                               foreground: scheme.onPrimaryContainer,
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: AppSpacing.xs + 2),
-                      Text(
+                      AppText(
                         course.title,
+                        variant: AppTextVariant.titleMedium,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -169,7 +174,11 @@ class CourseCard extends StatelessWidget {
       fit: BoxFit.cover,
       loadingBuilder: (_, child, progress) {
         if (progress == null) return child;
-        return _placeholder(context, size);
+        return AppSkeleton(
+          width: size,
+          height: size,
+          borderRadius: AppRadius.borderMd,
+        );
       },
       errorBuilder: (_, __, ___) => _placeholder(context, size),
     );
@@ -212,8 +221,9 @@ class CourseCard extends StatelessWidget {
         // Giá bán co giãn được: ở chữ lớn (x1.3) trên máy 320px, giá bán cộng
         // giá gốc vượt bề rộng còn lại nên tràn 40px nếu để cứng.
         Flexible(
-          child: Text(
+          child: AppText(
             course.displayPrice,
+            variant: AppTextVariant.bodyLarge,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodyLarge?.copyWith(
@@ -225,8 +235,9 @@ class CourseCard extends StatelessWidget {
         if (course.discountPrice > 0 && course.price > 0) ...[
           const SizedBox(width: AppSpacing.sm),
           Flexible(
-            child: Text(
+            child: AppText(
               '${formatVnd(course.price)} đ',
+              variant: AppTextVariant.bodySmall,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall?.copyWith(
@@ -244,15 +255,12 @@ class CourseCard extends StatelessWidget {
     final theme = Theme.of(context);
     return Row(
       children: [
-        Icon(
-          Icons.star_rounded,
-          size: 16,
-          color: theme.colorScheme.secondary,
-        ),
+        Icon(Icons.star_rounded, size: 16, color: theme.colorScheme.secondary),
         const SizedBox(width: AppSpacing.xs),
         Flexible(
-          child: Text(
+          child: AppText(
             course.rating.toStringAsFixed(1),
+            variant: AppTextVariant.bodySmall,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall,
@@ -266,8 +274,9 @@ class CourseCard extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.xs),
         Flexible(
-          child: Text(
+          child: AppText(
             '${course.enrollCount} người học',
+            variant: AppTextVariant.bodySmall,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall,
@@ -302,8 +311,9 @@ class CourseTag extends StatelessWidget {
         color: background,
         borderRadius: AppRadius.borderSm,
       ),
-      child: Text(
+      child: AppText(
         label,
+        variant: AppTextVariant.labelSmall,
         // Nhãn bị co lại (Flexible ở hàng nhãn) phải cắt bằng "..." thay vì
         // tràn chữ ra ngoài khung.
         maxLines: 1,
