@@ -16,6 +16,7 @@ Tài liệu này là kế hoạch; các ô dưới đây chưa được thực h
 - Một số màn hình như `login/loginWithPassword_screen.dart`, `signup/signup_screen.dart`, `forgotpassword/forgotpassword_screen.dart` vẫn tự chọn màu hoặc tạo giao diện riêng. Cần kiểm kê đầy đủ trước khi kết luận mức độ trùng lặp.
 - Đã có các test liên quan trong `test/design_consistency_test.dart`, `test/layout_responsive_test.dart`, `test/screen_layout_audit_test.dart`, `test/screen_smoke_test.dart` và `integration_test/ui_e2e_test.dart`. Chưa chạy test trong lượt lập kế hoạch.
 - Fialda RN tổ chức các component tại `components/ui/`, có `AppText.tsx`, `AppButton.tsx`, `AppTextInput.tsx`, `AppDialog.tsx`, các state và file export `index.ts`; theme nằm riêng trong `theme/`. Đây là tham chiếu về cấu trúc, không phải xác nhận hai dự án có cùng API hoặc giao diện.
+- Kiểm kê sơ bộ lời gọi trong `lib/screens` và `lib/apps/utils`: 55 `Scaffold`, 32 `AlertDialog`, 3 `showModalBottomSheet`, 45 `TextButton`, 31 `ElevatedButton`, 33 `IconButton`, cùng các biến thể có icon, input, card, tab, navigation và selection. Số lượng là số lời gọi theo tìm kiếm, không phải số màn hình hay kết luận cuối cùng.
 
 ## Cấu trúc component dự kiến
 
@@ -57,11 +58,13 @@ Danh sách là điểm bắt đầu, không phải giới hạn: bổ sung compo
 
 ### 2. Xây dựng bộ component UI/UX chung
 
+- [ ] Hoàn thiện core trước khi tiếp tục refactor màn hình: rà soát mọi biến thể button, dialog, bottom sheet, screen/app bar, input, selection, danh sách, tab/navigation, trạng thái và bố cục đang được dùng; bổ sung API còn thiếu, token size và hướng dẫn sử dụng.
+- [ ] Đối chiếu API core với các tình huống thực tế và ghi lại ngoại lệ nếu không thể dùng chung. Kiểm tra thực tế light/dark, responsive, bàn phím, disabled/loading và accessibility để người dùng thực hiện sau refactor theo yêu cầu mới.
 - [x] Tạo `lib/apps/ui/` và `app_ui.dart` để export các component; các component dùng theme/token hiện có.
 - [x] Tạo API ban đầu cho `AppText`, `AppButton`, `AppTextField`, `AppIconButton`, `AppCard` và các component dialog, snackbar, loading, empty/error, status. Phần rà soát và mở rộng API theo nhu cầu thực tế vẫn thực hiện khi chuyển từng màn hình.
 - [ ] Rà soát khả năng thay thế widget cũ và bổ sung component hoặc tham số cần thiết theo kiểm kê và các màn hình thực tế.
 - [ ] Đảm bảo trạng thái disabled, loading, validation, focus, lỗi, khả năng truy cập và hai chế độ sáng/tối được hỗ trợ khi áp dụng.
-- [ ] Thêm test mới có ý nghĩa cho hành vi chung hoặc lỗi hồi quy cụ thể nếu test hiện có chưa bao phủ; không sửa test hiện có.
+- Không thêm hoặc chạy test trong giai đoạn triển khai theo yêu cầu mới; không sửa test hiện có.
 - Hoàn thành khi một màn hình thử nghiệm dùng được API chung và các kiểm tra liên quan đạt hoặc lỗi baseline được ghi rõ.
 
 ### 3. Refactor theo từng nhóm màn hình
@@ -92,10 +95,12 @@ Danh sách là điểm bắt đầu, không phải giới hạn: bổ sung compo
 - Đã khảo sát sơ bộ cấu trúc theme, token, widget và test; lập kế hoạch. Chưa refactor, chạy test hoặc xác minh giao diện trên thiết bị trong lượt này.
 - Đã cập nhật kế hoạch theo cấu trúc component dùng chung của Fialda RN sau khi kiểm tra danh sách file tham chiếu; chưa triển khai component.
 - [x] Thêm bước đầu `AppText`, `AppButton` và file export `app_ui.dart`; test mới báo 2 test đạt, nhưng lệnh Flutter trả exit code 1 kèm hai dòng `The system cannot find the path specified.` Cần xác định nguyên nhân môi trường và kiểm tra lại. Chưa chuyển các màn hình sang component này; giai đoạn 2 vẫn chưa hoàn thành.
-- [x] Bổ sung API core UI theo danh sách dự kiến, sử dụng lại dialog, snackbar, loading, empty state và status hiện có. `flutter analyze --no-pub lib/apps/ui` báo không có issue nhưng tiến trình trả exit code 1 kèm hai dòng lỗi đường dẫn; `flutter analyze --no-pub` toàn dự án báo 430 issue. Smoke test hiện có báo 29 test đạt nhưng cũng trả exit code 1; có log timeout API. Chưa xác minh giao diện trên thiết bị.
+- [x] Bổ sung API core UI ban đầu theo danh sách dự kiến, sử dụng lại dialog, snackbar, empty state và status hiện có. `flutter analyze --no-pub lib/apps/ui` báo không có issue nhưng tiến trình trả exit code 1 kèm hai dòng lỗi đường dẫn; `flutter analyze --no-pub` toàn dự án báo 430 issue. Smoke test hiện có báo 29 test đạt nhưng cũng trả exit code 1; có log timeout API. Chưa xác minh giao diện trên thiết bị.
 - [x] Thêm `AppTokens`, `AppSize`, skeleton và quy tắc trong `AGENTS.md`; loading mới dùng skeleton. Test `app_button_test.dart` thất bại vì vẫn yêu cầu `CircularProgressIndicator`, trái với yêu cầu skeleton mới; giữ nguyên test theo chỉ dẫn. Test `AppText` và 12 test trong `design_consistency_test.dart` đạt trong cùng lượt chạy. Cần xử lý xung đột test khi có chỉ dẫn cho phép sửa test.
 - [x] Chuyển nút gửi yêu cầu trong `forgotpassword_screen.dart` sang `AppButton` và skeleton khi tải. Analyze riêng file báo một info có sẵn về `BuildContext` qua async gap; chưa kiểm tra luồng thực tế trên thiết bị. Nhóm xác thực chưa hoàn tất.
+- [x] Bổ sung component core cho screen/app bar, bottom sheet, dialog nội dung tùy biến, button có icon và variant, input mật khẩu, selection, navigation/tab, avatar và surface. Analyzer core trước đó báo không có issue, nhưng exit code vẫn là 1 do wrapper báo lỗi đường dẫn. Chưa kiểm tra giao diện và tương tác thực tế; việc đối chiếu API với toàn bộ màn hình vẫn còn.
+- Build preview Android trước khi nhận yêu cầu dừng test thất bại tại `:app:compileFlutterBuildDebug`: Flutter trả exit code 1. Preview tạm đã xóa; từ đây không chạy test/build phục vụ kiểm chứng theo yêu cầu mới.
 
 ## Sử dụng core UI
 
-Import `package:lms/apps/ui/app_ui.dart`, sau đó chọn variant và `AppSize` theo ngữ nghĩa, ví dụ `AppText('Tiêu đề', variant: AppTextVariant.titleLarge)` hoặc `AppButton(onPressed: onSave, child: const AppText('Lưu'))`. `AppTextField` nhận `InputDecoration` và validator; `AppEmptyState` / `AppErrorState` nhận nội dung và hành động phù hợp ngữ cảnh. `AppSnackBar.show` chọn `AppSnackBarTone`; `AppStatusChip` nhận `StatusTone`. Dùng `AppLoadingState` cho danh sách hoặc `AppSkeleton.text`, `.avatar`, `.card` cho bố cục riêng. `AppTokens` dùng lại `AppSpacing`, `AppRadius` và `AppSizes`; màu và typography lấy từ theme. API sẽ được mở rộng khi refactor phát hiện nhu cầu cụ thể.
+Import `package:lms/apps/ui/app_ui.dart`, sau đó chọn variant và `AppSize` theo ngữ nghĩa, ví dụ `AppText('Tiêu đề', variant: AppTextVariant.titleLarge)` hoặc `AppButton.label(onPressed: onSave, label: 'Lưu')`. `AppTextField` nhận `InputDecoration` và validator; `AppEmptyState` / `AppErrorState` nhận nội dung và hành động phù hợp ngữ cảnh. `AppSnackBar.show` chọn `AppSnackBarTone`; `AppStatusChip` nhận `StatusTone`. Dùng `AppLoadingState` cho danh sách hoặc `AppSkeleton.text`, `.avatar`, `.card` cho bố cục riêng. `AppTokens` dùng lại `AppSpacing`, `AppRadius` và `AppSizes`; màu và typography lấy từ theme. API sẽ được mở rộng khi đối chiếu các màn hình thực tế.

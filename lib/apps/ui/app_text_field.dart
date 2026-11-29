@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lms/apps/ui/app_size.dart';
 import 'package:lms/apps/ui/app_tokens.dart';
 
@@ -23,6 +24,13 @@ class AppTextField extends StatelessWidget {
     this.onTap,
     this.autofillHints,
     this.autovalidateMode,
+    this.style,
+    this.cursorColor,
+    this.minLines,
+    this.inputFormatters,
+    this.onSaved,
+    this.autofocus = false,
+    this.textCapitalization = TextCapitalization.none,
     this.size = AppSize.medium,
   }) : assert(controller == null || initialValue == null);
 
@@ -44,12 +52,26 @@ class AppTextField extends StatelessWidget {
   final Iterable<String>? autofillHints;
   final AutovalidateMode? autovalidateMode;
   final AppSize size;
+  final TextStyle? style;
+  final Color? cursorColor;
+  final int? minLines;
+  final List<TextInputFormatter>? inputFormatters;
+  final FormFieldSetter<String>? onSaved;
+  final bool autofocus;
+  final TextCapitalization textCapitalization;
 
   @override
   Widget build(BuildContext context) => TextFormField(
     controller: controller,
     initialValue: initialValue,
     focusNode: focusNode,
+    style: style,
+    cursorColor: cursorColor,
+    minLines: minLines,
+    inputFormatters: inputFormatters,
+    onSaved: onSaved,
+    autofocus: autofocus,
+    textCapitalization: textCapitalization,
     decoration: decoration.copyWith(
       contentPadding:
           decoration.contentPadding ??

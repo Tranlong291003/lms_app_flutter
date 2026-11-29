@@ -3,6 +3,12 @@ import 'package:lms/apps/ui/app_size.dart';
 
 /// Kích thước UI chuẩn; màu và typography lấy từ AppTheme.
 abstract final class AppTokens {
+  static const double screenContentMaxWidth = 720;
+  static double avatarSize(AppSize size) => switch (size) {
+    AppSize.small => 32,
+    AppSize.medium => AppSizes.avatarSm,
+    AppSize.large => AppSizes.avatarLg,
+  };
   static const double skeletonTextHeight = 14;
   static const double skeletonAvatarSize = AppSizes.avatarSm;
   static const double skeletonCardHeight = 120;

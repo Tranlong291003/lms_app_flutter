@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/ui/app_size.dart';
 import 'package:lms/apps/ui/app_skeleton.dart';
 import 'package:lms/apps/ui/app_tokens.dart';
 
-enum AppButtonVariant { filled, outlined, text }
+enum AppButtonVariant { filled, tonal, outlined, text, destructive }
 
 class AppButton extends StatelessWidget {
   const AppButton({
@@ -14,7 +15,21 @@ class AppButton extends StatelessWidget {
     this.isLoading = false,
     this.size = AppSize.medium,
     this.style,
+    this.icon,
+    this.fullWidth = false,
   });
+
+  AppButton.label({
+    super.key,
+    required this.onPressed,
+    required String label,
+    this.variant = AppButtonVariant.filled,
+    this.isLoading = false,
+    this.size = AppSize.medium,
+    this.style,
+    this.icon,
+    this.fullWidth = false,
+  }) : child = Text(label);
 
   final VoidCallback? onPressed;
   final Widget child;
@@ -22,6 +37,8 @@ class AppButton extends StatelessWidget {
   final bool isLoading;
   final AppSize size;
   final ButtonStyle? style;
+  final Widget? icon;
+  final bool fullWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -45,9 +62,23 @@ class AppButton extends StatelessWidget {
                 height: AppTokens.skeletonButtonHeight,
               ),
             )
-            : child;
-    return switch (variant) {
+            : icon == null
+            ? child
+            : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                icon!,
+                const SizedBox(width: AppSpacing.sm),
+                Flexible(child: child),
+              ],
+            );
+    final button = switch (variant) {
       AppButtonVariant.filled => ElevatedButton(
+        onPressed: callback,
+        style: buttonStyle,
+        child: content,
+      ),
+      AppButtonVariant.tonal => FilledButton.tonal(
         onPressed: callback,
         style: buttonStyle,
         child: content,
@@ -62,6 +93,17 @@ class AppButton extends StatelessWidget {
         style: buttonStyle,
         child: content,
       ),
+      AppButtonVariant.destructive => FilledButton(
+        onPressed: callback,
+        style: buttonStyle.merge(
+          FilledButton.styleFrom(
+            backgroundColor: Theme.of(context).colorScheme.error,
+            foregroundColor: Theme.of(context).colorScheme.onError,
+          ),
+        ),
+        child: content,
+      ),
     };
+    return fullWidth ? SizedBox(width: double.infinity, child: button) : button;
   }
 }
