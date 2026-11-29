@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:lms/apps/config/api_config.dart';
 import 'package:lms/apps/ui/app_ui.dart';
+import 'package:lms/apps/utils/duration_formatter.dart';
 import 'package:lms/apps/utils/youtube_video_player.dart';
 import 'package:lms/cubits/lessons/lesson_detail_cubit.dart';
 import 'package:lms/cubits/lessons/lesson_detail_state.dart';
@@ -161,14 +162,6 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
     _controller?.dispose();
     _lessonDetailCubit.close();
     super.dispose();
-  }
-
-  String _formatDuration(int seconds) {
-    final duration = Duration(seconds: seconds);
-    final minutes = duration.inMinutes;
-    final remainingSeconds = duration.inSeconds % 60;
-
-    return '$minutes:${remainingSeconds.toString().padLeft(2, '0')}';
   }
 
   @override
@@ -338,7 +331,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                               _buildInfoChip(
                                 context,
                                 Icons.access_time,
-                                'Thời lượng: ${lesson.videoDuration ?? _formatDuration(_controller?.metadata.duration.inSeconds ?? 0)}',
+                                'Thời lượng: ${lesson.videoDuration != null && lesson.videoDuration!.trim().isNotEmpty ? formatDurationText(lesson.videoDuration) : formatDurationSeconds(_controller?.metadata.duration.inSeconds ?? 0)}',
                               ),
                               _buildInfoChip(
                                 context,

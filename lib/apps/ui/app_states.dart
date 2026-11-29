@@ -226,6 +226,46 @@ class AppLoadingState extends StatelessWidget {
             AppSkeleton.card(height: 100),
           ],
         );
+      case AppLoadingVariant.lessons:
+        return Builder(
+          builder: (context) {
+            final outline = Theme.of(
+              context,
+            ).colorScheme.outlineVariant.withValues(alpha: 0.45);
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: List.generate(
+                itemCount,
+                (_) => Container(
+                  margin: const EdgeInsets.only(bottom: AppSpacing.md),
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    borderRadius: AppRadius.borderLg,
+                    border: Border.all(color: outline),
+                  ),
+                  child: const Row(
+                    children: [
+                      AppSkeleton.circle(size: 24),
+                      SizedBox(width: AppSpacing.lg),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            AppSkeleton.text(),
+                            SizedBox(height: AppSpacing.xs),
+                            AppSkeleton.text(width: 80),
+                          ],
+                        ),
+                      ),
+                      SizedBox(width: AppSpacing.sm),
+                      AppSkeleton.circle(size: 28),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
       case AppLoadingVariant.quizzes:
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -280,8 +320,7 @@ class AppLoadingState extends StatelessWidget {
         isEnrolledCourse ||
         isPerson ||
         variant == AppLoadingVariant.list ||
-        variant == AppLoadingVariant.notifications ||
-        variant == AppLoadingVariant.lessons;
+        variant == AppLoadingVariant.notifications;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
       child: Row(
@@ -313,10 +352,6 @@ class AppLoadingState extends StatelessWidget {
           if (variant == AppLoadingVariant.notifications) ...[
             const SizedBox(width: AppSpacing.sm),
             const AppSkeleton(width: 32, height: 32),
-          ],
-          if (variant == AppLoadingVariant.lessons) ...[
-            const SizedBox(width: AppSpacing.sm),
-            const AppSkeleton.circle(size: 28),
           ],
           if (isSettings) ...[
             const SizedBox(width: AppSpacing.md),

@@ -6,6 +6,7 @@ import 'package:lms/apps/config/app_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
+import 'package:lms/apps/utils/duration_formatter.dart';
 import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/services/base_service.dart' show extractApiError;
 import 'package:lms/cubits/lessons/lessons_cubit.dart';
@@ -353,7 +354,7 @@ class LessonCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              lesson.videoDuration ?? '0:00',
+                              formatDurationText(lesson.videoDuration, emptyFallback: '0 phút'),
                               style: TextStyle(
                                 fontSize: 12,
                                 color: _c(context).neutral,

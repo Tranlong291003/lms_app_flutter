@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lms/apps/utils/duration_formatter.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/ui/app_ui.dart';
@@ -115,7 +116,7 @@ class _MyCompletedCoursesScreenState extends State<MyCompletedCoursesScreen> {
                   return CourseCard(
                     thumbnail: course.thumbnailUrl ?? "",
                     title: course.title,
-                    duration: course.totalDuration,
+                    duration: formatDurationText(course.totalDuration),
                     completedLessons: course.completedLessons,
                     totalLessons: course.totalLessons,
                     onTap:

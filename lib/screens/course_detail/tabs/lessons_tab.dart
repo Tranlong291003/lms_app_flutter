@@ -4,6 +4,7 @@ import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/config/app_router.dart';
 import 'package:lms/apps/config/app_theme.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
+import 'package:lms/apps/utils/duration_formatter.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
 import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/lessons/lessons_cubit.dart';
@@ -228,9 +229,9 @@ class _LessonsList extends StatelessWidget {
                             ),
                             if ((lesson.videoDuration ?? '').isNotEmpty) ...[
                               const SizedBox(height: AppSpacing.xs),
-                              Text(
-                                lesson.videoDuration!,
-                                style: theme.textTheme.bodySmall,
+                              AppText(
+                                formatDurationText(lesson.videoDuration),
+                                variant: AppTextVariant.bodySmall,
                               ),
                             ],
                           ],

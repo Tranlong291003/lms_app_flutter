@@ -3,6 +3,7 @@ import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/config/app_theme.dart';
 import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/course_card.dart' show formatVnd;
+import 'package:lms/apps/utils/duration_formatter.dart';
 
 class CourseStatsSection extends StatelessWidget {
   final String category;
@@ -117,7 +118,7 @@ class CourseStatsSection extends StatelessWidget {
                 child: _StatCell(
                   icon: Icons.schedule_rounded,
                   iconColor: semantic.success,
-                  label: duration.isEmpty ? 'Đang cập nhật' : duration,
+                  label: formatDurationText(duration),
                 ),
               ),
             ],
