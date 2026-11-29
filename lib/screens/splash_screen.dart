@@ -53,10 +53,24 @@ class _SplashScreenState extends State<SplashScreen> {
               height: 160,
             ),
             const SizedBox(height: 32),
-            LoadingAnimationWidget.twistingDots(
-              leftDotColor: colors.primary,
-              rightDotColor: colors.secondary,
-              size: 28,
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(32),
+                boxShadow: [
+                  BoxShadow(
+                    color: colors.shadow.withValues(alpha: 0.12),
+                    blurRadius: 24,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: LoadingAnimationWidget.twistingDots(
+                leftDotColor: colors.primary,
+                rightDotColor: colors.secondary,
+                size: 32,
+              ),
             ),
           ],
         ),
