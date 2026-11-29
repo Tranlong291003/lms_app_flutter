@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:lms/apps/config/app_dimens.dart';
-import 'package:lms/apps/utils/customAppBar.dart';
 import 'package:lms/apps/utils/custom_dialog.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
 import 'package:lms/apps/ui/app_ui.dart';
@@ -248,28 +247,53 @@ class _NotificationsSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final outline = Theme.of(
+      context,
+    ).colorScheme.outlineVariant.withValues(alpha: 0.5);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: List.generate(
         4,
-        (_) => const Padding(
-          padding: EdgeInsets.only(bottom: AppSpacing.lg),
-          child: Row(
+        (_) => Container(
+          margin: const EdgeInsets.only(bottom: AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          decoration: BoxDecoration(
+            borderRadius: AppRadius.borderLg,
+            border: Border.all(color: outline),
+          ),
+          child: const Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppSkeleton(width: 40, height: 40),
+              Padding(
+                padding: EdgeInsets.only(top: 16),
+                child: AppSkeleton.circle(size: 8),
+              ),
+              SizedBox(width: AppSpacing.sm),
+              AppSkeleton(
+                width: 40,
+                height: 40,
+                borderRadius: AppRadius.borderMd,
+              ),
               SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AppSkeleton.text(),
+                    SizedBox(height: AppSpacing.xs),
+                    AppSkeleton.text(width: 112),
                     SizedBox(height: AppSpacing.sm),
-                    AppSkeleton.text(width: 140),
+                    AppSkeleton.text(),
+                    SizedBox(height: AppSpacing.xs),
+                    AppSkeleton.text(width: 180),
                   ],
                 ),
               ),
               SizedBox(width: AppSpacing.sm),
-              AppSkeleton(width: 32, height: 32),
+              Padding(
+                padding: EdgeInsets.only(top: 10),
+                child: AppSkeleton(width: 24, height: 24),
+              ),
             ],
           ),
         ),
