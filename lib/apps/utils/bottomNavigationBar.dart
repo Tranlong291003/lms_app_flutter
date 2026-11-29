@@ -104,25 +104,36 @@ class _BottomNavigationBarExampleState
 
     return Scaffold(
       body: IndexedStack(index: safeIndex, children: screens),
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        currentIndex: safeIndex,
-        onTap: (idx) => setState(() => _selectedIndex = idx),
-        selectedItemColor: theme.colorScheme.primary,
-        unselectedItemColor: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-        selectedFontSize: 14,
-        unselectedFontSize: 12,
-        selectedLabelStyle: theme.textTheme.labelLarge?.copyWith(
-          fontWeight: FontWeight.w500,
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.35),
+            ),
+          ),
         ),
-        unselectedLabelStyle: theme.textTheme.labelMedium?.copyWith(
-          fontWeight: FontWeight.w400,
+        child: BottomNavigationBar(
+          type: BottomNavigationBarType.fixed,
+          currentIndex: safeIndex,
+          onTap: (idx) => setState(() => _selectedIndex = idx),
+          selectedItemColor: theme.colorScheme.primary,
+          unselectedItemColor: theme.colorScheme.onSurface.withValues(
+            alpha: 0.6,
+          ),
+          selectedFontSize: 14,
+          unselectedFontSize: 12,
+          selectedLabelStyle: theme.textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w500,
+          ),
+          unselectedLabelStyle: theme.textTheme.labelMedium?.copyWith(
+            fontWeight: FontWeight.w400,
+          ),
+          // Lấy từ theme để khi đổi tông màu app không phải sửa hai nơi.
+          // Trước đây hardcode trùng giá trị với AppTheme nên sửa theme sẽ lệch.
+          backgroundColor: theme.colorScheme.surface,
+          elevation: 0,
+          items: items,
         ),
-        // Lấy từ theme để khi đổi tông màu app không phải sửa hai nơi.
-        // Trước đây hardcode trùng giá trị với AppTheme nên sửa theme sẽ lệch.
-        backgroundColor: theme.colorScheme.surface,
-        elevation: 8,
-        items: items,
       ),
     );
   }

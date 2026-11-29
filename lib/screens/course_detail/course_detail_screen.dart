@@ -185,13 +185,12 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                         ? Container(
                           decoration: BoxDecoration(
                             color: theme.scaffoldBackgroundColor,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.08),
-                                blurRadius: 12,
-                                offset: const Offset(0, -4),
+                            border: Border(
+                              top: BorderSide(
+                                color: theme.colorScheme.outlineVariant
+                                    .withValues(alpha: 0.35),
                               ),
-                            ],
+                            ),
                           ),
                           padding: EdgeInsets.fromLTRB(
                             AppSpacing.xl,
