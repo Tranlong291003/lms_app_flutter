@@ -195,8 +195,7 @@ class BaseService {
             // không phải do token hết hạn (ví dụ "mật khẩu hiện tại không đúng"
             // ở /api/auth/change-password) thì mỗi lần phát lại sẽ lại kích hoạt
             // refresh → phát lại → 401... lặp vô hạn cho tới khi hết timeout.
-            final alreadyRetried =
-                e.requestOptions.extra[_retriedFlag] == true;
+            final alreadyRetried = e.requestOptions.extra[_retriedFlag] == true;
 
             if (!alreadyRetried) {
               final refreshed = await _tryRefreshToken();
@@ -229,8 +228,9 @@ class BaseService {
 
   /// Làm mới access token, chỉ chạy một lần cho dù nhiều request cùng 401.
   static Future<bool> _tryRefreshToken() {
-    return _refreshInFlight ??= _doRefresh()
-        .whenComplete(() => _refreshInFlight = null);
+    return _refreshInFlight ??= _doRefresh().whenComplete(
+      () => _refreshInFlight = null,
+    );
   }
 
   static Future<bool> _doRefresh() async {
@@ -387,16 +387,52 @@ class BaseService {
     }
 
     return ApiResponseCache.runInFlight(cacheKey, () async {
+      final generation = ApiResponseCache.generation;
       final response = await _dio.get(
         path,
         queryParameters: queryParameters,
         options: options,
       );
-      ApiResponseCache.put(
-        cacheKey,
-        response,
-        ttl: cacheDuration ?? ApiResponseCache.defaultTtl,
-      );
+      if (generation == ApiResponseCache.generation) {
+        ApiResponseCache.put(
+          cacheKey,
+          response,
+          ttl: cacheDuration ?? ApiResponseCache.defaultTtl,
+        );
+      }
+      return response;
+    });
+  }
+
+  /// Cache riêng cho endpoint POST chỉ đọc, với body xác định bởi [parameters].
+  Future<Response> postRead(
+    String path, {
+    required Map<String, dynamic> parameters,
+    Duration? cacheDuration,
+  }) async {
+    final scope = await _resolveCacheScope();
+    final key = ApiResponseCache.buildKey(
+      scope: scope,
+      path: 'POST:$path',
+      queryParameters: parameters,
+    );
+    final cached = ApiResponseCache.getCached(
+      key,
+      baseUrl: _dio.options.baseUrl,
+      path: path,
+    );
+    if (cached != null) return cached;
+
+    return ApiResponseCache.runInFlight(key, () async {
+      final generation = ApiResponseCache.generation;
+      final response = await _dio.post(path, data: parameters);
+      if (generation == ApiResponseCache.generation) {
+        ApiResponseCache.put(
+          key,
+          response,
+          ttl: cacheDuration ?? ApiResponseCache.defaultTtl,
+        );
+      }
       return response;
     });
   }

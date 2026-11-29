@@ -1,3 +1,4 @@
+import 'package:lms/services/base_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/app_dimens.dart';
@@ -150,7 +151,7 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
     if (_isLoading) {
       return AppScreen(
         appBar: AppSearchAppBar(
-          title: "Danh sách khoá học yêu thich",
+          title: 'Khoá học đã lưu',
           showBack: true,
           showSearch: true,
         ),
@@ -194,7 +195,11 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
           ),
           body: BlocBuilder<BookmarkCubit, BookmarkState>(
             builder: (context, bookmarkState) {
-              if (bookmarkState.status == BookmarkStatus.loading) {
+              final courseState = context.watch<CourseCubit>().state;
+              if (bookmarkState.status == BookmarkStatus.initial ||
+                  bookmarkState.status == BookmarkStatus.loading ||
+                  courseState is CourseInitial ||
+                  courseState is CourseLoading) {
                 return const Padding(
                   padding: EdgeInsets.all(AppSpacing.lg),
                   child: AppLoadingState(variant: AppLoadingVariant.courses),
@@ -208,6 +213,16 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
                   message: bookmarkState.errorMessage,
                   actionLabel: 'Thử lại',
                   onRetry: () => _bookmarkCubit.getBookmarks(widget.userUid),
+                );
+              }
+
+              if (courseState is CourseError) {
+                return AppErrorState(
+                  icon: Icons.cloud_off_rounded,
+                  title: 'Không tải được danh sách khoá học',
+                  message: courseState.message,
+                  actionLabel: 'Thử lại',
+                  onRetry: _refresh,
                 );
               }
 
@@ -233,6 +248,7 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
   }
 
   Future<void> _refresh() async {
+    BaseService.clearCache();
     await _bookmarkCubit.refreshBookmarks(widget.userUid);
     _courseCubit.refreshCourses();
   }

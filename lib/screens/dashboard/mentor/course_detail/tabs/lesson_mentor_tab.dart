@@ -1,3 +1,4 @@
+import 'package:lms/services/base_service.dart';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -8,7 +9,6 @@ import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
 import 'package:lms/apps/utils/duration_formatter.dart';
 import 'package:lms/apps/ui/app_ui.dart';
-import 'package:lms/services/base_service.dart' show extractApiError;
 import 'package:lms/cubits/lessons/lessons_cubit.dart';
 import 'package:lms/cubits/lessons/lessons_state.dart';
 import 'package:lms/models/lesson_model.dart';
@@ -66,6 +66,7 @@ class LessonMentorTab extends StatelessWidget {
 
             return RefreshIndicator(
               onRefresh: () async {
+                BaseService.clearCache();
                 final userUid = context.read<AuthCubit>().state.userId ?? '';
                 await context.read<LessonsCubit>().loadLessons(
                   courseId: courseId,

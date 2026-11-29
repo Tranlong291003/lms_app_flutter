@@ -64,9 +64,9 @@ class NotificationService extends BaseService {
     required String userUid,
   }) async {
     try {
-      final response = await post(
+      final response = await postRead(
         ApiConfig.notifications,
-        data: {'uid': userUid},
+        parameters: {'uid': userUid},
       );
 
       if (response.data is Map && response.data['notifications'] is List) {

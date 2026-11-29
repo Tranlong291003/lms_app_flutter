@@ -2,12 +2,10 @@ import 'dart:developer' as developer;
 
 import 'package:lms/models/app_stats_model.dart';
 import 'package:lms/services/app_stats_service.dart';
+import 'package:lms/services/base_service.dart';
 
 class AppStatsRepository {
   final AppStatsService _service;
-  AppStatsModel? _cachedStats;
-  DateTime? _lastFetchTime;
-  static const _cacheDuration = Duration(minutes: 5);
 
   AppStatsRepository(this._service);
 
@@ -18,41 +16,16 @@ class AppStatsRepository {
         name: 'AppStatsRepository',
       );
 
-      // Check cache
-      if (_cachedStats != null && _lastFetchTime != null) {
-        final now = DateTime.now();
-        if (now.difference(_lastFetchTime!) < _cacheDuration) {
-          developer.log('Returning cached stats', name: 'AppStatsRepository');
-          return _cachedStats!;
-        }
-      }
-
-      // Fetch fresh data
       developer.log('Fetching fresh stats', name: 'AppStatsRepository');
-      final stats = await _service.fetchAppStats(uid: uid);
-
-      // Update cache
-      _cachedStats = stats;
-      _lastFetchTime = DateTime.now();
-
-      return stats;
+      return await _service.fetchAppStats(uid: uid);
     } catch (e) {
       developer.log('Error in repository: $e', name: 'AppStatsRepository');
-      // If we have cached data, return it even if expired
-      if (_cachedStats != null) {
-        developer.log(
-          'Returning expired cached stats',
-          name: 'AppStatsRepository',
-        );
-        return _cachedStats!;
-      }
       throw Exception('Lỗi lấy thống kê: $e');
     }
   }
 
   void clearCache() {
-    _cachedStats = null;
-    _lastFetchTime = null;
+    BaseService.clearCache();
     developer.log('Cache cleared', name: 'AppStatsRepository');
   }
 }

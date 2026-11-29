@@ -1,3 +1,4 @@
+import 'package:lms/services/base_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/api_config.dart';
@@ -12,7 +13,6 @@ import 'package:lms/cubits/admin/admin_user_cubit.dart';
 import 'package:lms/models/role_model.dart';
 import 'package:lms/models/user_model.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
-import 'package:lms/services/base_service.dart' show extractApiError;
 
 /// Màu ngữ nghĩa của theme hiện tại.
 AppColors _c(BuildContext context) => AppColors.of(context);
@@ -526,7 +526,10 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
               return _buildEmptyState(theme);
             }
             return RefreshIndicator(
-              onRefresh: _fetchUsers,
+              onRefresh: () async {
+                BaseService.clearCache();
+                await _fetchUsers();
+              },
               child: _buildUserList(filteredUsers),
             );
           }

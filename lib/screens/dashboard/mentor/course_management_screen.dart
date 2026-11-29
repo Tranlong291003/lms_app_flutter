@@ -1,3 +1,4 @@
+import 'package:lms/services/base_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_theme.dart';
@@ -43,6 +44,11 @@ class _CourseManagementScreenState extends State<CourseManagementScreen>
   void dispose() {
     _tabController.dispose();
     super.dispose();
+  }
+
+  Future<void> _refreshCourses() async {
+    BaseService.clearCache();
+    await _fetchCourses();
   }
 
   Future<void> _fetchCourses() async {
@@ -283,7 +289,7 @@ class _CourseManagementScreenState extends State<CourseManagementScreen>
                 children: [
                   // Tab đã duyệt
                   RefreshIndicator(
-                    onRefresh: _fetchCourses,
+                    onRefresh: _refreshCourses,
                     child: _buildCoursesList(
                       _approvedCourses,
                       theme,
@@ -293,7 +299,7 @@ class _CourseManagementScreenState extends State<CourseManagementScreen>
                   ),
                   // Tab chờ duyệt
                   RefreshIndicator(
-                    onRefresh: _fetchCourses,
+                    onRefresh: _refreshCourses,
                     child: _buildCoursesList(
                       _pendingCourses,
                       theme,
@@ -303,7 +309,7 @@ class _CourseManagementScreenState extends State<CourseManagementScreen>
                   ),
                   // Tab từ chối
                   RefreshIndicator(
-                    onRefresh: _fetchCourses,
+                    onRefresh: _refreshCourses,
                     child: _buildCoursesList(
                       _rejectedCourses,
                       theme,

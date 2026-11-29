@@ -1,3 +1,4 @@
+import 'package:lms/services/base_service.dart';
 import 'package:flutter/material.dart';
 import 'package:lms/apps/utils/duration_formatter.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
@@ -104,7 +105,10 @@ class _MyCompletedCoursesScreenState extends State<MyCompletedCoursesScreen> {
             }
 
             return RefreshIndicator(
-              onRefresh: () async => _loadEnrolledCourses(),
+              onRefresh: () async {
+                BaseService.clearCache();
+                _loadEnrolledCourses();
+              },
               child: ListView.separated(
                 padding: listPaddingWithBottomInset(context),
                 itemCount: state.completedCourses.length,

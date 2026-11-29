@@ -1,3 +1,4 @@
+import 'package:lms/services/base_service.dart';
 import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -172,7 +173,10 @@ class _QuizListScreenState extends State<QuizListScreen>
               children: [
                 // Tab 1: Tất cả bài kiểm tra
                 RefreshIndicator(
-                  onRefresh: () => _quizCubit.refreshQuizzes(_userUid!),
+                  onRefresh: () {
+                    BaseService.clearCache();
+                    return _quizCubit.refreshQuizzes(_userUid!);
+                  },
                   child: _buildEnrolledQuizzes(state.enrolledCourses),
                 ),
                 // Tab 2: Bài đã làm

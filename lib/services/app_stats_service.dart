@@ -15,7 +15,10 @@ class AppStatsService extends BaseService {
         name: 'AppStatsService',
       );
 
-      final response = await post(ApiConfig.appStats, data: {'uid': uid});
+      final response = await postRead(
+        ApiConfig.appStats,
+        parameters: {'uid': uid},
+      );
 
       developer.log(
         'Response status: ${response.statusCode}',

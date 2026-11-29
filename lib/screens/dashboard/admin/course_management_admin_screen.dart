@@ -1,3 +1,4 @@
+import 'package:lms/services/base_service.dart';
 import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_theme.dart';
 import 'package:lms/apps/config/app_dimens.dart';
@@ -201,6 +202,7 @@ class _CourseManagementAdminScreenState
 
     return RefreshIndicator(
       onRefresh: () async {
+        BaseService.clearCache();
         await context.read<CourseCubit>().fetchAllCourses();
       },
       child: ListView.builder(

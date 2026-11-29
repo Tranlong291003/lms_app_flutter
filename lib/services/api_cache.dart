@@ -30,6 +30,9 @@ class ApiResponseCache {
   static final Map<String, _CacheEntry> _entries = <String, _CacheEntry>{};
   static final Map<String, Future<Response>> _inFlight =
       <String, Future<Response>>{};
+  static int _generation = 0;
+
+  static int get generation => _generation;
 
   static String buildKey({
     required String scope,
@@ -46,7 +49,12 @@ class ApiResponseCache {
     return keys.map((k) => '$k=${queryParameters[k]}').join('&');
   }
 
-  static Response? getCached(String key, {required String baseUrl, required String path, Map<String, dynamic>? queryParameters}) {
+  static Response? getCached(
+    String key, {
+    required String baseUrl,
+    required String path,
+    Map<String, dynamic>? queryParameters,
+  }) {
     final entry = _entries[key];
     if (entry == null) return null;
     if (entry.isExpired) {
@@ -67,11 +75,7 @@ class ApiResponseCache {
     );
   }
 
-  static void put(
-    String key,
-    Response response, {
-    Duration ttl = defaultTtl,
-  }) {
+  static void put(String key, Response response, {Duration ttl = defaultTtl}) {
     final statusCode = response.statusCode ?? 0;
     if (statusCode < 200 || statusCode >= 300) return;
 
@@ -94,19 +98,23 @@ class ApiResponseCache {
     final existing = _inFlight[key];
     if (existing != null) return existing;
 
-    final future = loader().whenComplete(() {
-      _inFlight.remove(key);
+    late final Future<Response> future;
+    future = loader().whenComplete(() {
+      if (identical(_inFlight[key], future)) _inFlight.remove(key);
     });
     _inFlight[key] = future;
     return future;
   }
 
   static void invalidateScope(String scope) {
+    _generation++;
     final prefix = '$scope::';
     _entries.removeWhere((key, _) => key.startsWith(prefix));
+    _inFlight.removeWhere((key, _) => key.startsWith(prefix));
   }
 
   static void clearAll() {
+    _generation++;
     _entries.clear();
     _inFlight.clear();
   }

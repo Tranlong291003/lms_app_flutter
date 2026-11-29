@@ -8,6 +8,7 @@ import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/notifications/notification_cubit.dart';
 import 'package:lms/cubits/notifications/notification_state.dart';
 import 'package:lms/models/notification_model.dart';
+import 'package:lms/services/base_service.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -23,8 +24,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     context.read<NotificationCubit>().loadNotifications();
   }
 
-  Future<void> _reload() =>
-      context.read<NotificationCubit>().loadNotifications();
+  Future<void> _reload() {
+    BaseService.clearCache();
+    return context.read<NotificationCubit>().loadNotifications();
+  }
 
   @override
   Widget build(BuildContext context) {

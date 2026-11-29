@@ -1,3 +1,4 @@
+import 'package:lms/services/base_service.dart';
 import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -76,6 +77,7 @@ class _QuizQuestionListView extends StatelessWidget {
           }
           return RefreshIndicator(
             onRefresh: () async {
+              BaseService.clearCache();
               await context.read<QuestionCubit>().loadQuestionsByQuizId(quizId);
             },
             child: ListView.separated(
