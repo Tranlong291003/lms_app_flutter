@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
+import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/cubits/courses/course_cubit.dart';
 import 'package:lms/cubits/enrolled_courses/enrolled_course_cubit.dart';
 import 'package:lms/cubits/enrolled_courses/enrolled_course_state.dart';
@@ -79,22 +80,25 @@ class _MyCompletedCoursesScreenState extends State<MyCompletedCoursesScreen> {
       child: BlocBuilder<EnrolledCourseCubit, EnrolledCourseState>(
         builder: (context, state) {
           if (state is EnrolledCourseLoading) {
-            return const Center(child: LoadingIndicator());
+            return const Padding(
+              padding: EdgeInsets.all(AppSpacing.lg),
+              child: AppLoadingState(),
+            );
           } else if (state is EnrolledCourseError) {
-            return EmptyStateWidget(
+            return AppErrorState(
               icon: Icons.cloud_off_rounded,
               title: 'Không tải được danh sách khoá học',
               message: state.message,
-              isError: true,
               actionLabel: 'Thử lại',
-              onAction: _loadEnrolledCourses,
+              onRetry: _loadEnrolledCourses,
             );
           } else if (state is EnrolledCourseLoaded) {
             if (state.completedCourses.isEmpty) {
-              return EmptyStateWidget(
+              return AppEmptyState(
                 icon: Icons.menu_book_outlined,
                 title: 'Bạn chưa hoàn thành khoá học nào',
-                message: 'Hoàn thành các bài giảng để khoá học xuất hiện ở đây.',
+                message:
+                    'Hoàn thành các bài giảng để khoá học xuất hiện ở đây.',
               );
             }
 
@@ -103,7 +107,8 @@ class _MyCompletedCoursesScreenState extends State<MyCompletedCoursesScreen> {
               child: ListView.separated(
                 padding: listPaddingWithBottomInset(context),
                 itemCount: state.completedCourses.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                separatorBuilder:
+                    (_, __) => const SizedBox(height: AppSpacing.md),
                 itemBuilder: (context, index) {
                   final course = state.completedCourses[index];
 
@@ -121,7 +126,10 @@ class _MyCompletedCoursesScreenState extends State<MyCompletedCoursesScreen> {
             );
           }
 
-          return const Center(child: LoadingIndicator());
+          return const Padding(
+            padding: EdgeInsets.all(AppSpacing.lg),
+            child: AppLoadingState(),
+          );
         },
       ),
     );

@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_router.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
+import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/cubits/courses/course_cubit.dart';
 import 'package:lms/cubits/enrolled_courses/enrolled_course_cubit.dart';
 import 'package:lms/cubits/enrolled_courses/enrolled_course_state.dart';
@@ -79,24 +80,27 @@ class _MyOngoingCoursesScreenState extends State<MyOngoingCoursesScreen> {
       child: BlocBuilder<EnrolledCourseCubit, EnrolledCourseState>(
         builder: (context, state) {
           if (state is EnrolledCourseLoading) {
-            return const Center(child: LoadingIndicator());
+            return const Padding(
+              padding: EdgeInsets.all(AppSpacing.lg),
+              child: AppLoadingState(),
+            );
           } else if (state is EnrolledCourseError) {
-            return EmptyStateWidget(
+            return AppErrorState(
               icon: Icons.cloud_off_rounded,
               title: 'Không tải được danh sách khoá học',
               message: state.message,
-              isError: true,
               actionLabel: 'Thử lại',
-              onAction: _loadEnrolledCourses,
+              onRetry: _loadEnrolledCourses,
             );
           } else if (state is EnrolledCourseLoaded) {
             if (state.ongoingCourses.isEmpty) {
-              return EmptyStateWidget(
+              return AppEmptyState(
                 icon: Icons.menu_book_outlined,
                 title: 'Bạn chưa có khoá học nào đang học',
                 message: 'Các khoá học bạn đăng ký sẽ xuất hiện ở đây.',
                 actionLabel: 'Tìm khoá học',
-                onAction: () => Navigator.pushNamed(context, AppRouter.listCourse),
+                onAction:
+                    () => Navigator.pushNamed(context, AppRouter.listCourse),
               );
             }
 
@@ -105,7 +109,8 @@ class _MyOngoingCoursesScreenState extends State<MyOngoingCoursesScreen> {
               child: ListView.separated(
                 padding: listPaddingWithBottomInset(context),
                 itemCount: state.ongoingCourses.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                separatorBuilder:
+                    (_, __) => const SizedBox(height: AppSpacing.md),
                 itemBuilder: (context, index) {
                   final course = state.ongoingCourses[index];
                   // Loại bỏ phần trăm progress và tránh chia cho 0
@@ -129,7 +134,10 @@ class _MyOngoingCoursesScreenState extends State<MyOngoingCoursesScreen> {
           // Trạng thái chưa xác định: hiện vòng xoay thay vì khung trắng —
           // trước đây trả `SizedBox()` rỗng nên người dùng thấy màn hình trống
           // không biết là đang tải hay đã hỏng.
-          return const Center(child: LoadingIndicator());
+          return const Padding(
+            padding: EdgeInsets.all(AppSpacing.lg),
+            child: AppLoadingState(),
+          );
         },
       ),
     );

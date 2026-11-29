@@ -110,6 +110,7 @@ Danh sách là điểm bắt đầu, không phải giới hạn: bổ sung compo
 - [x] Chuyển `HelpScreen` và `PrivacyScreen` sang screen, app bar, card, input, button, snackbar và text chung; chưa kiểm tra giao diện hoặc thao tác mở ứng dụng ngoài.
 - [x] Chuyển `InviteScreen` và `PaymentScreen` sang screen, app bar, card, text và trạng thái chung; chưa kiểm tra giao diện thực tế.
 - [x] Chuyển `NotificationSettingScreen` sang screen, card, switch, button và skeleton chung; chưa kiểm tra lưu tùy chọn hoặc giao diện thực tế.
+- [x] Chuyển trạng thái tải/rỗng/lỗi của `MyOngoingCoursesScreen`, `MyCompletedCoursesScreen` và card khóa học sang core; chưa kiểm tra giao diện và thao tác thực tế. Nhóm học viên vẫn còn màn hình khác.
 
 ## Sử dụng core UI
 
