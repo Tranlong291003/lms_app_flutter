@@ -42,7 +42,7 @@ class MentorDashboardScreen extends StatelessWidget {
           (route) => false,
         );
       });
-      return const Scaffold(body: AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.dashboard)));
+      return const AppScreen(body: AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.dashboard)));
     }
 
     return BlocProvider(
@@ -54,8 +54,9 @@ class MentorDashboardScreen extends StatelessWidget {
         return AppStatsCubit(AppStatsRepository(AppStatsService()))
           ..fetchStats(uid);
       },
-      child: Scaffold(
-        appBar: CustomAppBar(title: 'Trang chủ', centerTitle: true),
+      child: AppScreen(
+        safeArea: false,
+        appBar: const AppSearchAppBar(title: 'Trang chủ', centerTitle: true),
         body: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           child: Column(
@@ -94,7 +95,7 @@ class MentorDashboardScreen extends StatelessWidget {
                               children: [
                                 Text('Lỗi: ${state.message}'),
                                 const SizedBox(height: 8),
-                                ElevatedButton(
+                                AppButton.label(
                                   onPressed: () {
                                     developer.log(
                                       'Retrying stats fetch...',
@@ -104,7 +105,7 @@ class MentorDashboardScreen extends StatelessWidget {
                                       uid,
                                     );
                                   },
-                                  child: const Text('Thử lại'),
+                                  label: 'Thử lại',
                                 ),
                               ],
                             ),

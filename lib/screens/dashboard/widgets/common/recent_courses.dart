@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 
 class RecentCourses extends StatelessWidget {
   final List<Map<String, dynamic>> courses;
@@ -98,13 +99,8 @@ class RecentCourses extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      LinearProgressIndicator(
-                        value: course['progress'],
-                        backgroundColor: colorScheme.surfaceContainerHighest
-                            .withValues(alpha: 0.3),
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          colorScheme.primary,
-                        ),
+                      AppProgress(
+                        value: (course['progress'] as num?)?.toDouble() ?? 0.0,
                       ),
                     ],
                   ),

@@ -204,8 +204,9 @@ class _CourseFormScreenState extends State<CourseFormScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    return Scaffold(
-      appBar: CustomAppBar(
+    return AppScreen(
+      safeArea: false,
+      appBar: AppSearchAppBar(
         title: widget.isEdit ? 'Sửa khóa học' : 'Thêm khóa học',
         showBack: true,
       ),
@@ -580,13 +581,12 @@ class _CourseFormScreenState extends State<CourseFormScreen> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return TextFormField(
+    return AppTextField(
       controller: controller,
       maxLines: maxLines,
       minLines: 1,
       keyboardType: keyboardType,
       validator: validator,
-      textAlignVertical: TextAlignVertical.top,
       style: theme.textTheme.bodyLarge?.copyWith(color: colorScheme.onSurface),
       decoration: InputDecoration(
         labelText: label,

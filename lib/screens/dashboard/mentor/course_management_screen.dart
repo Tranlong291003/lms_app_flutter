@@ -187,17 +187,19 @@ class _CourseManagementScreenState extends State<CourseManagementScreen>
     final ok = await showDialog<bool>(
       context: context,
       builder:
-          (ctx) => AlertDialog(
-            title: const Text('Xác nhận xoá'),
-            content: Text('Bạn chắc chắn muốn xoá "${course.title}" ?'),
+          (ctx) => AppAlertDialog(
+            title: const AppText('Xác nhận xoá', variant: AppTextVariant.titleLarge),
+            content: AppText('Bạn chắc chắn muốn xoá "${course.title}" ?'),
             actions: [
-              TextButton(
+              AppButton.label(
+                variant: AppButtonVariant.text,
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Huỷ'),
+                label: 'Huỷ',
               ),
-              TextButton(
+              AppButton.label(
+                variant: AppButtonVariant.destructive,
                 onPressed: () => Navigator.pop(ctx, true),
-                child: Text('Xoá', style: TextStyle(color: _c(context).error)),
+                label: 'Xoá',
               ),
             ],
           ),
@@ -241,9 +243,10 @@ class _CourseManagementScreenState extends State<CourseManagementScreen>
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Quản lý khóa học'),
+    return AppScreen(
+      safeArea: false,
+      appBar: AppAppBar(
+        title: const AppText('Quản lý khóa học', variant: AppTextVariant.titleLarge),
         centerTitle: false,
         bottom: TabBar(
           controller: _tabController,
@@ -567,11 +570,11 @@ class _CourseManagementScreenState extends State<CourseManagementScreen>
                         course.rejectionReason!.length > 30)
                       Padding(
                         padding: const EdgeInsets.only(left: 8, top: 2),
-                        child: IconButton(
+                        child: AppIconButton(
+                          size: AppSize.small,
                           icon: Icon(
                             Icons.info_outline,
                             color: colors.error,
-                            size: 18,
                           ),
                           onPressed:
                               () => _showRejectionReason(
@@ -579,8 +582,10 @@ class _CourseManagementScreenState extends State<CourseManagementScreen>
                                 course.rejectionReason!,
                               ),
                           tooltip: 'Xem lý do từ chối',
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
+                          style: IconButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(24, 24),
+                          ),
                         ),
                       ),
                   ],
@@ -594,26 +599,11 @@ class _CourseManagementScreenState extends State<CourseManagementScreen>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      ElevatedButton.icon(
+                      AppButton.label(
+                        size: AppSize.small,
                         onPressed: () => _resubmitCourse(course),
                         icon: const Icon(Icons.send_rounded, size: 16),
-                        label: const Text('Gửi lại duyệt'),
-                        style: ElevatedButton.styleFrom(
-                          foregroundColor: colors.onPrimary,
-                          backgroundColor: colors.primary,
-                          elevation: 0,
-                          textStyle: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13,
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
+                        label: 'Gửi lại duyệt',
                       ),
                     ],
                   ),
@@ -710,13 +700,14 @@ class _CourseManagementScreenState extends State<CourseManagementScreen>
     showDialog(
       context: context,
       builder:
-          (context) => AlertDialog(
-            title: const Text('Lý do từ chối'),
-            content: Text(reason),
+          (context) => AppAlertDialog(
+            title: const AppText('Lý do từ chối', variant: AppTextVariant.titleLarge),
+            content: AppText(reason),
             actions: [
-              TextButton(
+              AppButton.label(
+                variant: AppButtonVariant.text,
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Đóng'),
+                label: 'Đóng',
               ),
             ],
           ),
@@ -730,19 +721,20 @@ class _CourseManagementScreenState extends State<CourseManagementScreen>
       final confirmed = await showDialog<bool>(
         context: context,
         builder:
-            (context) => AlertDialog(
-              title: const Text('Xác nhận gửi lại'),
-              content: Text(
+            (context) => AppAlertDialog(
+              title: const AppText('Xác nhận gửi lại', variant: AppTextVariant.titleLarge),
+              content: AppText(
                 'Bạn có chắc chắn muốn gửi lại khóa học "${course.title}" để duyệt không?',
               ),
               actions: [
-                TextButton(
+                AppButton.label(
+                  variant: AppButtonVariant.text,
                   onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Hủy'),
+                  label: 'Hủy',
                 ),
-                FilledButton(
+                AppButton.label(
                   onPressed: () => Navigator.pop(context, true),
-                  child: const Text('Gửi lại'),
+                  label: 'Gửi lại',
                 ),
               ],
             ),

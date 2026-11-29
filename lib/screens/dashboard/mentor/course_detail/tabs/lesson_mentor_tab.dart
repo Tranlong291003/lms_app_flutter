@@ -30,8 +30,9 @@ class LessonMentorTab extends StatelessWidget {
     // Load lessons when widget is built
     cubit.loadLessons(courseId: courseId, userUid: userUid);
 
-    return Scaffold(
-      floatingActionButton: FloatingActionButton(
+    return AppScreen(
+      safeArea: false,
+      floatingActionButton: AppFloatingButton(
         onPressed: () => _addLesson(context, userUid),
         tooltip: 'Thêm bài học',
         child: const Icon(Icons.add),
@@ -43,26 +44,14 @@ class LessonMentorTab extends StatelessWidget {
           }
 
           if (state is LessonsError) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Có lỗi xảy ra: ${state.message}',
-                    style: TextStyle(color: _c(context).error),
-                    textAlign: TextAlign.center,
+            return AppErrorState(
+              title: 'Không thể tải bài học',
+              message: state.message,
+              onRetry:
+                  () => cubit.loadLessons(
+                    courseId: courseId,
+                    userUid: userUid,
                   ),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed:
-                        () => cubit.loadLessons(
-                          courseId: courseId,
-                          userUid: userUid,
-                        ),
-                    child: const Text('Thử lại'),
-                  ),
-                ],
-              ),
             );
           }
 
@@ -188,22 +177,21 @@ class LessonMentorTab extends StatelessWidget {
       final confirmed = await showDialog<bool>(
         context: context,
         builder:
-            (context) => AlertDialog(
-              title: const Text('Xác nhận xoá'),
-              content: Text(
+            (context) => AppAlertDialog(
+              title: const AppText('Xác nhận xoá', variant: AppTextVariant.titleLarge),
+              content: AppText(
                 'Bạn có chắc chắn muốn xoá bài học "${lesson.title}"?',
               ),
               actions: [
-                TextButton(
+                AppButton.label(
+                  variant: AppButtonVariant.text,
                   onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Huỷ'),
+                  label: 'Huỷ',
                 ),
-                TextButton(
+                AppButton.label(
+                  variant: AppButtonVariant.destructive,
                   onPressed: () => Navigator.pop(context, true),
-                  style: TextButton.styleFrom(
-                    foregroundColor: _c(context).error,
-                  ),
-                  child: const Text('Xoá'),
+                  label: 'Xoá',
                 ),
               ],
             ),
@@ -393,7 +381,7 @@ class LessonCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  IconButton(
+                  AppIconButton(
                     icon: Icon(Icons.refresh, color: _c(context).info),
                     tooltip: 'Cập nhật',
                     onPressed: onRefresh,
@@ -664,7 +652,7 @@ class _LessonFormDialogState extends State<LessonFormDialog> {
                       ],
                     ),
                   ),
-                  IconButton(
+                  AppIconButton(
                     icon: const Icon(Icons.close, color: Colors.white),
                     onPressed: () => Navigator.pop(context),
                   ),
@@ -879,46 +867,28 @@ class _LessonFormDialogState extends State<LessonFormDialog> {
                       Row(
                         children: [
                           Expanded(
-                            child: OutlinedButton.icon(
+                            child: AppButton.label(
+                              variant: AppButtonVariant.outlined,
                               onPressed: () => _pickFile(true),
                               icon: const Icon(Icons.picture_as_pdf),
-                              label: Text(
-                                _pdfFile != null
-                                    ? _pdfFile!.path.split('/').last
-                                    : isEditing && _currentPdfName != null
-                                    ? 'Giữ nguyên PDF'
-                                    : 'Chọn PDF',
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 16,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
+                              label: _pdfFile != null
+                                  ? _pdfFile!.path.split('/').last
+                                  : isEditing && _currentPdfName != null
+                                  ? 'Giữ nguyên PDF'
+                                  : 'Chọn PDF',
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: OutlinedButton.icon(
+                            child: AppButton.label(
+                              variant: AppButtonVariant.outlined,
                               onPressed: () => _pickFile(false),
                               icon: const Icon(Icons.slideshow),
-                              label: Text(
-                                _slideFile != null
-                                    ? _slideFile!.path.split('/').last
-                                    : isEditing && _currentSlideName != null
-                                    ? 'Giữ nguyên Slide'
-                                    : 'Chọn Slide',
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 16,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
+                              label: _slideFile != null
+                                  ? _slideFile!.path.split('/').last
+                                  : isEditing && _currentSlideName != null
+                                  ? 'Giữ nguyên Slide'
+                                  : 'Chọn Slide',
                             ),
                           ),
                         ],

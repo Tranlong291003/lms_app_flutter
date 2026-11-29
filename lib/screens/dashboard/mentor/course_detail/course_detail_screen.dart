@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/quiz/quiz_cubit.dart';
 import 'package:lms/repositories/quiz_repository.dart';
 import 'package:lms/services/quiz_service.dart';
@@ -19,17 +20,14 @@ class CourseDetailScreen extends StatelessWidget {
 
     return DefaultTabController(
       length: 3,
-      child: Scaffold(
-        appBar: AppBar(
-          elevation: 0,
-          centerTitle: true,
+      child: AppScreen(
+        safeArea: false,
+        appBar: AppAppBar(
           automaticallyImplyLeading: false, // ẩn nút back
-          title: Text(
+          title: const AppText(
             'Chi tiết khóa học',
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-              fontSize: 20,
-            ),
+            variant: AppTextVariant.titleLarge,
+            style: TextStyle(fontWeight: FontWeight.bold),
           ),
 
           bottom: TabBar(

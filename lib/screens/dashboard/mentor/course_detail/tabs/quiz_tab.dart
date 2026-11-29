@@ -98,21 +98,23 @@ class QuizTab extends StatelessWidget {
                             final confirm = await showDialog<bool>(
                               context: context,
                               builder:
-                                  (ctx) => AlertDialog(
-                                    title: const Text('Xác nhận xoá'),
-                                    content: const Text(
+                                  (ctx) => AppAlertDialog(
+                                    title: const AppText('Xác nhận xoá', variant: AppTextVariant.titleLarge),
+                                    content: const AppText(
                                       'Bạn có chắc muốn xoá quiz này?',
                                     ),
                                     actions: [
-                                      TextButton(
+                                      AppButton.label(
+                                        variant: AppButtonVariant.text,
                                         onPressed:
                                             () => Navigator.pop(ctx, false),
-                                        child: const Text('Huỷ'),
+                                        label: 'Huỷ',
                                       ),
-                                      TextButton(
+                                      AppButton.label(
+                                        variant: AppButtonVariant.destructive,
                                         onPressed:
                                             () => Navigator.pop(ctx, true),
-                                        child: const Text('Xoá'),
+                                        label: 'Xoá',
                                       ),
                                     ],
                                   ),
@@ -214,13 +216,16 @@ class QuizTab extends StatelessWidget {
       builder:
           (ctx) => StatefulBuilder(
             builder:
-                (ctx, setState) => AlertDialog(
-                  title: Text(isEdit ? 'Sửa quiz' : 'Tạo quiz mới'),
+                (ctx, setState) => AppAlertDialog(
+                  title: AppText(
+                    isEdit ? 'Sửa quiz' : 'Tạo quiz mới',
+                    variant: AppTextVariant.titleLarge,
+                  ),
                   content: SingleChildScrollView(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        TextField(
+                        AppTextField(
                           controller: titleController,
                           decoration: const InputDecoration(
                             labelText: 'Tên quiz',
@@ -268,11 +273,12 @@ class QuizTab extends StatelessWidget {
                     ),
                   ),
                   actions: [
-                    TextButton(
+                    AppButton.label(
+                      variant: AppButtonVariant.text,
                       onPressed: () => Navigator.pop(ctx, false),
-                      child: const Text('Huỷ'),
+                      label: 'Huỷ',
                     ),
-                    ElevatedButton(
+                    AppButton.label(
                       onPressed: () async {
                         final title = titleController.text.trim();
                         final data = {
@@ -300,7 +306,7 @@ class QuizTab extends StatelessWidget {
                         }
                         Navigator.pop(ctx, success);
                       },
-                      child: Text(isEdit ? 'Cập nhật' : 'Tạo'),
+                      label: isEdit ? 'Cập nhật' : 'Tạo',
                     ),
                   ],
                 ),
