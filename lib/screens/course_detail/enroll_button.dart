@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_dimens.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/course_card.dart' show formatVnd;
 import 'package:lms/apps/utils/custom_snackbar.dart';
 import 'package:lms/repositories/course_repository.dart';
@@ -127,25 +128,17 @@ class _EnrollButtonState extends State<EnrollButton> {
     return SizedBox(
       width: double.infinity,
       height: 56,
-      child: ElevatedButton(
-        onPressed: _isSubmitting ? null : _registerCourse,
+      child: AppButton.label(
+        onPressed: _registerCourse,
+        isLoading: _isSubmitting,
+        label: _label(),
         style: ElevatedButton.styleFrom(
           shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderPill),
         ),
-        child:
-            _isSubmitting
-                ? SizedBox(
-                  width: AppSpacing.xxl,
-                  height: AppSpacing.xxl,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    // Nút bị vô hiệu hoá trong lúc gửi nên nền là màu xám
-                    // nhạt; vòng xoay phải theo màu chữ của trạng thái đó chứ
-                    // không phải màu trắng (sẽ chìm mất).
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                )
-                : Text(_label(), style: const TextStyle(fontSize: 16)),
+        // Ghi chú về trạng thái loading trước khi chuyển sang skeleton:
+        // Nút bị vô hiệu hoá trong lúc gửi nên nền là màu xám
+        // nhạt; vòng xoay phải theo màu chữ của trạng thái đó chứ
+        // không phải màu trắng (sẽ chìm mất).
       ),
     );
   }

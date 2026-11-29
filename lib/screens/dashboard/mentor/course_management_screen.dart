@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:lms/apps/config/api_config.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/courses/course_cubit.dart';
 import 'package:lms/models/courses/courses_model.dart';
 import 'package:lms/screens/login/cubit/auth_cubit.dart';
@@ -270,7 +270,9 @@ class _CourseManagementScreenState extends State<CourseManagementScreen>
       ),
       body:
           _isLoading
-              ? const Center(child: LoadingIndicator())
+              ? const AppScreenPadding(
+                child: AppLoadingState(variant: AppLoadingVariant.courses),
+              )
               : _errorMessage != null
               ? _buildErrorWidget(theme, colors)
               : TabBarView(
