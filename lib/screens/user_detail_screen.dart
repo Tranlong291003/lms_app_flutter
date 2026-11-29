@@ -36,7 +36,8 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
     final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
 
-    return Scaffold(
+    return AppScreen(
+      safeArea: false,
       body: BlocBuilder<MentorDetailBloc, MentorsState>(
         builder: (context, state) {
           if (state is MentorsLoading) {
@@ -66,7 +67,7 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
                               : Colors.white.withValues(alpha: 0.7),
                       shape: BoxShape.circle,
                     ),
-                    child: IconButton(
+                    child: AppIconButton(
                       icon: Icon(
                         Icons.arrow_back,
                         color: isDark ? Colors.white : Colors.black,
@@ -458,79 +459,29 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-                    child: ElevatedButton.icon(
+                    child: AppButton.label(
+                      fullWidth: true,
+                      size: AppSize.large,
                       // Chưa có tính năng nhắn tin: nút ở trạng thái vô hiệu
                       // hoá kèm nhãn rõ ràng, thay vì bấm được rồi báo
                       // "Chức năng đang được phát triển".
                       onPressed: null,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: colorScheme.primary,
-                        foregroundColor: colorScheme.onPrimary,
-                        padding: const EdgeInsets.symmetric(vertical: 18),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        elevation: 2,
-                      ),
                       icon: const Icon(Icons.message_outlined),
-                      label: const Text(
-                        'Liên hệ giảng viên (sắp ra mắt)',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
+                      label: 'Liên hệ giảng viên (sắp ra mắt)',
                     ),
                   ),
                 ),
               ],
             );
           } else if (state is MentorsError) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.error_outline, color: colorScheme.error, size: 64),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Đã xảy ra lỗi',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: colorScheme.error,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
-                    child: Text(
-                      state.message,
-                      style: theme.textTheme.bodyLarge,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      context.read<MentorDetailBloc>().add(
-                        GetMentorByUidEvent(widget.uid),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: colorScheme.primary,
-                      foregroundColor: colorScheme.onPrimary,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 12,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                    ),
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Thử lại'),
-                  ),
-                ],
-              ),
+            return AppErrorState(
+              title: 'Đã xảy ra lỗi',
+              message: state.message,
+              onRetry: () {
+                context.read<MentorDetailBloc>().add(
+                  GetMentorByUidEvent(widget.uid),
+                );
+              },
             );
           }
           return const SizedBox.shrink();

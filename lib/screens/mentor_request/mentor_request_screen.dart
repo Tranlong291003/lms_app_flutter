@@ -74,17 +74,13 @@ class _MentorRequestScreenState extends State<MentorRequestScreen> {
       },
       builder: (context, state) {
         final loading = state is MentorRequestLoading;
-        return Scaffold(
+        return AppScreen(
           backgroundColor: c.surface,
-          appBar: AppBar(
-            title: const Text('Đăng ký Mentor'),
+          appBar: const AppAppBar(
+            title: AppText('Đăng ký Mentor', variant: AppTextVariant.titleLarge),
             centerTitle: true,
-            backgroundColor: c.surface,
-            elevation: 0,
-            foregroundColor: c.onSurface,
           ),
-          body: SafeArea(
-            child: SingleChildScrollView(
+          body: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -157,26 +153,11 @@ class _MentorRequestScreenState extends State<MentorRequestScreen> {
                   ),
                   const SizedBox(height: 10),
                   _pickedFile == null
-                      ? OutlinedButton.icon(
+                      ? AppButton.label(
+                        variant: AppButtonVariant.outlined,
                         onPressed: loading ? null : _pickImage,
-                        style: OutlinedButton.styleFrom(
-                          side: BorderSide(color: c.primary, width: 1.4),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 22,
-                            vertical: 14,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
                         icon: Icon(Icons.upload_rounded, color: c.primary),
-                        label: Text(
-                          'Tải ảnh lên',
-                          style: TextStyle(
-                            color: c.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                        label: 'Tải ảnh lên',
                       )
                       : Stack(
                         alignment: Alignment.topRight,
@@ -239,7 +220,6 @@ class _MentorRequestScreenState extends State<MentorRequestScreen> {
                 ],
               ),
             ),
-          ),
         );
       },
     );

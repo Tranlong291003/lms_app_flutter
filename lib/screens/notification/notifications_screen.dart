@@ -31,11 +31,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Scaffold(
+    return AppScreen(
+      safeArea: false,
       backgroundColor: theme.scaffoldBackgroundColor,
-      // Dùng `CustomAppBar` cho khớp các màn hình khác: trước đây màn này dùng
-      // `AppBar` mặc định nên khác chiều cao, viền dưới và kiểu tiêu đề.
-      appBar: const CustomAppBar(title: 'Thông báo', showBack: true),
+      appBar: const AppSearchAppBar(title: 'Thông báo', showBack: true),
       body: BlocBuilder<NotificationCubit, NotificationState>(
         builder: (context, state) {
           if (state is NotificationInitial || state is NotificationLoading) {

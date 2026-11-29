@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/api_config.dart';
 import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/config/app_router.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/customAppBar.dart';
 import 'package:lms/blocs/theme/theme_bloc.dart';
 import 'package:lms/blocs/theme/theme_event.dart';
@@ -19,11 +20,9 @@ class ProfileScreen extends StatelessWidget {
     const defaultAvatar = 'https://www.gravatar.com/avatar/?d=mp';
     final theme = Theme.of(context);
 
-    return Scaffold(
-      // Không hiện nút back: màn này là một TAB trong `IndexedStack` của route
-      // gốc, `CustomAppBar` gọi `Navigator.maybePop` trên route đầu nên nút
-      // luôn trả về false — bấm không có phản hồi gì.
-      appBar: CustomAppBar(title: 'Hồ sơ cá nhân'),
+    return AppScreen(
+      safeArea: false,
+      appBar: const AppSearchAppBar(title: 'Hồ sơ cá nhân'),
       body: Column(
         children: [
           const SizedBox(height: 16),
@@ -285,78 +284,49 @@ class ProfileScreen extends StatelessWidget {
                   iconColor: theme.colorScheme.error,
                   onTap: () async {
                     final parentContext = context;
-                    final confirm = await showModalBottomSheet<bool>(
+                    final confirm = await AppBottomSheet.show<bool>(
                       context: context,
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(24),
-                        ),
-                      ),
                       isScrollControlled: false,
                       builder: (context) {
-                        return Padding(
+                        return AppBottomSheet(
                           padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Container(
-                                width: 40,
-                                height: 4,
-                                decoration: BoxDecoration(
-                                  // Tay nắm của bottom sheet: dùng màu viền của
-                                  // theme thay vì xám cố định.
-                                  color: theme.colorScheme.outlineVariant,
-                                  borderRadius: BorderRadius.circular(2),
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                              Text(
+                              AppText(
                                 'Đăng xuất',
-                                style: theme.textTheme.titleLarge?.copyWith(
+                                variant: AppTextVariant.titleLarge,
+                                style: TextStyle(
                                   color: theme.colorScheme.error,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                               const SizedBox(height: 16),
-                              Text(
+                              const AppText(
                                 'Bạn có chắc chắn muốn đăng xuất khỏi tài khoản không?',
+                                variant: AppTextVariant.bodyMedium,
                                 textAlign: TextAlign.center,
-                                style: theme.textTheme.bodyMedium,
                               ),
                               const SizedBox(height: 24),
                               Row(
                                 children: [
                                   Expanded(
-                                    child: OutlinedButton(
-                                      style: OutlinedButton.styleFrom(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 14,
-                                        ),
-                                        shape: const RoundedRectangleBorder(
-                                          borderRadius: AppRadius.borderPill,
-                                        ),
-                                      ),
+                                    child: AppButton.label(
+                                      variant: AppButtonVariant.outlined,
                                       onPressed: () {
                                         Navigator.pop(context, false);
                                       },
-                                      child: const Text('Hủy'),
+                                      label: 'Hủy',
                                     ),
                                   ),
                                   const SizedBox(width: 12),
                                   Expanded(
-                                    child: ElevatedButton(
-                                      style: ElevatedButton.styleFrom(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 14,
-                                        ),
-                                        shape: const RoundedRectangleBorder(
-                                          borderRadius: AppRadius.borderPill,
-                                        ),
-                                      ),
+                                    child: AppButton.label(
+                                      variant: AppButtonVariant.destructive,
                                       onPressed: () {
                                         Navigator.pop(context, true);
                                       },
-                                      child: const Text('Đồng ý'),
+                                      label: 'Đồng ý',
                                     ),
                                   ),
                                 ],

@@ -60,9 +60,9 @@ class _MentorRequestAdminScreenState extends State<MentorRequestAdminScreen> {
       context: context,
       builder: (ctx) {
         String? inputReason;
-        return AlertDialog(
-          title: const Text('Nhập lý do từ chối'),
-          content: TextField(
+        return AppAlertDialog(
+          title: const AppText('Nhập lý do từ chối', variant: AppTextVariant.titleLarge),
+          content: AppTextField(
             autofocus: true,
             maxLines: 3,
             decoration: const InputDecoration(
@@ -76,16 +76,17 @@ class _MentorRequestAdminScreenState extends State<MentorRequestAdminScreen> {
             onChanged: (v) => inputReason = v,
           ),
           actions: [
-            TextButton(
+            AppButton.label(
+              variant: AppButtonVariant.text,
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Hủy'),
+              label: 'Hủy',
             ),
-            ElevatedButton(
+            AppButton.label(
               onPressed: () {
                 if (inputReason == null || inputReason!.trim().isEmpty) return;
                 Navigator.pop(ctx, inputReason);
               },
-              child: const Text('Xác nhận'),
+              label: 'Xác nhận',
             ),
           ],
         );
@@ -122,8 +123,9 @@ class _MentorRequestAdminScreenState extends State<MentorRequestAdminScreen> {
     final c = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return Scaffold(
-      appBar: CustomAppBar(
+    return AppScreen(
+      safeArea: false,
+      appBar: AppSearchAppBar(
         title: 'Duyệt yêu cầu Mentor',
         showBack: true,
         showSearch: true,
@@ -265,20 +267,20 @@ class _MentorRequestAdminScreenState extends State<MentorRequestAdminScreen> {
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              IconButton(
+                              AppIconButton(
+                                size: AppSize.large,
                                 icon: Icon(
                                   Icons.check_circle_rounded,
                                   color: AppColors.of(context).success,
-                                  size: 28,
                                 ),
                                 tooltip: 'Duyệt yêu cầu',
                                 onPressed: () => _handleApprove(req['id']),
                               ),
-                              IconButton(
+                              AppIconButton(
+                                size: AppSize.large,
                                 icon: Icon(
                                   Icons.cancel_rounded,
                                   color: AppColors.of(context).error,
-                                  size: 28,
                                 ),
                                 tooltip: 'Từ chối yêu cầu',
                                 onPressed: () => _handleReject(req['id']),
