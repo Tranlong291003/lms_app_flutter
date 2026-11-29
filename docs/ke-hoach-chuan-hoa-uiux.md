@@ -114,6 +114,7 @@ Danh sách là điểm bắt đầu, không phải giới hạn: bổ sung compo
 - [x] Chuyển trạng thái tải/rỗng/lỗi và card trong `NotificationsScreen` sang component chung; chưa kiểm tra tải lại, đánh dấu đã đọc và xoá thực tế.
 - [x] Chuyển trạng thái tải/rỗng/lỗi của `BookmarkScreen` sang core. Chưa kiểm tra thao tác thực tế.
 - [x] Bổ sung `AppSearchAppBar` bọc hành vi tìm kiếm/menu hiện có và chuyển `BookmarkScreen` sang API chung; chưa kiểm tra tìm kiếm thực tế.
+- [x] Chuyển `ListCoursescreen` và `ListMentorScreen` sang screen, app bar, skeleton và trạng thái chung; card giảng viên dùng core. Chưa kiểm tra tìm kiếm, tải ảnh hoặc điều hướng thực tế.
 
 ## Sử dụng core UI
 

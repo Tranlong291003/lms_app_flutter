@@ -2,10 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lms/apps/utils/customAppBar.dart';
-import 'package:lms/apps/utils/empty_state_widget.dart';
+import 'package:lms/apps/config/app_dimens.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/listCourses_widget.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
 import 'package:lms/cubits/courses/course_cubit.dart';
 import 'package:lms/screens/login/cubit/auth_cubit.dart';
 
@@ -30,8 +29,7 @@ class _ListCoursescreenState extends State<ListCoursescreen> {
     // gây tải vô ích và làm nhấp nháy danh sách.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final searchTerm =
-          ModalRoute.of(context)?.settings.arguments as String?;
+      final searchTerm = ModalRoute.of(context)?.settings.arguments as String?;
       context.read<CourseCubit>().loadCourses(
         status: 'approved',
         search: searchTerm,
@@ -60,8 +58,9 @@ class _ListCoursescreenState extends State<ListCoursescreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBar(
+    return AppScreen(
+      safeArea: false,
+      appBar: AppSearchAppBar(
         showBack: true,
         showSearch: true,
         title: 'Danh sách khoá học',
@@ -69,34 +68,28 @@ class _ListCoursescreenState extends State<ListCoursescreen> {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: BlocBuilder<CourseCubit, CourseState>(
             builder: (context, state) {
               if (state is CourseLoading) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 48),
-                  child: Center(child: LoadingIndicator()),
-                );
+                return const AppLoadingState();
               }
 
               if (state is CourseError) {
-                return EmptyStateWidget(
+                return AppErrorState(
                   icon: Icons.cloud_off_rounded,
                   title: 'Không tải được danh sách khoá học',
                   message: state.message,
-                  isError: true,
                   actionLabel: 'Thử lại',
-                  onAction: () {
-                    context.read<CourseCubit>().loadCourses(
-                      status: 'approved',
-                    );
+                  onRetry: () {
+                    context.read<CourseCubit>().loadCourses(status: 'approved');
                   },
                 );
               }
 
               if (state is CourseLoaded) {
                 if (state.courses.isEmpty) {
-                  return const EmptyStateWidget(
+                  return const AppEmptyState(
                     icon: Icons.search_off_rounded,
                     title: 'Không tìm thấy khoá học',
                     message: 'Thử từ khoá khác hoặc xoá bộ lọc tìm kiếm.',

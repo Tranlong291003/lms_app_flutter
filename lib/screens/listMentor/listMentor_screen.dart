@@ -6,14 +6,13 @@ import 'package:lms/apps/config/app_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/api_config.dart';
 import 'package:lms/apps/config/app_router.dart';
-import 'package:lms/apps/utils/customAppBar.dart';
+import 'package:lms/apps/config/app_dimens.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
 import 'package:lms/blocs/mentors/mentors_bloc.dart';
 import 'package:lms/blocs/mentors/mentors_event.dart';
 import 'package:lms/blocs/mentors/mentors_state.dart';
 import 'package:lms/models/user_model.dart';
-import 'package:shimmer/shimmer.dart';
 
 /// Màu ngữ nghĩa của theme hiện tại.
 AppColors _c(BuildContext context) => AppColors.of(context);
@@ -40,9 +39,10 @@ class _ListMentorScreenState extends State<ListMentorScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
+    return AppScreen(
+      safeArea: false,
       backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: CustomAppBar(
+      appBar: AppSearchAppBar(
         showBack: true,
         showSearch: true,
         title: 'Danh sách giảng viên',
@@ -54,11 +54,14 @@ class _ListMentorScreenState extends State<ListMentorScreen> {
       body: BlocBuilder<MentorsBloc, MentorsState>(
         builder: (context, state) {
           if (state is MentorsLoading) {
-            return const Center(child: LoadingIndicator());
+            return const Padding(
+              padding: EdgeInsets.all(AppSpacing.lg),
+              child: AppLoadingState(),
+            );
           } else if (state is MentorsLoaded) {
             final mentors = state.mentors;
             if (mentors.isEmpty) {
-              return const EmptyStateWidget(
+              return const AppEmptyState(
                 icon: Icons.person_search_outlined,
                 title: 'Chưa có giảng viên nào',
                 message: 'Danh sách giảng viên sẽ xuất hiện ở đây.',
@@ -81,17 +84,19 @@ class _ListMentorScreenState extends State<ListMentorScreen> {
           // `SizedBox.shrink()` → danh sách TRỐNG im lặng, không báo lỗi cũng
           // không có cách thử lại.
           if (state is MentorsError) {
-            return EmptyStateWidget(
+            return AppErrorState(
               icon: Icons.cloud_off_rounded,
               title: 'Không tải được danh sách giảng viên',
               message: state.message,
-              isError: true,
               actionLabel: 'Thử lại',
-              onAction: () =>
-                  context.read<MentorsBloc>().add(GetAllMentorsEvent()),
+              onRetry:
+                  () => context.read<MentorsBloc>().add(GetAllMentorsEvent()),
             );
           }
-          return const Center(child: LoadingIndicator());
+          return const Padding(
+            padding: EdgeInsets.all(AppSpacing.lg),
+            child: AppLoadingState(),
+          );
         },
       ),
     );
@@ -113,10 +118,9 @@ class _MentorListItem extends StatelessWidget {
 
     final imageProvider = CachedNetworkImageProvider(avatarUrl);
 
-    return Card(
+    return AppCard(
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      elevation: 2,
+      padding: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -141,16 +145,7 @@ class _MentorListItem extends StatelessWidget {
                   fit: BoxFit.cover,
                   fadeInDuration: Duration.zero,
                   fadeOutDuration: Duration.zero,
-                  placeholder:
-                      (_, __) => Shimmer.fromColors(
-                        baseColor: _c(context).neutral,
-                        highlightColor: _c(context).neutral,
-                        child: Container(
-                          width: 60,
-                          height: 60,
-                          color: Colors.white,
-                        ),
-                      ),
+                  placeholder: (_, __) => const AppSkeleton.circle(size: 60),
                   errorWidget:
                       (_, __, ___) => Container(
                         width: 60,
@@ -165,8 +160,9 @@ class _MentorListItem extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       mentor.name.isNotEmpty ? mentor.name : 'Không có tên',
+                      variant: AppTextVariant.titleMedium,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -175,8 +171,9 @@ class _MentorListItem extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     if (mentor.bio.isNotEmpty)
-                      Text(
+                      AppText(
                         mentor.bio,
+                        variant: AppTextVariant.bodySmall,
                         style: theme.textTheme.bodySmall,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -184,9 +181,8 @@ class _MentorListItem extends StatelessWidget {
                   ],
                 ),
               ),
-              IconButton(
-                icon: const Icon(Icons.arrow_forward_ios, size: 16),
-                color: primary,
+              AppIconButton(
+                icon: Icon(Icons.arrow_forward_ios, size: 16, color: primary),
                 onPressed: () async {
                   await precacheImage(imageProvider, context);
                   Navigator.pushNamed(
