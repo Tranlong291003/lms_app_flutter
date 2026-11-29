@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/utils/course_card.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/bookmark/bookmark_cubit.dart';
 import 'package:lms/cubits/bookmark/bookmark_state.dart';
 import 'package:lms/models/courses/courses_model.dart';
@@ -111,7 +111,7 @@ class _ListCoursesWidgetState extends State<ListCoursesWidget> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Center(child: LoadingIndicator());
+      return const AppLoadingState();
     }
 
     return BlocProvider.value(
@@ -127,7 +127,7 @@ class _ListCoursesWidgetState extends State<ListCoursesWidget> {
         builder: (context, bookmarkState) {
           if (bookmarkState.status == BookmarkStatus.loading &&
               widget.bookmarkCubit == null) {
-            return const Center(child: LoadingIndicator());
+            return const AppLoadingState();
           }
 
           final List<Course> coursesToDisplay = widget.courses;

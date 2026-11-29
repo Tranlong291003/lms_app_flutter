@@ -118,6 +118,7 @@ Danh sách là điểm bắt đầu, không phải giới hạn: bổ sung compo
 - [x] Chuyển text và ảnh đang tải trong `CourseCard` dùng chung sang `AppText` và `AppSkeleton`; chưa kiểm tra trên thiết bị.
 - [ ] Chuyển toàn bộ loading cũ, kể cả vòng xoay tùy biến và loading trong nút, sang skeleton có animation; giữ kích thước phù hợp từng vị trí và hỗ trợ giảm chuyển động.
 - [x] Chuyển loading danh sách quiz/kết quả, tab bài học/đánh giá và tab bài học/quiz của mentor sang `AppLoadingState`; nút lưu bài học dùng `AppButton` khi tải. `AppLoadingState` có thể cuộn trong vùng thấp. Các loading khác vẫn còn; chưa kiểm tra thực tế.
+- [x] Chuyển loading của `BookmarkButton`, `CourseCategoryWidget`, `ListCoursesWidget` và `RoleGuard` sang skeleton phù hợp kích thước; chưa kiểm tra giao diện thực tế.
 
 ## Sử dụng core UI
 

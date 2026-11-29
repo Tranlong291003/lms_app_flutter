@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_skeleton.dart';
 import 'package:lms/cubits/bookmark/bookmark_cubit.dart';
 import 'package:lms/cubits/bookmark/bookmark_state.dart';
 import 'package:lms/models/bookmark_model.dart';
@@ -128,7 +128,7 @@ class _BookmarkButtonState extends State<BookmarkButton>
         width: widget.size,
         height: widget.size,
         // `plain` để không vẽ nền + đổ bóng — ô chỉ rộng bằng `size`.
-        child: const LoadingIndicator(plain: true),
+        child: AppSkeleton.circle(size: widget.size),
       );
     }
 
@@ -255,9 +255,10 @@ class _BookmarkButtonState extends State<BookmarkButton>
           context: context,
           // Nói rõ việc gì thất bại — thông báo cũ "Có lỗi xảy ra" không cho
           // người dùng biết khoá học vừa rồi có được lưu hay không.
-          message: _isBookmarked
-              ? 'Không bỏ lưu được khoá học. Vui lòng thử lại.'
-              : 'Không lưu được khoá học. Vui lòng thử lại.',
+          message:
+              _isBookmarked
+                  ? 'Không bỏ lưu được khoá học. Vui lòng thử lại.'
+                  : 'Không lưu được khoá học. Vui lòng thử lại.',
         );
       }
     } catch (_) {

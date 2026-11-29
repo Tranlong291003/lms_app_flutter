@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/api_config.dart';
 import 'package:lms/apps/config/app_dimens.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/category/category_cubit.dart';
 import 'package:lms/cubits/courses/course_cubit.dart';
 import 'package:lms/models/category_model.dart';
@@ -18,7 +18,25 @@ class CourseCategoryWidget extends StatelessWidget {
     return BlocBuilder<CategoryCubit, CategoryState>(
       builder: (context, state) {
         if (state is CategoryLoading) {
-          return const LoadingIndicator();
+          return const Row(
+            children: [
+              Flexible(
+                child: AppSkeleton(
+                  width: 80,
+                  height: 40,
+                  borderRadius: AppRadius.borderPill,
+                ),
+              ),
+              SizedBox(width: AppSpacing.md),
+              Flexible(
+                child: AppSkeleton(
+                  width: 100,
+                  height: 40,
+                  borderRadius: AppRadius.borderPill,
+                ),
+              ),
+            ],
+          );
         }
         if (state is CategoryError) {
           // Trước đây chỉ hiện một dòng "Lỗi: ..." nghiêng trái, không có cách
@@ -26,10 +44,12 @@ class CourseCategoryWidget extends StatelessWidget {
           return SizedBox(
             height: 48,
             child: Center(
-              child: TextButton.icon(
-                onPressed: () => context.read<CategoryCubit>().fetchAllCategory(),
+              child: AppButton.label(
+                onPressed:
+                    () => context.read<CategoryCubit>().fetchAllCategory(),
                 icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: const Text('Không tải được danh mục — Thử lại'),
+                label: 'Không tải được danh mục — Thử lại',
+                variant: AppButtonVariant.text,
               ),
             ),
           );
@@ -100,9 +120,7 @@ class CourseCategoryWidget extends StatelessWidget {
                       borderRadius: AppRadius.borderPill,
                       border: Border.all(
                         color:
-                            isSelected
-                                ? selectedBg
-                                : theme.colorScheme.outline,
+                            isSelected ? selectedBg : theme.colorScheme.outline,
                         width: 1.5,
                       ),
                     ),

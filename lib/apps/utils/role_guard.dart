@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/app_router.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/screens/login/cubit/auth_cubit.dart';
 
 /// Chặn truy cập màn hình theo role.
@@ -13,11 +14,7 @@ class RoleGuard extends StatelessWidget {
   final List<String> allowedRoles;
   final Widget child;
 
-  const RoleGuard({
-    super.key,
-    required this.allowedRoles,
-    required this.child,
-  });
+  const RoleGuard({super.key, required this.allowedRoles, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +23,7 @@ class RoleGuard extends StatelessWidget {
     // Chưa biết role (đang khôi phục phiên): chờ thay vì hiện màn "không có
     // quyền" — nếu không, người dùng hợp lệ sẽ thấy báo lỗi trong tích tắc.
     if (role == null || role.isEmpty) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const AppScreen(body: AppScreenPadding(child: AppLoadingState()));
     }
 
     if (!allowedRoles.contains(role)) {
@@ -63,11 +60,12 @@ class _AccessDeniedScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               ElevatedButton(
-                onPressed: () => Navigator.pushNamedAndRemoveUntil(
-                  context,
-                  AppRouter.home,
-                  (route) => false,
-                ),
+                onPressed:
+                    () => Navigator.pushNamedAndRemoveUntil(
+                      context,
+                      AppRouter.home,
+                      (route) => false,
+                    ),
                 child: const Text('Về trang chủ'),
               ),
             ],
