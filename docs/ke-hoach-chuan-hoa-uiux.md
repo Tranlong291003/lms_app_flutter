@@ -100,6 +100,7 @@ Danh sách là điểm bắt đầu, không phải giới hạn: bổ sung compo
 - [x] Chuyển nút gửi yêu cầu trong `forgotpassword_screen.dart` sang `AppButton` và skeleton khi tải. Analyze riêng file báo một info có sẵn về `BuildContext` qua async gap; chưa kiểm tra luồng thực tế trên thiết bị. Nhóm xác thực chưa hoàn tất.
 - [x] Bổ sung component core cho screen/app bar, bottom sheet, dialog nội dung tùy biến, button có icon và variant, input mật khẩu, selection, navigation/tab, avatar và surface. Analyzer core trước đó báo không có issue, nhưng exit code vẫn là 1 do wrapper báo lỗi đường dẫn. Chưa kiểm tra giao diện và tương tác thực tế; việc đối chiếu API với toàn bộ màn hình vẫn còn.
 - Build preview Android trước khi nhận yêu cầu dừng test thất bại tại `:app:compileFlutterBuildDebug`: Flutter trả exit code 1. Preview tạm đã xóa; từ đây không chạy test/build phục vụ kiểm chứng theo yêu cầu mới.
+- [x] Chuyển helper `botton`, `CustomTextField` sang core và nút đăng nhập mật khẩu sang `AppButton` với skeleton khi tải. Việc này ảnh hưởng các màn hình đang dùng hai helper; chưa xác minh tương tác theo yêu cầu hoãn test. Nhóm xác thực vẫn còn các vị trí chưa chuyển.
 
 ## Sử dụng core UI
 

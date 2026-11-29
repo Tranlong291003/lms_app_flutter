@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 
 class CustomTextField extends StatefulWidget {
   final String labelText; // Văn bản nhãn (label)
@@ -39,7 +40,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return TextFormField(
+    return AppTextField(
       cursorColor: theme.colorScheme.primary,
       controller: widget.controller, // Sử dụng controller truyền vào
       obscureText: _isObscure, // Kiểm tra xem văn bản có bị ẩn hay không

@@ -1,27 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 
 // Hàm tạo ElevatedButton với text tùy chỉnh và hành động onPressed tùy chỉnh
-ElevatedButton botton({
+Widget botton({
   required BuildContext context,
   required String text,
   required VoidCallback onPressed,
   double? width,
   double height = 50,
 }) {
-  final theme = Theme.of(context);
-
-  return ElevatedButton(
-    onPressed: onPressed,
-    style: ElevatedButton.styleFrom(
-      minimumSize: Size(width ?? double.infinity, height),
-      backgroundColor: theme.colorScheme.primary,
-      foregroundColor: theme.colorScheme.onPrimary,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      elevation: 2,
-      textStyle: theme.textTheme.labelLarge?.copyWith(
-        fontWeight: FontWeight.bold,
-      ),
+  return SizedBox(
+    width: width ?? double.infinity,
+    child: AppButton.label(
+      onPressed: onPressed,
+      label: text,
+      style: height == AppTokens.buttonHeight(AppSize.medium)
+          ? null
+          : ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(0, height))),
     ),
-    child: Text(text),
   );
 }

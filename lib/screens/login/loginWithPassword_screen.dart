@@ -3,12 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/app_router.dart';
 import 'package:lms/apps/config/app_theme.dart';
 import 'package:lms/apps/utils/ElevatedButtonsocial.dart';
-import 'package:lms/apps/utils/botton.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/customTextField.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
 import 'package:lms/screens/login/cubit/auth_cubit.dart';
 import 'package:lms/screens/login/cubit/auth_state.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
 
 class LoginWithPasswordScreen extends StatelessWidget {
   LoginWithPasswordScreen({super.key});
@@ -134,40 +133,32 @@ class LoginWithPasswordScreen extends StatelessWidget {
                                 prefixAsset: 'assets/icons/padlock.png',
                               ),
                               const SizedBox(height: 24),
-                              if (state.status == AuthStatus.loading)
-                                Center(
-                                  child:
-                                      LoadingAnimationWidget.fourRotatingDots(
-                                        color: AppTheme.primary,
-                                        size: 40,
-                                      ),
-                                )
-                              else
-                                botton(
-                                  context: context,
-                                  text: 'Đăng nhập',
-                                  onPressed: () {
-                                    final email = _emailController.text;
-                                    final password = _passwordController.text;
-                                    if (email.isNotEmpty &&
-                                        password.isNotEmpty) {
-                                      context.read<AuthCubit>().login(
-                                        email,
-                                        password,
-                                      );
-                                    } else {
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        const SnackBar(
-                                          content: Text(
-                                            'Vui lòng nhập đầy đủ email và mật khẩu',
-                                          ),
+                              AppButton.label(
+                                fullWidth: true,
+                                isLoading: state.status == AuthStatus.loading,
+                                label: 'Đăng nhập',
+                                onPressed: () {
+                                  final email = _emailController.text;
+                                  final password = _passwordController.text;
+                                  if (email.isNotEmpty &&
+                                      password.isNotEmpty) {
+                                    context.read<AuthCubit>().login(
+                                      email,
+                                      password,
+                                    );
+                                  } else {
+                                    ScaffoldMessenger.of(
+                                      context,
+                                    ).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'Vui lòng nhập đầy đủ email và mật khẩu',
                                         ),
-                                      );
-                                    }
-                                  },
-                                ),
+                                      ),
+                                    );
+                                  }
+                                },
+                              ),
                             ],
                           ),
                         ),
