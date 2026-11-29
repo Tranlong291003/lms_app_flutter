@@ -107,6 +107,7 @@ Danh sách là điểm bắt đầu, không phải giới hạn: bổ sung compo
 - [x] Chuyển `QuestionListDialog` và các hộp thoại liên quan sang component dialog, button, card và list dùng chung; chưa kiểm tra thao tác thực tế.
 - [x] Chuyển button và text trong `CustomDialog`, `EmptyStateWidget` sang core; các màn hình đang dùng helper này kế thừa thay đổi. Chưa kiểm tra giao diện thực tế.
 - [x] Chuyển `LanguageScreen` và `SecurityScreen` sang screen, app bar, card, text và status dùng chung; chưa kiểm tra giao diện thực tế. Nhóm cài đặt còn các màn hình khác.
+- [x] Chuyển `HelpScreen` và `PrivacyScreen` sang screen, app bar, card, input, button, snackbar và text chung; chưa kiểm tra giao diện hoặc thao tác mở ứng dụng ngoài.
 
 ## Sử dụng core UI
 
