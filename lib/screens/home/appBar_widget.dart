@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/api_config.dart';
 import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/config/app_router.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
 import 'package:lms/blocs/user/user_bloc.dart';
 import 'package:lms/blocs/user/user_state.dart';
@@ -105,7 +106,7 @@ AppBar AppBarHome(BuildContext context) {
         ),
         Row(
           children: [
-            IconButton(
+            AppIconButton(
               icon: Image.asset(
                 'assets/icons/bookmark.png',
                 color: Theme.of(context).iconTheme.color,
@@ -136,7 +137,7 @@ AppBar AppBarHome(BuildContext context) {
                 }
                 return Stack(
                   children: [
-                    IconButton(
+                    AppIconButton(
                       icon: Image.asset(
                         'assets/icons/notification.png',
                         color: Theme.of(context).iconTheme.color,

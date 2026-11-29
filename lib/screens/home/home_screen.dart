@@ -151,7 +151,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppScreen(
       appBar: AppBarHome(context),
       body: RefreshIndicator(
         onRefresh: () async {
@@ -313,13 +313,17 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
+            AppText(
               title,
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              variant: AppTextVariant.titleMedium,
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
-            TextButton(onPressed: onTap, child: const Text('Xem tất cả')),
+            AppButton.label(
+              variant: AppButtonVariant.text,
+              size: AppSize.small,
+              onPressed: onTap,
+              label: 'Xem tất cả',
+            ),
           ],
         ),
         const SizedBox(height: 8),

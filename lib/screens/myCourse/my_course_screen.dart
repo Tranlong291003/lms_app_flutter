@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/enrolled_courses/enrolled_course_cubit.dart';
 import 'package:lms/screens/login/cubit/auth_cubit.dart';
 import 'package:lms/screens/myCourse/my_completed_courses.dart';
@@ -42,15 +43,12 @@ class _MyCourseScreenState extends State<MyCourseScreen> {
       value: _enrolledCourseCubit,
       child: DefaultTabController(
         length: 2,
-        child: Scaffold(
-          appBar: AppBar(
-            elevation: 0,
-            title: Text(
+        child: AppScreen(
+          appBar: AppAppBar(
+            title: const AppText(
               'Khoá học của tôi',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                fontSize: 20,
-              ),
+              variant: AppTextVariant.titleLarge,
+              style: TextStyle(fontWeight: FontWeight.bold),
             ),
             bottom: TabBar(
               dividerColor: Colors.transparent,

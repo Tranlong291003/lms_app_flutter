@@ -148,7 +148,7 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return Scaffold(
+      return AppScreen(
         appBar: AppSearchAppBar(
           title: "Danh sách khoá học yêu thich",
           showBack: true,
@@ -185,7 +185,7 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
             },
           ),
         ],
-        child: Scaffold(
+        child: AppScreen(
           appBar: AppSearchAppBar(
             title: 'Khoá học đã lưu',
             showBack: true,
