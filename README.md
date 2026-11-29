@@ -1,115 +1,109 @@
-# MindBridge — LMS App
+![Banner MindBridge LMS với giao diện trên iPhone và Android](docs/showcase/banner.png)
 
-Ứng dụng học trực tuyến xây dựng bằng Flutter, kết nối với backend qua REST API. Ứng dụng có các chức năng dành cho học viên, mentor và admin.
+# MindBridge LMS
 
-## Chức năng chính
+Ứng dụng học tập trực tuyến trên di động dành cho học viên, giảng viên và quản trị viên. Học viên có thể tìm khóa học, xem video bài giảng, làm bài kiểm tra và theo dõi tiến độ ngay trong ứng dụng.
 
-- **Học viên:** đăng ký, đăng nhập, tìm và đăng ký khóa học, xem bài giảng, theo dõi tiến độ, làm quiz, xem kết quả, lưu khóa học và quản lý hồ sơ.
-- **Mentor:** quản lý khóa học, bài giảng, quiz và câu hỏi; hỗ trợ tạo câu hỏi bằng AI thông qua backend.
-- **Admin:** xem thống kê, quản lý người dùng, khóa học, danh mục và yêu cầu trở thành mentor.
-- **Khác:** thông báo, giao diện sáng/tối và cài đặt ứng dụng.
+## Tính năng
 
-Một số chức năng phụ thuộc vào cấu hình và dữ liệu của backend hoặc Firebase.
+| Vai trò | Chức năng |
+| --- | --- |
+| **Học viên** | Tìm kiếm, lưu và đăng ký khóa học, xem video bài giảng, theo dõi tiến độ, gửi đánh giá, làm quiz và xem kết quả. |
+| **Giảng viên** | Tạo và quản lý khóa học, bài học, quiz và câu hỏi. Hệ thống hỗ trợ sinh câu hỏi bằng AI qua API. |
+| **Quản trị viên** | Xem thống kê, quản lý tài khoản và danh mục, duyệt khóa học và yêu cầu trở thành giảng viên. |
 
-## Công nghệ và cấu trúc
+Ứng dụng hỗ trợ giao diện sáng và tối, chỉnh sửa hồ sơ và nhận thông báo.
 
-- Flutter, Dart; state management với `flutter_bloc` và `provider`.
-- Kết nối REST API bằng `dio`; lưu dữ liệu cục bộ bằng `shared_preferences`.
-- Firebase Cloud Messaging và `flutter_local_notifications` cho thông báo.
-- Cấu trúc phân lớp: màn hình → BLoC/Cubit → repository → service → API.
+## Hình ảnh ứng dụng
 
-```text
-lib/
-  apps/config/     Cấu hình API, điều hướng và giao diện
-  apps/ui/         Component và token giao diện dùng chung
-  blocs/           BLoC quản lý trạng thái
-  cubits/          Cubit theo chức năng
-  models/          Model dữ liệu
-  repositories/    Repository
-  screens/         Màn hình theo chức năng
-  services/        Service và kết nối API
-test/              Unit test, widget test và test tích hợp
-integration_test/  Test chạy trên thiết bị hoặc emulator
-```
+Ảnh chụp từ bản Android với dữ liệu minh họa. Banner sử dụng khung thiết bị iPhone và Android.
 
-## Chuẩn bị môi trường
+| Trang chủ | Chi tiết khóa học | Bài học | Khóa học của tôi |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/showcase/home-light.png" alt="Trang chủ và danh sách khóa học" width="200"> | <img src="docs/showcase/course-detail.png" alt="Chi tiết khóa học" width="200"> | <img src="docs/showcase/lesson.png" alt="Màn hình xem bài học" width="200"> | <img src="docs/showcase/my-courses.png" alt="Danh sách khóa học đã đăng ký" width="200"> |
 
-- Flutter SDK tương thích với Dart `^3.7.2` trong `pubspec.yaml`. Dự án trước đây sử dụng Flutter 3.29.3 / Dart 3.7.2.
-- Android SDK, Android Studio hoặc công cụ dòng lệnh Android, cùng thiết bị Android hoặc emulator. `minSdk` hiện là 23.
-- JDK tương thích với Android Gradle Plugin của dự án; kiểm tra cấu hình bằng `flutter doctor -v`.
-- Kết nối tới backend LMS. Android là nền tảng chính; cấu hình Firebase cho iOS chưa hoàn thiện.
+| Chào mừng | Danh sách quiz | Kết quả quiz | Giao diện tối |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/showcase/welcome.png" alt="Màn hình chào mừng" width="200"> | <img src="docs/showcase/quiz.png" alt="Danh sách bài kiểm tra" width="200"> | <img src="docs/showcase/quiz-results.png" alt="Kết quả bài kiểm tra" width="200"> | <img src="docs/showcase/home-dark.png" alt="Trang chủ ở chế độ tối" width="200"> |
 
-Kiểm tra môi trường:
+## Công nghệ
+
+| Thành phần | Công nghệ |
+| --- | --- |
+| Ứng dụng | Flutter, Dart, BLoC/Cubit |
+| API và lưu cục bộ | Dio, `shared_preferences` |
+| Backend | REST API trên Cloudflare Workers, Cloudflare D1 cho dữ liệu LMS. Backend có cấu hình phát triển với Node.js. |
+| Thông báo | Firebase Cloud Messaging và `flutter_local_notifications` |
+| Video và giao diện | YouTube Player, bộ component `App*` dùng chung |
+
+## Chạy dự án
+
+### Yêu cầu
+
+- Flutter SDK đi kèm Dart tương thích với ràng buộc `^3.7.2` trong [pubspec.yaml](pubspec.yaml).
+- Android SDK, JDK 17 và thiết bị Android hoặc emulator. Ứng dụng hỗ trợ Android từ API 23.
+- Kết nối tới LMS API. Ứng dụng mặc định trỏ tới API trên Cloudflare Workers.
 
 ```bash
-flutter --version
+git clone https://github.com/Tranlong291003/lms_app_flutter.git
+cd lms_app_flutter
 flutter doctor -v
-flutter devices
-```
-
-## Cài đặt và chạy
-
-Tại thư mục gốc dự án:
-
-```bash
 flutter pub get
+flutter devices
 flutter run
 ```
 
-Nếu có nhiều thiết bị, chọn thiết bị bằng `flutter run -d <device_id>`; xem ID bằng `flutter devices`.
+Nếu có nhiều thiết bị, dùng `flutter run -d <device_id>`.
 
-### Cấu hình backend
+### Cấu hình API và Firebase
 
-Mặc định ứng dụng dùng `https://lms.tranlong291003.workers.dev`, được cấu hình trong `lib/apps/config/api_config.dart`. Để dùng backend khác, truyền `API_BASE_URL` khi chạy hoặc build:
+Đổi môi trường API bằng `API_BASE_URL`. URL mặc định nằm trong [ApiConfig](lib/apps/config/api_config.dart). Giá trị truyền vào là URL gốc của backend, trước phần đường dẫn `/api/...`.
 
 ```bash
 flutter run --dart-define=API_BASE_URL=https://your-api.example.com
-flutter build apk --release --dart-define=API_BASE_URL=https://your-api.example.com
 ```
 
-Với backend chạy trên máy tính, thiết bị thật cần dùng địa chỉ mạng mà thiết bị truy cập được; Android emulator thường dùng `10.0.2.2` để truy cập máy host. Địa chỉ `localhost` trên thiết bị trỏ về chính thiết bị đó. Nếu backend dùng HTTP, cần kiểm tra chính sách cleartext của Android; ưu tiên HTTPS khi phát hành.
+Với backend chạy trên máy phát triển, Android Emulator có thể truy cập máy chủ qua `10.0.2.2`. Nếu dùng thiết bị thật, dùng địa chỉ mà thiết bị có thể truy cập.
 
-### Firebase
-
-Android dùng `android/app/google-services.json` hiện có trong repository. Nếu sử dụng Firebase project khác, thay bằng file cấu hình phù hợp với Android application ID. Firebase được khởi tạo tại `lib/main.dart`; cấu hình iOS hiện có giá trị dự phòng nên chưa đảm bảo các chức năng Firebase hoạt động trên iOS.
+Android dùng cấu hình Firebase tại `android/app/google-services.json`. Khi đổi dự án Firebase, dùng tệp cấu hình khớp với `applicationId`. Cần hoàn tất cấu hình Firebase và APNs trước khi kiểm thử thông báo đẩy trên iOS.
 
 ## Build Android
 
-Build APK release để cài thử:
-
 ```bash
 flutter build apk --release
-```
-
-File đầu ra: `build/app/outputs/flutter-apk/app-release.apk`.
-
-Build Android App Bundle:
-
-```bash
 flutter build appbundle --release
 ```
 
-File đầu ra: `build/app/outputs/bundle/release/app-release.aab`.
+| Định dạng | Đường dẫn đầu ra |
+| --- | --- |
+| APK | `build/app/outputs/flutter-apk/app-release.apk` |
+| AAB | `build/app/outputs/bundle/release/app-release.aab` |
 
-**Lưu ý:** cấu hình hiện tại trong `android/app/build.gradle.kts` ký bản release bằng **debug key**, và `applicationId` đang là `com.example.lms`. Trước khi phát hành lên Google Play, cần cấu hình application ID và release signing bằng keystore phù hợp. Không đưa keystore hoặc mật khẩu vào repository.
+Để build với API khác, thêm `--dart-define=API_BASE_URL=...` vào lệnh tương ứng. Trước khi phát hành trên Google Play, cập nhật `applicationId` và cấu hình ký release trong [Gradle](android/app/build.gradle.kts). Cấu hình hiện tại dùng ID `com.example.lms` và khóa ký debug.
 
-## Kiểm tra
+## Cấu trúc mã nguồn
+
+Luồng dữ liệu chính đi từ màn hình qua BLoC/Cubit, repository và service trước khi gọi REST API.
+
+| Đường dẫn | Nội dung |
+| --- | --- |
+| [`lib/apps/config/`](lib/apps/config/) | Cấu hình API, điều hướng và theme |
+| [`lib/apps/ui/`](lib/apps/ui/) | Component và token giao diện dùng chung |
+| [`lib/screens/`](lib/screens/) | Các màn hình theo tính năng |
+| [`lib/blocs/`](lib/blocs/), [`lib/cubits/`](lib/cubits/) | Quản lý trạng thái |
+| [`lib/models/`](lib/models/), [`lib/repositories/`](lib/repositories/), [`lib/services/`](lib/services/) | Mô hình dữ liệu, truy cập dữ liệu và tích hợp API |
+| [`test/`](test/), [`integration_test/`](integration_test/) | Kiểm thử logic, widget và luồng trên thiết bị |
+
+## Kiểm thử
 
 ```bash
 flutter analyze
-flutter test test/api_cache_test.dart
-flutter test test/design_consistency_test.dart
-flutter test test/screen_layout_audit_test.dart
-```
-
-Test tích hợp trên thiết bị hoặc emulator:
-
-```bash
+flutter test test/api_cache_test.dart test/quiz_scoring_test.dart
+flutter test test/design_consistency_test.dart test/screen_layout_audit_test.dart
 flutter test integration_test/ui_e2e_test.dart -d <device_id>
 ```
 
-`test/live_api_integration_test.dart` gọi API thật và có thể tạo hoặc thay đổi dữ liệu. Mặc định test dùng backend production; chỉ chạy khi đã chủ động chọn môi trường test phù hợp bằng `--dart-define=API_BASE_URL=...`.
+Khi chạy test tích hợp có gọi API thật, dùng môi trường QA riêng. Các luồng kiểm thử có thể tạo hoặc cập nhật dữ liệu trên backend.
 
-## Quy ước giao diện
-
-Import `package:lms/apps/ui/app_ui.dart` và ưu tiên các component `App*` dùng chung. Sử dụng `AppSize`, `AppTokens`, `AppTheme`, `AppColors`, `AppSpacing` và `AppRadius` theo hướng dẫn trong `AGENTS.md`. Trạng thái tải nội dung dùng `AppLoadingState` hoặc `AppSkeleton` phù hợp bố cục.
+- [Quy ước phát triển và giao diện](AGENTS.md)
+- [Báo cáo kiểm thử API qua ứng dụng](docs/api-retest.md)
