@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lms/apps/config/app_dimens.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 
 class LessonFormDialog extends StatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -31,21 +33,24 @@ class _LessonFormDialogState extends State<LessonFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.initialData == null ? 'Thêm bài học' : 'Sửa bài học'),
+    return AppAlertDialog(
+      title: AppText(
+        widget.initialData == null ? 'Thêm bài học' : 'Sửa bài học',
+        variant: AppTextVariant.titleLarge,
+      ),
       content: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextFormField(
+            AppTextField(
               controller: _titleController,
               decoration: const InputDecoration(labelText: 'Tên bài học'),
               validator:
                   (v) => v == null || v.isEmpty ? 'Nhập tên bài học' : null,
             ),
-            const SizedBox(height: 12),
-            TextFormField(
+            const SizedBox(height: AppSpacing.md),
+            AppTextField(
               controller: _descController,
               decoration: const InputDecoration(labelText: 'Mô tả'),
               validator: (v) => v == null || v.isEmpty ? 'Nhập mô tả' : null,
@@ -54,11 +59,12 @@ class _LessonFormDialogState extends State<LessonFormDialog> {
         ),
       ),
       actions: [
-        TextButton(
+        AppButton.label(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Huỷ'),
+          label: 'Huỷ',
+          variant: AppButtonVariant.text,
         ),
-        ElevatedButton(
+        AppButton.label(
           onPressed: () {
             if (_formKey.currentState?.validate() ?? false) {
               Navigator.pop(context, {
@@ -67,7 +73,7 @@ class _LessonFormDialogState extends State<LessonFormDialog> {
               });
             }
           },
-          child: Text(widget.initialData == null ? 'Thêm' : 'Lưu'),
+          label: widget.initialData == null ? 'Thêm' : 'Lưu',
         ),
       ],
     );

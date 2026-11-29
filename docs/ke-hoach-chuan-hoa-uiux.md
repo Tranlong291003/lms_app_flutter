@@ -103,6 +103,7 @@ Danh sách là điểm bắt đầu, không phải giới hạn: bổ sung compo
 - [x] Chuyển helper `botton`, `CustomTextField` sang core và nút đăng nhập mật khẩu sang `AppButton` với skeleton khi tải. Việc này ảnh hưởng các màn hình đang dùng hai helper; chưa xác minh tương tác theo yêu cầu hoãn test. Nhóm xác thực vẫn còn các vị trí chưa chuyển.
 - [x] Chuyển nút đổi mật khẩu trong `change_password_screen.dart` sang `AppButton` với skeleton khi tải; chưa kiểm tra luồng trên thiết bị.
 - [x] Chuyển dialog nộp bài và kết quả quiz sang `AppAlertDialog`, `AppButton`, `AppTextField`; chưa kiểm tra luồng theo yêu cầu hoãn test. Các màn hình quiz khác chưa hoàn tất.
+- [x] Chuyển ba form dialog bài học, câu hỏi và quiz của mentor sang `AppAlertDialog`, `AppTextField`, `AppButton`, `AppText` và token khoảng cách; chưa kiểm tra thao tác thực tế. Dashboard mentor chưa hoàn tất.
 
 ## Sử dụng core UI
 

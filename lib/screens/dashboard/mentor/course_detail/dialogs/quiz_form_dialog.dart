@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lms/apps/config/app_dimens.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 
 class QuizFormDialog extends StatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -31,20 +33,23 @@ class _QuizFormDialogState extends State<QuizFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.initialData == null ? 'Thêm Quiz' : 'Sửa Quiz'),
+    return AppAlertDialog(
+      title: AppText(
+        widget.initialData == null ? 'Thêm Quiz' : 'Sửa Quiz',
+        variant: AppTextVariant.titleLarge,
+      ),
       content: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextFormField(
+            AppTextField(
               controller: _titleController,
               decoration: const InputDecoration(labelText: 'Tên Quiz'),
               validator: (v) => v == null || v.isEmpty ? 'Nhập tên quiz' : null,
             ),
-            const SizedBox(height: 12),
-            TextFormField(
+            const SizedBox(height: AppSpacing.md),
+            AppTextField(
               controller: _typeController,
               decoration: const InputDecoration(labelText: 'Loại Quiz'),
               validator:
@@ -54,11 +59,12 @@ class _QuizFormDialogState extends State<QuizFormDialog> {
         ),
       ),
       actions: [
-        TextButton(
+        AppButton.label(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Huỷ'),
+          label: 'Huỷ',
+          variant: AppButtonVariant.text,
         ),
-        ElevatedButton(
+        AppButton.label(
           onPressed: () {
             if (_formKey.currentState?.validate() ?? false) {
               Navigator.pop(context, {
@@ -68,7 +74,7 @@ class _QuizFormDialogState extends State<QuizFormDialog> {
               });
             }
           },
-          child: Text(widget.initialData == null ? 'Thêm' : 'Lưu'),
+          label: widget.initialData == null ? 'Thêm' : 'Lưu',
         ),
       ],
     );
