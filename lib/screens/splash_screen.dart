@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/screens/app_entry_gate.dart';
+import 'package:loading_animation_widget/loading_animation_widget.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -38,20 +39,25 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const AppScreen(
+    final colors = Theme.of(context).colorScheme;
+    return AppScreen(
       safeArea: false,
       backgroundColor: Colors.white,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image(
+            const Image(
               image: AssetImage('assets/icons/app_icon.png'),
               width: 160,
               height: 160,
             ),
-            SizedBox(height: 32),
-            AppSkeleton.text(width: 120),
+            const SizedBox(height: 32),
+            LoadingAnimationWidget.twistingDots(
+              leftDotColor: colors.primary,
+              rightDotColor: colors.secondary,
+              size: 28,
+            ),
           ],
         ),
       ),
