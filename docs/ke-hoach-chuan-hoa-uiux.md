@@ -104,6 +104,7 @@ Danh sách là điểm bắt đầu, không phải giới hạn: bổ sung compo
 - [x] Chuyển nút đổi mật khẩu trong `change_password_screen.dart` sang `AppButton` với skeleton khi tải; chưa kiểm tra luồng trên thiết bị.
 - [x] Chuyển dialog nộp bài và kết quả quiz sang `AppAlertDialog`, `AppButton`, `AppTextField`; chưa kiểm tra luồng theo yêu cầu hoãn test. Các màn hình quiz khác chưa hoàn tất.
 - [x] Chuyển ba form dialog bài học, câu hỏi và quiz của mentor sang `AppAlertDialog`, `AppTextField`, `AppButton`, `AppText` và token khoảng cách; chưa kiểm tra thao tác thực tế. Dashboard mentor chưa hoàn tất.
+- [x] Chuyển `QuestionListDialog` và các hộp thoại liên quan sang component dialog, button, card và list dùng chung; chưa kiểm tra thao tác thực tế.
 
 ## Sử dụng core UI
 

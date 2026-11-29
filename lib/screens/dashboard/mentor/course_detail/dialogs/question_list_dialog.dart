@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_theme.dart';
+import 'package:lms/apps/config/app_dimens.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 
 import 'question_form_dialog.dart';
 
@@ -24,25 +26,25 @@ class _QuestionListDialogState extends State<QuestionListDialog> {
   }
 
   void addQuestion() async {
-    final method = await showDialog<String>(
+    final method = await AppDialog.show<String>(
       context: context,
       builder:
-          (ctx) => SimpleDialog(
+          (ctx) => AppSimpleDialog(
             title: const Text('Chọn cách thêm câu hỏi'),
             children: [
-              SimpleDialogOption(
-                onPressed: () => Navigator.pop(ctx, 'ai'),
-                child: const Text('Tạo bằng AI'),
+              AppListTile(
+                onTap: () => Navigator.pop(ctx, 'ai'),
+                title: const AppText('Tạo bằng AI'),
               ),
-              SimpleDialogOption(
-                onPressed: () => Navigator.pop(ctx, 'manual'),
-                child: const Text('Tự nhập'),
+              AppListTile(
+                onTap: () => Navigator.pop(ctx, 'manual'),
+                title: const AppText('Tự nhập'),
               ),
             ],
           ),
     );
     if (method == 'manual') {
-      final result = await showDialog<Map<String, dynamic>>(
+      final result = await AppDialog.show<Map<String, dynamic>>(
         context: context,
         builder: (ctx) => const QuestionFormDialog(),
       );
@@ -63,7 +65,7 @@ class _QuestionListDialogState extends State<QuestionListDialog> {
   }
 
   void editQuestion(int index) async {
-    final result = await showDialog<Map<String, dynamic>>(
+    final result = await AppDialog.show<Map<String, dynamic>>(
       context: context,
       builder: (ctx) => QuestionFormDialog(initialData: questions[index]),
     );
@@ -76,19 +78,21 @@ class _QuestionListDialogState extends State<QuestionListDialog> {
   }
 
   void deleteQuestion(int index) async {
-    final confirm = await showDialog<bool>(
+    final confirm = await AppDialog.show<bool>(
       context: context,
       builder:
-          (ctx) => AlertDialog(
+          (ctx) => AppAlertDialog(
             title: const Text('Xác nhận xoá'),
             content: const Text('Bạn có chắc chắn muốn xoá câu hỏi này?'),
             actions: [
-              TextButton(
+              AppButton.label(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Huỷ'),
+                label: 'Huỷ',
+                variant: AppButtonVariant.text,
               ),
-              TextButton(
+              AppButton(
                 onPressed: () => Navigator.pop(ctx, true),
+                variant: AppButtonVariant.text,
                 child: Text('Xoá', style: TextStyle(color: _c(context).error)),
               ),
             ],
@@ -104,7 +108,7 @@ class _QuestionListDialogState extends State<QuestionListDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return AppAlertDialog(
       title: const Text('Danh sách câu hỏi'),
       content: SizedBox(
         width: 400,
@@ -118,31 +122,31 @@ class _QuestionListDialogState extends State<QuestionListDialog> {
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),
-                ElevatedButton.icon(
+                AppButton.label(
                   icon: const Icon(Icons.add),
-                  label: const Text('Thêm câu hỏi'),
+                  label: 'Thêm câu hỏi',
                   onPressed: addQuestion,
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
             ...questions.asMap().entries.map((entry) {
               final i = entry.key;
               final q = entry.value;
-              return Card(
-                child: ListTile(
+              return AppCard(
+                padding: EdgeInsets.zero,
+                child: AppListTile(
                   title: Text(q['question'] ?? ''),
                   subtitle: Text(q['answer'] ?? ''),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      IconButton(
+                      AppIconButton(
                         icon: const Icon(Icons.edit),
                         onPressed: () => editQuestion(i),
                       ),
-                      IconButton(
-                        icon: const Icon(Icons.delete),
-                        color: _c(context).error,
+                      AppIconButton(
+                        icon: Icon(Icons.delete, color: _c(context).error),
                         onPressed: () => deleteQuestion(i),
                       ),
                     ],
@@ -154,9 +158,10 @@ class _QuestionListDialogState extends State<QuestionListDialog> {
         ),
       ),
       actions: [
-        TextButton(
+        AppButton.label(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Đóng'),
+          label: 'Đóng',
+          variant: AppButtonVariant.text,
         ),
       ],
     );
