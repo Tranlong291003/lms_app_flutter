@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/app_theme.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/ElevatedButtonsocial.dart';
-import 'package:lms/apps/utils/botton.dart';
 import 'package:lms/apps/utils/customTextField.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
 import 'package:lms/screens/login/loginWithPassword_screen.dart';
 import 'package:lms/screens/signup/cubit/sign_up_cubit.dart';
 import 'package:lms/services/auth_service.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:page_transition/page_transition.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -53,25 +52,24 @@ class _SignUpScreenState extends State<SignUpScreen> {
       transitionBuilder: (context, anim1, anim2, child) {
         return ScaleTransition(
           scale: CurvedAnimation(parent: anim1, curve: Curves.easeOutBack),
-          child: AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
+          child: AppAlertDialog(
             title: Column(
               children: [
                 Icon(Icons.check_circle, color: AppColors.of(context).success, size: 56),
                 const SizedBox(height: 12),
-                const Text(
+                const AppText(
                   'Đăng ký thành công!',
+                  variant: AppTextVariant.titleLarge,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
               ],
             ),
-            content: const Text(
+            content: const AppText(
               'Bạn đã đăng ký thành công. Hãy đăng nhập để bắt đầu học!',
             ),
             actions: [
-              TextButton(
+              AppButton.label(
+                variant: AppButtonVariant.text,
                 onPressed: () {
                   Navigator.pop(context); // Đóng dialog
                   Navigator.pushReplacement(
@@ -82,7 +80,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                   );
                 },
-                child: const Text('Đăng nhập ngay'),
+                label: 'Đăng nhập ngay',
               ),
             ],
           ),
@@ -117,11 +115,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
         },
         child: BlocBuilder<SignUpCubit, SignUpState>(
           builder: (context, state) {
-            return Scaffold(
+            return AppScreen(
               backgroundColor: backgroundColor,
-              body: SafeArea(
-                child: Center(
-                  child: SingleChildScrollView(
+              body: Center(
+                child: SingleChildScrollView(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,
@@ -226,30 +223,23 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                     prefixAsset: 'assets/icons/telephone.png',
                                   ),
                                   const SizedBox(height: 24),
-                                  if (state is SignUpLoading)
-                                    Center(
-                                      child:
-                                          LoadingAnimationWidget.fourRotatingDots(
-                                            color: AppTheme.primary,
-                                            size: 40,
-                                          ),
-                                    )
-                                  else
-                                    botton(
-                                      context: context,
-                                      text: 'Đăng ký',
-                                      onPressed: () {
-                                        context.read<SignUpCubit>().signUp(
-                                          context: context,
-                                          name: _nameController.text,
-                                          email: _emailController.text,
-                                          password: _passwordController.text,
-                                          confirmPassword:
-                                              _confirmPasswordController.text,
-                                          phone: _phoneController.text,
-                                        );
-                                      },
-                                    ),
+                                  AppButton.label(
+                                    fullWidth: true,
+                                    size: AppSize.large,
+                                    isLoading: state is SignUpLoading,
+                                    label: 'Đăng ký',
+                                    onPressed: () {
+                                      context.read<SignUpCubit>().signUp(
+                                        context: context,
+                                        name: _nameController.text,
+                                        email: _emailController.text,
+                                        password: _passwordController.text,
+                                        confirmPassword:
+                                            _confirmPasswordController.text,
+                                        phone: _phoneController.text,
+                                      );
+                                    },
+                                  ),
                                   if (state is SignUpFailure)
                                     Padding(
                                       padding: const EdgeInsets.only(top: 16),
@@ -303,13 +293,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text(
+                              AppText(
                                 "Đã có tài khoản?",
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: textSecondary,
-                                ),
+                                variant: AppTextVariant.bodyMedium,
+                                style: TextStyle(color: textSecondary),
                               ),
-                              TextButton(
+                              AppButton(
+                                variant: AppButtonVariant.text,
+                                size: AppSize.small,
                                 onPressed: () {
                                   Navigator.pushReplacement(
                                     context,
@@ -319,8 +310,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                     ),
                                   );
                                 },
-                                child: Text(
+                                child: AppText(
                                   "Đăng nhập",
+                                  variant: AppTextVariant.labelLarge,
                                   style: TextStyle(
                                     color: AppTheme.primary,
                                     fontWeight: FontWeight.bold,
@@ -334,7 +326,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                   ),
                 ),
-              ),
             );
           },
         ),

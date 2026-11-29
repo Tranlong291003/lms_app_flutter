@@ -10,8 +10,9 @@ import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:lms/apps/config/api_config.dart';
+import 'package:lms/apps/config/app_dimens.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
 import 'package:lms/blocs/user/user_bloc.dart';
 import 'package:lms/blocs/user/user_event.dart';
 import 'package:lms/blocs/user/user_state.dart';
@@ -128,14 +129,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final isDark = theme.brightness == Brightness.dark;
     final dateFmt = DateFormat('dd MMMM yyyy', 'vi_VN');
 
-    return Scaffold(
+    return AppScreen(
+      safeArea: false,
       backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text('Chỉnh sửa hồ sơ'),
+      appBar: const AppAppBar(
+        title: AppText('Chỉnh sửa hồ sơ', variant: AppTextVariant.titleLarge),
         centerTitle: true,
-        backgroundColor: isDark ? colorScheme.surface : colorScheme.primary,
-        foregroundColor: isDark ? colorScheme.onSurface : colorScheme.onPrimary,
-        elevation: 0,
       ),
       body: BlocListener<UserBloc, UserState>(
         listener: (context, state) {
@@ -169,7 +168,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         child: BlocBuilder<UserBloc, UserState>(
           builder: (context, state) {
             if (state is UserLoading && _isLoading) {
-              return const Center(child: LoadingIndicator());
+              return const Padding(
+                padding: EdgeInsets.all(AppSpacing.lg),
+                child: AppLoadingState(variant: AppLoadingVariant.profile),
+              );
             }
 
             // `UserError` truoc day roi vao nhanh nay nen man hinh xoay vo
@@ -191,7 +193,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             }
 
             if (state is! UserLoaded) {
-              return const Center(child: LoadingIndicator());
+              return const Padding(
+                padding: EdgeInsets.all(AppSpacing.lg),
+                child: AppLoadingState(variant: AppLoadingVariant.profile),
+              );
             }
 
             final user = state.user;
@@ -418,62 +423,27 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
                           const SizedBox(height: 32),
 
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              onPressed:
-                                  _isLoading
-                                      ? null
-                                      : () {
-                                        if (_formKey.currentState!.validate()) {
-                                          setState(() => _isLoading = true);
-                                          context.read<UserBloc>().add(
-                                            UpdateUserProfileEvent(
-                                              uid: user.uid,
-                                              name: _name,
-                                              phone: _phone,
-                                              bio: _bio,
-                                              gender: _gender!,
-                                              birthdate: _birthdate,
-                                              avatarFile: _imageFile,
-                                            ),
-                                          );
-                                        }
-                                      },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: colorScheme.primary,
-                                foregroundColor: colorScheme.onPrimary,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 16,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                elevation: isDark ? 0 : 2,
-                              ),
-                              child:
-                                  _isLoading
-                                      ? Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          SizedBox(
-                                            width: 20,
-                                            height: 20,
-                                            child: LoadingIndicator(),
-                                          ),
-                                          const SizedBox(width: 12),
-                                          const Text('Đang lưu...'),
-                                        ],
-                                      )
-                                      : const Text(
-                                        'Lưu thay đổi',
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                            ),
+                          AppButton.label(
+                            fullWidth: true,
+                            size: AppSize.large,
+                            isLoading: _isLoading,
+                            label: 'Lưu thay đổi',
+                            onPressed: () {
+                              if (_formKey.currentState!.validate()) {
+                                setState(() => _isLoading = true);
+                                context.read<UserBloc>().add(
+                                  UpdateUserProfileEvent(
+                                    uid: user.uid,
+                                    name: _name,
+                                    phone: _phone,
+                                    bio: _bio,
+                                    gender: _gender!,
+                                    birthdate: _birthdate,
+                                    avatarFile: _imageFile,
+                                  ),
+                                );
+                              }
+                            },
                           ),
                           const SizedBox(height: 32),
                         ],
@@ -523,7 +493,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ],
         ),
         const SizedBox(height: 8),
-        TextFormField(
+        AppTextField(
           initialValue: initialValue,
           maxLines: maxLines,
           onChanged: onChanged,

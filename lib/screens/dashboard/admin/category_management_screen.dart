@@ -7,10 +7,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lms/apps/config/api_config.dart';
 import 'package:lms/apps/config/app_dimens.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/customAppBar.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
 import 'package:lms/cubits/category/category_cubit.dart';
 import 'package:lms/screens/login/cubit/auth_cubit.dart';
 
@@ -53,8 +53,9 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Scaffold(
-      appBar: CustomAppBar(
+    return AppScreen(
+      safeArea: false,
+      appBar: AppSearchAppBar(
         title: 'Quản lý danh mục',
         showBack: true,
         showSearch: true,
@@ -64,10 +65,8 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
           });
         },
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: AppFloatingButton(
         onPressed: () => _showCategoryDialog(context),
-        backgroundColor: colorScheme.primary,
-        foregroundColor: colorScheme.onPrimary,
         child: const Icon(Icons.add),
       ),
       body: Column(
@@ -76,7 +75,10 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
             child: BlocBuilder<CategoryCubit, CategoryState>(
               builder: (context, state) {
                 if (state is CategoryLoading) {
-                  return const Center(child: LoadingIndicator());
+                  return const Padding(
+                    padding: EdgeInsets.all(AppSpacing.lg),
+                    child: AppLoadingState(itemCount: 5),
+                  );
                 }
                 if (state is CategoryError) {
                   // Trước đây chỉ một dòng "Lỗi: ..." không icon, không cách
@@ -140,7 +142,10 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
                     },
                   );
                 }
-                return const Center(child: LoadingIndicator());
+                return const Padding(
+                  padding: EdgeInsets.all(AppSpacing.lg),
+                  child: AppLoadingState(itemCount: 5),
+                );
               },
             ),
           ),
@@ -220,7 +225,7 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            IconButton(
+            AppIconButton(
               onPressed:
                   () => _showCategoryDialog(
                     context,
@@ -230,15 +235,13 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
                     description: description,
                     iconPath: iconPath,
                   ),
-              icon: const Icon(Icons.edit),
-              color: colorScheme.primary,
+              icon: Icon(Icons.edit, color: colorScheme.primary),
             ),
-            IconButton(
+            AppIconButton(
               onPressed: () {
                 _showDeleteConfirmation(context, id, name);
               },
-              icon: const Icon(Icons.delete),
-              color: _c(context).error,
+              icon: Icon(Icons.delete, color: _c(context).error),
             ),
           ],
         ),
@@ -526,23 +529,12 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
                           Expanded(
-                            child: OutlinedButton.icon(
+                            child: AppButton.label(
+                              variant: AppButtonVariant.outlined,
                               onPressed:
                                   () => Navigator.of(dialogContext).pop(),
                               icon: const Icon(Icons.close, size: 18),
-                              label: const Text('Hủy'),
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 0,
-                                  vertical: 14,
-                                ),
-                                side: BorderSide(color: colorScheme.outline),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                textStyle: theme.textTheme.titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.w600),
-                              ),
+                              label: 'Hủy',
                             ),
                           ),
                           const SizedBox(width: 16),
@@ -708,20 +700,10 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    OutlinedButton(
+                    AppButton.label(
+                      variant: AppButtonVariant.outlined,
                       onPressed: () => Navigator.of(context).pop(),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: colorScheme.onSurface,
-                        side: BorderSide(color: colorScheme.outline),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 12,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: const Text('Hủy'),
+                      label: 'Hủy',
                     ),
                     const SizedBox(width: 12),
                     FilledButton.icon(
