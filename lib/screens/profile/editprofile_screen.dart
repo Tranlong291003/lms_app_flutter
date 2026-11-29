@@ -140,14 +140,24 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         listener: (context, state) {
           if (state is UserUpdateSuccess) {
             setState(() => _isLoading = false);
-            context.read<UserBloc>().add(GetUserByUidEvent(state.user.uid));
+            final userBloc = context.read<UserBloc>();
+            final notificationCubit = context.read<NotificationCubit>();
             final notification = state.notification;
-            context.read<NotificationCubit>().showNotification(
-              notification['title'],
-              notification['body'],
-              notification['noti_id'],
-            );
             Navigator.pop(context);
+            userBloc.add(GetUserByUidEvent(state.user.uid));
+
+            final title = notification['title'];
+            final body = notification['body'];
+            final notificationId = notification['noti_id'];
+            if (title is String &&
+                body is String &&
+                notificationId is int) {
+              notificationCubit.showNotification(
+                title,
+                body,
+                notificationId,
+              );
+            }
           } else if (state is UserUpdateFailure) {
             setState(() => _isLoading = false);
             ScaffoldMessenger.of(context).showSnackBar(
@@ -358,12 +368,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             theme: theme,
                             keyboardType: TextInputType.phone,
                             validator: (v) {
-                              if (v == null || v.trim().isEmpty) {
-                                return 'Không được để trống';
-                              }
-                              final phoneRegExp = RegExp(r'^0\d{9}$');
-                              if (!phoneRegExp.hasMatch(v.trim())) {
-                                return 'Số điện thoại không hợp lệ (10 chữ số và bắt đầu bằng 0)';
+                              final phone = v?.trim() ?? '';
+                              if (phone.isEmpty) return null;
+
+                              final phoneRegExp = RegExp(r'^\+?[0-9]{10,15}$');
+                              if (!phoneRegExp.hasMatch(phone)) {
+                                return 'Số điện thoại không hợp lệ';
                               }
                               return null;
                             },
@@ -419,6 +429,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             maxLines: 4,
                             theme: theme,
                             hintText: 'Mô tả ngắn về bản thân bạn...',
+                            validator: (_) => null,
                           ),
 
                           const SizedBox(height: 32),

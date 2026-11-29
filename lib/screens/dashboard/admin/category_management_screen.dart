@@ -44,8 +44,8 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
 
   String? _getIconUrl(String? icon) {
     if (icon == null || icon.isEmpty) return null;
-    if (icon.startsWith('http')) return icon;
-    return ApiConfig.baseUrl + icon;
+    final url = ApiConfig.getImageUrl(icon);
+    return url.isEmpty ? null : url;
   }
 
   @override

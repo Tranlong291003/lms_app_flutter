@@ -59,11 +59,13 @@ class UserService extends BaseService {
         );
       }
 
+      print('[API] Bắt đầu PUT /api/users/update/:id');
       final response = await put(
         '${ApiConfig.updateUserByUid}/$uid',
         data: FormData.fromMap(fields),
         options: Options(contentType: 'multipart/form-data'),
       );
+      print('[API] PUT /api/users/update/:id phản hồi HTTP ${response.statusCode}');
 
       if (response.statusCode == 200) {
         return {
@@ -78,6 +80,10 @@ class UserService extends BaseService {
       }
       throw Exception('Cập nhật thất bại (${response.statusCode})');
     } catch (e) {
+      final statusCode = e is DioException ? e.response?.statusCode : null;
+      print(
+        '[API] PUT /api/users/update/:id lỗi ${e.runtimeType}, HTTP ${statusCode ?? 'không có phản hồi'}',
+      );
       throw Exception(
         'Cập nhật thất bại: ${extractApiError(e, fallback: '$e')}',
       );

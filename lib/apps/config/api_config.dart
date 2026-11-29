@@ -1,5 +1,5 @@
 class ApiConfig {
-  /// Địa chỉ backend. Mặc định là môi trường production (Vercel), có thể ghi đè
+  /// Địa chỉ backend. Mặc định là môi trường production (Cloudflare), có thể ghi đè
   /// khi chạy app trỏ về backend local:
   ///
   /// ```
@@ -7,7 +7,7 @@ class ApiConfig {
   /// ```
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://online-learning-api.vercel.app',
+    defaultValue: 'https://lms.tranlong291003.workers.dev',
   );
 
   /// Thời gian chờ tối đa cho mỗi request (giây).

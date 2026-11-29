@@ -65,22 +65,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ],
             ),
             content: const AppText(
-              'Bạn đã đăng ký thành công. Hãy đăng nhập để bắt đầu học!',
+              'Tài khoản đã được tạo. Bạn có thể bắt đầu học ngay!',
             ),
             actions: [
               AppButton.label(
                 variant: AppButtonVariant.text,
                 onPressed: () {
-                  Navigator.pop(context); // Đóng dialog
-                  Navigator.pushReplacement(
-                    context,
-                    PageTransition(
-                      type: PageTransitionType.fade,
-                      child: LoginWithPasswordScreen(),
-                    ),
-                  );
+                  Navigator.pop(context);
                 },
-                label: 'Đăng nhập ngay',
+                label: 'Tiếp tục',
               ),
             ],
           ),

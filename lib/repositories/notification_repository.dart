@@ -9,14 +9,10 @@ class NotificationRepository {
     : _notificationService = notificationService ?? NotificationService();
 
   /// Uid của người dùng đang đăng nhập, đọc từ phiên đã lưu (SharedPreferences).
-  String? _sessionUid;
 
   /// Cho phép tầng gọi truyền uid vào (khuyến nghị) — nếu không truyền thì
   /// repository tự đọc uid từ phiên đã lưu.
-  Future<String?> _resolveUid() async {
-    _sessionUid ??= await BaseService.readSessionUid();
-    return _sessionUid;
-  }
+  Future<String?> _resolveUid() => BaseService.readSessionUid();
 
   Future<List<NotificationModel>> getNotifications() async {
     final uid = await _resolveUid();
