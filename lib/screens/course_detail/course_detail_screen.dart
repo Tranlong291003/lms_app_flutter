@@ -106,9 +106,13 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                           ),
                         ],
                       ),
-                      child: SafeArea(
-                        minimum: const EdgeInsets.all(20),
-                        child: SizedBox(height: 48, child: AppSkeleton.text()),
+                      child: const SafeArea(
+                        minimum: EdgeInsets.all(20),
+                        child: AppSkeleton(
+                          width: double.infinity,
+                          height: 48,
+                          borderRadius: AppRadius.borderPill,
+                        ),
                       ),
                     );
                   }

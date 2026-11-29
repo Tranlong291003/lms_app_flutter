@@ -17,25 +17,37 @@ class CourseCategoryWidget extends StatelessWidget {
 
     return BlocBuilder<CategoryCubit, CategoryState>(
       builder: (context, state) {
-        if (state is CategoryLoading) {
-          return const Row(
-            children: [
-              Flexible(
-                child: AppSkeleton(
-                  width: 80,
+        if (state is CategoryInitial || state is CategoryLoading) {
+          return const SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: EdgeInsets.only(left: 16, right: 24),
+            child: Row(
+              children: [
+                AppSkeleton(
+                  width: 84,
                   height: 40,
                   borderRadius: AppRadius.borderPill,
                 ),
-              ),
-              SizedBox(width: AppSpacing.md),
-              Flexible(
-                child: AppSkeleton(
-                  width: 100,
+                SizedBox(width: AppSpacing.md),
+                AppSkeleton(
+                  width: 108,
                   height: 40,
                   borderRadius: AppRadius.borderPill,
                 ),
-              ),
-            ],
+                SizedBox(width: AppSpacing.md),
+                AppSkeleton(
+                  width: 96,
+                  height: 40,
+                  borderRadius: AppRadius.borderPill,
+                ),
+                SizedBox(width: AppSpacing.md),
+                AppSkeleton(
+                  width: 112,
+                  height: 40,
+                  borderRadius: AppRadius.borderPill,
+                ),
+              ],
+            ),
           );
         }
         if (state is CategoryError) {

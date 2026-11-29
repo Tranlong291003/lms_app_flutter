@@ -20,6 +20,7 @@ import 'package:lms/screens/home/appBar_widget.dart';
 import 'package:lms/screens/home/discountSlider_widget.dart';
 import 'package:lms/screens/home/topMentors_widget.dart';
 import 'package:lms/screens/login/cubit/auth_cubit.dart';
+import 'package:lms/services/base_service.dart';
 import 'package:lms/services/user_service.dart';
 
 class _MentorSkeleton extends StatelessWidget {
@@ -155,6 +156,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
       appBar: AppBarHome(context),
       body: RefreshIndicator(
         onRefresh: () async {
+          BaseService.clearCache();
           _loadCourses();
           _loadMentor();
           _loadCurrentUser();
@@ -232,15 +234,18 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                       const SizedBox(height: 20),
                       BlocBuilder<CourseCubit, CourseState>(
                         builder: (context, courseState) {
-                          if (courseState is CourseLoading) {
+                          final categoryState =
+                              context.watch<CategoryCubit>().state;
+                          if (courseState is CourseInitial ||
+                              courseState is CourseLoading ||
+                              categoryState is CategoryInitial ||
+                              categoryState is CategoryLoading) {
                             return const AppLoadingState(
                               variant: AppLoadingVariant.courses,
                               itemCount: 2,
                             );
                           } else if (courseState is CourseLoaded) {
                             var list = courseState.randomCourses;
-                            final categoryState =
-                                context.watch<CategoryCubit>().state;
                             if (categoryState is CategoryLoaded &&
                                 categoryState.selectedId != null) {
                               list =
@@ -287,7 +292,10 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                               onAction: _loadCourses,
                             );
                           }
-                          return const SizedBox(height: 200);
+                          return const AppLoadingState(
+                            variant: AppLoadingVariant.courses,
+                            itemCount: 2,
+                          );
                         },
                       ),
                     ],

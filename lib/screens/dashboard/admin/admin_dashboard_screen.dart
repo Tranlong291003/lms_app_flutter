@@ -82,7 +82,7 @@ class AdminDashboardScreen extends StatelessWidget {
                             'Loading stats...',
                             name: 'AdminDashboard',
                           );
-                          return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.dashboard));
+                          return const AppLoadingState(variant: AppLoadingVariant.dashboard);
                         }
 
                         if (state is AppStatsError) {
@@ -147,7 +147,7 @@ class AdminDashboardScreen extends StatelessWidget {
                           'Unknown state: ${state.runtimeType}',
                           name: 'AdminDashboard',
                         );
-                        return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.dashboard));
+                        return const AppLoadingState(variant: AppLoadingVariant.dashboard);
                       },
                     ),
                   ],
