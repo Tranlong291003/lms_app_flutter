@@ -146,6 +146,79 @@ class AppLoadingState extends StatelessWidget {
             ),
           ],
         );
+      case AppLoadingVariant.courses:
+        final outline = Theme.of(
+          context,
+        ).colorScheme.outline.withValues(alpha: 0.5);
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: List.generate(
+            itemCount,
+            (_) => Container(
+              margin: const EdgeInsets.only(bottom: AppSpacing.md),
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                borderRadius: AppRadius.borderLg,
+                border: Border.all(color: outline),
+              ),
+              child: const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppSkeleton(
+                    width: 120,
+                    height: 120,
+                    borderRadius: AppRadius.borderMd,
+                  ),
+                  SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            AppSkeleton(
+                              width: 84,
+                              height: 22,
+                              borderRadius: AppRadius.borderPill,
+                            ),
+                            SizedBox(width: AppSpacing.sm),
+                            AppSkeleton(
+                              width: 60,
+                              height: 22,
+                              borderRadius: AppRadius.borderPill,
+                            ),
+                            Spacer(),
+                            AppSkeleton.circle(size: 32),
+                          ],
+                        ),
+                        SizedBox(height: AppSpacing.sm),
+                        AppSkeleton.text(),
+                        SizedBox(height: AppSpacing.xs),
+                        AppSkeleton.text(width: 140),
+                        SizedBox(height: AppSpacing.md),
+                        Row(
+                          children: [
+                            AppSkeleton(width: 84, height: 18),
+                            SizedBox(width: AppSpacing.sm),
+                            AppSkeleton(width: 60, height: 14),
+                          ],
+                        ),
+                        SizedBox(height: AppSpacing.sm),
+                        Row(
+                          children: [
+                            AppSkeleton.text(width: 44),
+                            SizedBox(width: AppSpacing.md),
+                            AppSkeleton.text(width: 88),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
       case AppLoadingVariant.lessons:
         final outline = Theme.of(
           context,
@@ -227,7 +300,6 @@ class AppLoadingState extends StatelessWidget {
   }
 
   Widget _buildRow() {
-    final isCourse = variant == AppLoadingVariant.courses;
     final isEnrolledCourse = variant == AppLoadingVariant.enrolledCourses;
     final isPerson = variant == AppLoadingVariant.mentors;
     return Padding(
@@ -238,8 +310,8 @@ class AppLoadingState extends StatelessWidget {
             const AppSkeleton.avatar(size: 60)
           else
             AppSkeleton(
-              width: isCourse ? 88 : (isEnrolledCourse ? 64 : 40),
-              height: isCourse ? 88 : (isEnrolledCourse ? 64 : 40),
+              width: isEnrolledCourse ? 64 : 40,
+              height: isEnrolledCourse ? 64 : 40,
             ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
