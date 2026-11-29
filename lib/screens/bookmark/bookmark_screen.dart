@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/config/app_router.dart';
 import 'package:lms/apps/utils/course_card.dart';
-import 'package:lms/apps/utils/customAppBar.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
 import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/bookmark/bookmark_cubit.dart';
@@ -150,7 +149,7 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return Scaffold(
-        appBar: CustomAppBar(
+        appBar: AppSearchAppBar(
           title: "Danh sách khoá học yêu thich",
           showBack: true,
           showSearch: true,
@@ -187,7 +186,7 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
           ),
         ],
         child: Scaffold(
-          appBar: CustomAppBar(
+          appBar: AppSearchAppBar(
             title: 'Khoá học đã lưu',
             showBack: true,
             showSearch: true,
