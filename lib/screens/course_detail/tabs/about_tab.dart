@@ -29,13 +29,13 @@ class AboutTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+    final bottomInset = hasBottomBar ? 0.0 : MediaQuery.viewPaddingOf(context).bottom;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         20,
         8,
         20,
-        hasBottomBar ? bottomInset + 96 : bottomInset + 24,
+        bottomInset + 20,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

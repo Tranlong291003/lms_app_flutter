@@ -7,7 +7,7 @@ class CourseTabBarDelegate extends SliverPersistentHeaderDelegate {
 
   final Color backgroundColor;
 
-  static const double _height = 49;
+  static const double _height = kTextTabBarHeight + 2;
 
   @override
   double get minExtent => _height;
@@ -25,29 +25,26 @@ class CourseTabBarDelegate extends SliverPersistentHeaderDelegate {
     final colors = theme.colorScheme;
 
     return Container(
+      height: _height,
       color: backgroundColor,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      child: Column(
-        children: [
-          TabBar(
-            dividerColor: colors.outlineVariant.withValues(alpha: 0.4),
-            labelColor: colors.primary,
-            unselectedLabelColor: colors.onSurfaceVariant,
-            indicatorColor: colors.primary,
-            indicatorWeight: 3,
-            indicatorSize: TabBarIndicatorSize.label,
-            labelStyle: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-            unselectedLabelStyle: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w500,
-            ),
-            tabs: const [
-              Tab(text: 'Giới thiệu'),
-              Tab(text: 'Bài học'),
-              Tab(text: 'Đánh giá'),
-            ],
-          ),
+      child: TabBar(
+        dividerColor: colors.outlineVariant.withValues(alpha: 0.4),
+        labelColor: colors.primary,
+        unselectedLabelColor: colors.onSurfaceVariant,
+        indicatorColor: colors.primary,
+        indicatorWeight: 3,
+        indicatorSize: TabBarIndicatorSize.label,
+        labelStyle: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+        unselectedLabelStyle: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w500,
+        ),
+        tabs: const [
+          Tab(text: 'Giới thiệu'),
+          Tab(text: 'Bài học'),
+          Tab(text: 'Đánh giá'),
         ],
       ),
     );

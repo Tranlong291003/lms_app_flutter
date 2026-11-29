@@ -227,6 +227,8 @@ class _ReviewsTabState extends State<ReviewsTab> {
 
           final showReviewButton =
               widget.isEnrolled && userReview.reviewId == -1;
+          final listBottomInset =
+              widget.hasBottomBar ? 0.0 : bottomInset;
           final headerItems = <Widget>[
             _ReviewSummaryCard(reviews: reviews),
             if (showReviewButton) ...[
@@ -250,7 +252,7 @@ class _ReviewsTabState extends State<ReviewsTab> {
               AppSpacing.lg,
               AppSpacing.lg,
               AppSpacing.lg,
-              widget.hasBottomBar ? bottomInset + 96 : bottomInset + 24,
+              listBottomInset + AppSpacing.xl,
             ),
             itemCount: reviews.length + 1,
             itemBuilder: (context, index) {

@@ -111,13 +111,14 @@ class _LessonsList extends StatelessWidget {
       builder: (context, snapshot) {
         final isEnrolled = snapshot.data == true;
 
-        final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+        final bottomInset =
+            hasBottomBar ? 0.0 : MediaQuery.viewPaddingOf(context).bottom;
         return ListView.builder(
           padding: EdgeInsets.fromLTRB(
             AppSpacing.lg,
             AppSpacing.lg,
             AppSpacing.lg,
-            hasBottomBar ? bottomInset + 96 : bottomInset + AppSpacing.xl,
+            bottomInset + AppSpacing.xl,
           ),
           itemCount: lessons.length,
           itemBuilder: (context, index) {
