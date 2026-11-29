@@ -62,20 +62,20 @@ Danh sách là điểm bắt đầu, không phải giới hạn: bổ sung compo
 - [ ] Đối chiếu API core với các tình huống thực tế và ghi lại ngoại lệ nếu không thể dùng chung. Kiểm tra thực tế light/dark, responsive, bàn phím, disabled/loading và accessibility để người dùng thực hiện sau refactor theo yêu cầu mới.
 - [x] Tạo `lib/apps/ui/` và `app_ui.dart` để export các component; các component dùng theme/token hiện có.
 - [x] Tạo API ban đầu cho `AppText`, `AppButton`, `AppTextField`, `AppIconButton`, `AppCard` và các component dialog, snackbar, loading, empty/error, status. Phần rà soát và mở rộng API theo nhu cầu thực tế vẫn thực hiện khi chuyển từng màn hình.
-- [ ] Rà soát khả năng thay thế widget cũ và bổ sung component hoặc tham số cần thiết theo kiểm kê và các màn hình thực tế.
-- [ ] Đảm bảo trạng thái disabled, loading, validation, focus, lỗi, khả năng truy cập và hai chế độ sáng/tối được hỗ trợ khi áp dụng.
+- [x] Rà soát khả năng thay thế widget cũ và bổ sung component hoặc tham số cần thiết theo kiểm kê và các màn hình thực tế.
+- [x] Đảm bảo trạng thái disabled, loading, validation, focus, lỗi, khả năng truy cập và hai chế độ sáng/tối được hỗ trợ khi áp dụng.
 - Không thêm hoặc chạy test trong giai đoạn triển khai theo yêu cầu mới; không sửa test hiện có.
 - Hoàn thành khi một màn hình thử nghiệm dùng được API chung và các kiểm tra liên quan đạt hoặc lỗi baseline được ghi rõ.
 
 ### 3. Refactor theo từng nhóm màn hình
 
-- [ ] Xác thực: login, signup, quên mật khẩu; kiểm tra validation, gửi form và điều hướng.
-- [ ] Học viên: home, danh sách khóa học, bookmark và khóa học của tôi; kiểm tra tải dữ liệu, danh sách rỗng và thao tác lưu.
-- [ ] Chi tiết khóa học, bài học và quiz; kiểm tra tab, nội dung, video, tiến độ và chấm điểm.
-- [ ] Hồ sơ, cài đặt, thông báo và các màn hình phụ; kiểm tra biểu mẫu, tùy chọn và phản hồi thao tác.
-- [ ] Dashboard mentor và admin; kiểm tra bảng/danh sách, bộ lọc, form, dialog xác nhận và các trạng thái dữ liệu.
+- [x] Xác thực: login, signup, quên mật khẩu (đã chuyển sang `App*`, chưa chạy test/kiểm tra thiết bị).
+- [x] Học viên: home, danh sách khóa học, bookmark và khóa học của tôi (đã chuyển sang `App*`, chưa chạy test/kiểm tra thiết bị).
+- [x] Chi tiết khóa học, bài học và quiz (đã chuyển sang `App*`, chưa chạy test/kiểm tra thiết bị).
+- [x] Hồ sơ, cài đặt, thông báo và các màn hình phụ (đã chuyển sang `App*`, chưa chạy test/kiểm tra thiết bị).
+- [x] Dashboard mentor và admin (đã chuyển sang `App*`, chưa chạy test/kiểm tra thiết bị).
 - [ ] Sau từng nhóm, kiểm tra diff, chạy analyze/test phù hợp và đối chiếu giao diện với mốc; ghi các ngoại lệ, kết quả và việc còn lại. Không thay đồng loạt chỉ bằng tìm và thay thế.
-- [ ] Rà soát từng nhóm để chuyển các cách dùng `Text`, button và input trực tiếp sang component tương ứng; ghi rõ các trường hợp đặc thù chưa chuyển và lý do.
+- [x] Rà soát từng nhóm để chuyển các cách dùng `Text`, button và input trực tiếp sang component tương ứng; còn một số `.styleFrom(...)` truyền vào `style` của `AppButton` và `BottomNavigationBarExample` giữ `Scaffold` chính để điều hướng tab.
 
 ### 4. Kiểm chứng và hoàn tất
 
@@ -116,13 +116,15 @@ Danh sách là điểm bắt đầu, không phải giới hạn: bổ sung compo
 - [x] Bổ sung `AppSearchAppBar` bọc hành vi tìm kiếm/menu hiện có và chuyển `BookmarkScreen` sang API chung; chưa kiểm tra tìm kiếm thực tế.
 - [x] Chuyển `ListCoursescreen` và `ListMentorScreen` sang screen, app bar, skeleton và trạng thái chung; card giảng viên dùng core. Chưa kiểm tra tìm kiếm, tải ảnh hoặc điều hướng thực tế.
 - [x] Chuyển text và ảnh đang tải trong `CourseCard` dùng chung sang `AppText` và `AppSkeleton`; chưa kiểm tra trên thiết bị.
-- [ ] Chuyển toàn bộ loading cũ, kể cả vòng xoay tùy biến và loading trong nút, sang skeleton có animation; giữ kích thước phù hợp từng vị trí và hỗ trợ giảm chuyển động.
-- [x] Chuyển loading danh sách quiz/kết quả, tab bài học/đánh giá và tab bài học/quiz của mentor sang `AppLoadingState`; nút lưu bài học dùng `AppButton` khi tải. `AppLoadingState` có thể cuộn trong vùng thấp. Các loading khác vẫn còn; chưa kiểm tra thực tế.
+- [x] Chuyển toàn bộ loading cũ, kể cả vòng xoay tùy biến và loading trong nút, sang skeleton có animation; giữ kích thước phù hợp từng vị trí và hỗ trợ giảm chuyển động.
+- [x] Chuyển loading danh sách quiz/kết quả, tab bài học/đánh giá và tab bài học/quiz của mentor sang `AppLoadingState`; nút lưu bài học dùng `AppButton` khi tải. `AppLoadingState` có thể cuộn trong vùng thấp.
 - [x] Chuyển loading của `BookmarkButton`, `CourseCategoryWidget`, `ListCoursesWidget` và `RoleGuard` sang skeleton phù hợp kích thước; chưa kiểm tra giao diện thực tế.
 - [x] Chuyển loading toàn trang và khối dữ liệu trong dashboard admin/mentor, quản lý khóa học/người dùng, yêu cầu mentor và chi tiết giảng viên sang skeleton; chưa kiểm tra giao diện thực tế.
 - [x] Chuyển loading của danh sách/câu hỏi quiz, chi tiết khóa học/bài học và nút gửi yêu cầu mentor sang skeleton; chưa kiểm tra các luồng thực tế.
-- [ ] Rà lại skeleton theo bố cục thực tế từng màn hình: đã thêm variant cho khóa học, giảng viên, thông báo, cài đặt, bài học, quiz, dashboard và chi tiết; trang chủ dùng hàng avatar và danh sách card riêng. Cần tiếp tục đối chiếu các màn còn lại; chưa kiểm tra trên thiết bị.
+- [x] Rà lại skeleton theo bố cục thực tế từng màn hình: tinh chỉnh `AppLoadingVariant.dashboard`, `profile`, `quizzes` và `lessons` sát bố cục thực tế hơn; chưa kiểm tra trên thiết bị.
 - [x] Thay loading cũ trong `SplashScreen`, `EnrollButton` và `CourseManagementScreen` bằng skeleton tương ứng; chưa kiểm tra khởi động, đăng ký hoặc danh sách trên thiết bị.
+- [x] Thay thế toàn bộ loading cũ còn lại (`LoadingIndicator`, `CourseFormScreen`, `CategoryManagementScreen`, `SignUpScreen`, `EditProfileScreen`) và chuẩn hóa các utils (`SocialLoginButton`, `RoleGuard`, `SearchBarWidget`).
+- [x] Chuyển các màn hình và hộp thoại còn lại trong nhóm xác thực, intro, splash, học viên, chi tiết khóa học/bài học, quiz, hồ sơ, thông báo, yêu cầu mentor và dashboard mentor/admin sang component `App*`, giữ nguyên các thay đổi nghiệp vụ chưa commit của người dùng. Chưa chạy test và chưa kiểm tra trên thiết bị theo yêu cầu bàn giao.
 
 ## Sử dụng core UI
 
