@@ -56,7 +56,7 @@ class CourseTitle extends StatelessWidget {
                       ),
                       onPressed: () {
                         AppSnackBar.show(
-                          context,
+                          context: context,
                           message: 'Vui lòng đăng nhập để lưu khóa học',
                         );
                       },

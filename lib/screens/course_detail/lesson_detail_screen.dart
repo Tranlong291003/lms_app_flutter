@@ -689,8 +689,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                 }
               }
             },
-            icon: const Icon(Icons.download),
-            color: colorScheme.primary,
+            icon: Icon(Icons.download, color: colorScheme.primary),
             tooltip: 'Tải xuống',
           ),
         ],

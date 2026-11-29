@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_theme.dart';
 import 'package:lms/apps/ui/app_ui.dart';
-import 'package:lms/apps/ui/app_ui.dart';
 
 class QuizDetailedResult extends StatelessWidget {
   final Map<String, dynamic> result;
@@ -42,7 +41,7 @@ class QuizDetailedResult extends StatelessWidget {
                   variant: AppTextVariant.titleLarge,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-                AppAppIconButton(icon: const Icon(Icons.close), onPressed: onClose),
+                AppIconButton(icon: const Icon(Icons.close), onPressed: onClose),
               ],
             ),
             const Divider(),
