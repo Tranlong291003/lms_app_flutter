@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/api_config.dart';
 import 'package:lms/screens/login/cubit/auth_cubit.dart';
 import 'package:lms/screens/login/login_screen.dart';
+import 'package:lms/services/api_cache.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Lớp cơ sở cho mọi service gọi API.
@@ -108,6 +109,7 @@ class BaseService {
     await prefs.remove(_refreshTokenKey);
     await prefs.remove(_uidKey);
     await prefs.remove(_roleKey);
+    ApiResponseCache.clearAll();
   }
 
   // ---------------------------------------------------------------------------
@@ -123,6 +125,7 @@ class BaseService {
     if (role != null) {
       await prefs.setString(_roleKey, role);
     }
+    ApiResponseCache.clearAll();
   }
 
   static Future<String?> readSessionUid() async {
@@ -329,60 +332,138 @@ class BaseService {
     }
   }
 
+  /// Xóa toàn bộ cache API hiện tại.
+  static void clearCache() => ApiResponseCache.clearAll();
+
+  static bool _shouldBypassCache(String path) =>
+      _authEndpoints.any(path.contains) || path.contains('/api/auth/me');
+
+  static Future<String> _resolveCacheScope() async {
+    final uid = await readSessionUid();
+    return (uid != null && uid.isNotEmpty) ? uid : 'anon';
+  }
+
+  static Future<void> _invalidateAfterMutation(String path) async {
+    if (_shouldBypassCache(path)) {
+      ApiResponseCache.clearAll();
+      return;
+    }
+    final scope = await _resolveCacheScope();
+    ApiResponseCache.invalidateScope(scope);
+    // Xóa thêm cache ở scope 'anon' nếu trước đó có request công khai.
+    if (scope != 'anon') {
+      ApiResponseCache.invalidateScope('anon');
+    }
+  }
+
   // HTTP Methods
   Future<Response> get(
     String path, {
     Map<String, dynamic>? queryParameters,
     Options? options,
-  }) => _dio.get(path, queryParameters: queryParameters, options: options);
+    bool useCache = true,
+    bool forceRefresh = false,
+    Duration? cacheDuration,
+  }) async {
+    if (!useCache || _shouldBypassCache(path)) {
+      return _dio.get(path, queryParameters: queryParameters, options: options);
+    }
+
+    final scope = await _resolveCacheScope();
+    final cacheKey = ApiResponseCache.buildKey(
+      scope: scope,
+      path: path,
+      queryParameters: queryParameters,
+    );
+
+    if (!forceRefresh) {
+      final cached = ApiResponseCache.getCached(
+        cacheKey,
+        baseUrl: _dio.options.baseUrl,
+        path: path,
+        queryParameters: queryParameters,
+      );
+      if (cached != null) return cached;
+    }
+
+    return ApiResponseCache.runInFlight(cacheKey, () async {
+      final response = await _dio.get(
+        path,
+        queryParameters: queryParameters,
+        options: options,
+      );
+      ApiResponseCache.put(
+        cacheKey,
+        response,
+        ttl: cacheDuration ?? ApiResponseCache.defaultTtl,
+      );
+      return response;
+    });
+  }
 
   Future<Response> post(
     String path, {
     dynamic data,
     Map<String, dynamic>? queryParameters,
     Options? options,
-  }) => _dio.post(
-    path,
-    data: data,
-    queryParameters: queryParameters,
-    options: options,
-  );
+  }) async {
+    final response = await _dio.post(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+      options: options,
+    );
+    await _invalidateAfterMutation(path);
+    return response;
+  }
 
   Future<Response> put(
     String path, {
     dynamic data,
     Map<String, dynamic>? queryParameters,
     Options? options,
-  }) => _dio.put(
-    path,
-    data: data,
-    queryParameters: queryParameters,
-    options: options,
-  );
+  }) async {
+    final response = await _dio.put(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+      options: options,
+    );
+    await _invalidateAfterMutation(path);
+    return response;
+  }
 
   Future<Response> patch(
     String path, {
     dynamic data,
     Map<String, dynamic>? queryParameters,
     Options? options,
-  }) => _dio.patch(
-    path,
-    data: data,
-    queryParameters: queryParameters,
-    options: options,
-  );
+  }) async {
+    final response = await _dio.patch(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+      options: options,
+    );
+    await _invalidateAfterMutation(path);
+    return response;
+  }
 
   Future<Response> delete(
     String path, {
     dynamic data,
     Map<String, dynamic>? queryParameters,
     Options? options,
-  }) => _dio.delete(
-    path,
-    data: data,
-    queryParameters: queryParameters,
-    options: options,
-  );
+  }) async {
+    final response = await _dio.delete(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+      options: options,
+    );
+    await _invalidateAfterMutation(path);
+    return response;
+  }
 }
 
 /// Trích thông điệp lỗi từ response của API.
