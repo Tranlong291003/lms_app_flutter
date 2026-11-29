@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/config/app_theme.dart';
 import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/json_parse.dart';
@@ -50,7 +51,7 @@ class _QuizResultDetailView extends StatelessWidget {
         builder: (context, state) {
           if (state is QuizResultLoading) {
             return const AppScreenPadding(
-              child: AppLoadingState(variant: AppLoadingVariant.quizResult),
+              child: AppLoadingState(child: _QuizResultSkeleton()),
             );
           }
           if (state is QuizResultError) {
@@ -476,6 +477,25 @@ class _QuizResultDetailView extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _QuizResultSkeleton extends StatelessWidget {
+  const _QuizResultSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      children: [
+        AppSkeleton.card(height: 180),
+        SizedBox(height: AppSpacing.xxl),
+        AppSkeleton.text(width: 180),
+        SizedBox(height: AppSpacing.md),
+        AppSkeleton.card(height: 100),
+        SizedBox(height: AppSpacing.md),
+        AppSkeleton.card(height: 100),
+      ],
     );
   }
 }

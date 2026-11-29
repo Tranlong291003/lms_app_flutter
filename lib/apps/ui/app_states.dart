@@ -3,21 +3,19 @@ import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/ui/app_skeleton.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
 
+/// Các mẫu loading dùng chung giữa nhiều màn hình.
+///
+/// Các màn hình có bố cục đặc thù tự dựng skeleton bằng [AppSkeleton] và
+/// truyền qua `AppLoadingState(child: ...)` ngay tại màn hình đó.
 enum AppLoadingVariant {
   list,
   courses,
   enrolledCourses,
   mentors,
-  notifications,
-  settings,
   lessons,
   quizzes,
   dashboard,
   courseDetail,
-  quizDetail,
-  quizResult,
-  profile,
-  reviews,
 }
 
 class AppLoadingState extends StatelessWidget {
@@ -25,21 +23,25 @@ class AppLoadingState extends StatelessWidget {
     super.key,
     this.itemCount = 3,
     this.variant = AppLoadingVariant.list,
+    this.child,
   });
 
   final int itemCount;
   final AppLoadingVariant variant;
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) => Semantics(
     label: 'Đang tải nội dung',
     liveRegion: true,
     child: ExcludeSemantics(
-      child: SingleChildScrollView(child: _buildContent()),
+      child: SingleChildScrollView(
+        child: child ?? _buildSharedContent(context),
+      ),
     ),
   );
 
-  Widget _buildContent() {
+  Widget _buildSharedContent(BuildContext context) {
     switch (variant) {
       case AppLoadingVariant.dashboard:
         return const Column(
@@ -86,7 +88,9 @@ class AppLoadingState extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(child: AppSkeleton(width: double.infinity, height: 22)),
+                      Expanded(
+                        child: AppSkeleton(width: double.infinity, height: 22),
+                      ),
                       SizedBox(width: AppSpacing.md),
                       AppSkeleton(width: 28, height: 28),
                     ],
@@ -142,129 +146,41 @@ class AppLoadingState extends StatelessWidget {
             ),
           ],
         );
-      case AppLoadingVariant.quizDetail:
-        return const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AppSkeleton.text(width: 180),
-            SizedBox(height: AppSpacing.lg),
-            AppSkeleton.card(height: 100),
-            SizedBox(height: AppSpacing.md),
-            AppSkeleton.card(height: 56),
-            SizedBox(height: AppSpacing.sm),
-            AppSkeleton.card(height: 56),
-            SizedBox(height: AppSpacing.sm),
-            AppSkeleton.card(height: 56),
-          ],
-        );
-      case AppLoadingVariant.profile:
-        return const Column(
-          children: [
-            AppSkeleton.avatar(size: 96),
-            SizedBox(height: AppSpacing.lg),
-            AppSkeleton.text(width: 160),
-            SizedBox(height: AppSpacing.md),
-            AppSkeleton.text(width: 120),
-            SizedBox(height: AppSpacing.xxl),
-            AppSkeleton.card(height: 56),
-            SizedBox(height: AppSpacing.md),
-            AppSkeleton.card(height: 56),
-            SizedBox(height: AppSpacing.md),
-            AppSkeleton.card(height: 56),
-            SizedBox(height: AppSpacing.md),
-            AppSkeleton.card(height: 100),
-          ],
-        );
-      case AppLoadingVariant.reviews:
+      case AppLoadingVariant.lessons:
+        final outline = Theme.of(
+          context,
+        ).colorScheme.outlineVariant.withValues(alpha: 0.45);
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const AppSkeleton.card(height: 112),
-            const SizedBox(height: AppSpacing.lg),
-            ...List.generate(
-              itemCount,
-              (_) => const Padding(
-                padding: EdgeInsets.only(bottom: AppSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+          mainAxisSize: MainAxisSize.min,
+          children: List.generate(
+            itemCount,
+            (_) => Container(
+              margin: const EdgeInsets.only(bottom: AppSpacing.md),
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                borderRadius: AppRadius.borderLg,
+                border: Border.all(color: outline),
+              ),
+              child: const Row(
+                children: [
+                  AppSkeleton.circle(size: 24),
+                  SizedBox(width: AppSpacing.lg),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        AppSkeleton.avatar(size: 40),
-                        SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              AppSkeleton.text(width: 140),
-                              SizedBox(height: AppSpacing.xs),
-                              AppSkeleton.text(width: 96),
-                            ],
-                          ),
-                        ),
+                        AppSkeleton.text(),
+                        SizedBox(height: AppSpacing.xs),
+                        AppSkeleton.text(width: 80),
                       ],
                     ),
-                    SizedBox(height: AppSpacing.md),
-                    AppSkeleton.text(),
-                    SizedBox(height: AppSpacing.xs),
-                    AppSkeleton.text(width: 220),
-                  ],
-                ),
+                  ),
+                  SizedBox(width: AppSpacing.sm),
+                  AppSkeleton.circle(size: 28),
+                ],
               ),
             ),
-          ],
-        );
-      case AppLoadingVariant.quizResult:
-        return const Column(
-          children: [
-            AppSkeleton.card(height: 180),
-            SizedBox(height: AppSpacing.xxl),
-            AppSkeleton.text(width: 180),
-            SizedBox(height: AppSpacing.md),
-            AppSkeleton.card(height: 100),
-            SizedBox(height: AppSpacing.md),
-            AppSkeleton.card(height: 100),
-          ],
-        );
-      case AppLoadingVariant.lessons:
-        return Builder(
-          builder: (context) {
-            final outline = Theme.of(
-              context,
-            ).colorScheme.outlineVariant.withValues(alpha: 0.45);
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: List.generate(
-                itemCount,
-                (_) => Container(
-                  margin: const EdgeInsets.only(bottom: AppSpacing.md),
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  decoration: BoxDecoration(
-                    borderRadius: AppRadius.borderLg,
-                    border: Border.all(color: outline),
-                  ),
-                  child: const Row(
-                    children: [
-                      AppSkeleton.circle(size: 24),
-                      SizedBox(width: AppSpacing.lg),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            AppSkeleton.text(),
-                            SizedBox(height: AppSpacing.xs),
-                            AppSkeleton.text(width: 80),
-                          ],
-                        ),
-                      ),
-                      SizedBox(width: AppSpacing.sm),
-                      AppSkeleton.circle(size: 28),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
+          ),
         );
       case AppLoadingVariant.quizzes:
         return Column(
@@ -314,27 +230,18 @@ class AppLoadingState extends StatelessWidget {
     final isCourse = variant == AppLoadingVariant.courses;
     final isEnrolledCourse = variant == AppLoadingVariant.enrolledCourses;
     final isPerson = variant == AppLoadingVariant.mentors;
-    final isSettings = variant == AppLoadingVariant.settings;
-    final showLeading =
-        isCourse ||
-        isEnrolledCourse ||
-        isPerson ||
-        variant == AppLoadingVariant.list ||
-        variant == AppLoadingVariant.notifications;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
       child: Row(
         children: [
-          if (showLeading) ...[
-            if (isPerson)
-              const AppSkeleton.avatar(size: 60)
-            else
-              AppSkeleton(
-                width: isCourse ? 88 : (isEnrolledCourse ? 64 : 40),
-                height: isCourse ? 88 : (isEnrolledCourse ? 64 : 40),
-              ),
-            const SizedBox(width: AppSpacing.md),
-          ],
+          if (isPerson)
+            const AppSkeleton.avatar(size: 60)
+          else
+            AppSkeleton(
+              width: isCourse ? 88 : (isEnrolledCourse ? 64 : 40),
+              height: isCourse ? 88 : (isEnrolledCourse ? 64 : 40),
+            ),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -349,18 +256,6 @@ class AppLoadingState extends StatelessWidget {
               ],
             ),
           ),
-          if (variant == AppLoadingVariant.notifications) ...[
-            const SizedBox(width: AppSpacing.sm),
-            const AppSkeleton(width: 32, height: 32),
-          ],
-          if (isSettings) ...[
-            const SizedBox(width: AppSpacing.md),
-            const AppSkeleton(
-              width: 48,
-              height: 28,
-              borderRadius: AppRadius.borderPill,
-            ),
-          ],
         ],
       ),
     );

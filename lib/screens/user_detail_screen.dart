@@ -6,6 +6,7 @@ import 'package:lms/apps/config/app_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:lms/apps/config/api_config.dart';
+import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/blocs/mentors/mentor_detail_bloc.dart';
 import 'package:lms/blocs/mentors/mentors_event.dart';
@@ -41,7 +42,7 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
       body: BlocBuilder<MentorDetailBloc, MentorsState>(
         builder: (context, state) {
           if (state is MentorsLoading) {
-            return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.profile));
+            return const AppLoadingState(child: _MentorDetailSkeleton());
           } else if (state is MentorsLoaded) {
             final mentor = state.mentors.first;
             final avatarUrl =
@@ -553,4 +554,236 @@ class _InfoItem extends StatelessWidget {
       ],
     );
   }
+}
+
+class _MentorDetailSkeleton extends StatelessWidget {
+  const _MentorDetailSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: 300,
+          child: Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        colors.primary.withValues(alpha: 0.8),
+                        colors.primary,
+                        Color.alphaBlend(
+                          Colors.white.withValues(alpha: 0.15),
+                          colors.primary,
+                        ),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: -50,
+                right: -50,
+                child: Container(
+                  width: 150,
+                  height: 150,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+              Positioned(
+                bottom: -80,
+                left: -80,
+                child: Container(
+                  width: 200,
+                  height: 200,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+              const Positioned(
+                top: AppSpacing.lg,
+                left: AppSpacing.sm,
+                child: AppSkeleton.circle(size: 48),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: 120,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.transparent,
+                        Colors.black.withValues(alpha: 0.35),
+                      ],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: AppSpacing.xl,
+                child: Column(
+                  children: [
+                    Container(
+                      width: 148,
+                      height: 148,
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const AppSkeleton.avatar(size: 140),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    const AppSkeleton.text(width: 160),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const Center(
+          child: Padding(
+            padding: EdgeInsets.only(top: AppSpacing.md),
+            child: AppSkeleton(
+              width: 188,
+              height: 44,
+              borderRadius: AppRadius.borderPill,
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.xl,
+            AppSpacing.lg,
+            AppSpacing.sm,
+          ),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            decoration: BoxDecoration(
+              color: colors.surface,
+              borderRadius: AppRadius.borderXl,
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    AppSkeleton(
+                      width: 40,
+                      height: 40,
+                      borderRadius: AppRadius.borderMd,
+                    ),
+                    SizedBox(width: AppSpacing.md),
+                    AppSkeleton.text(width: 112),
+                  ],
+                ),
+                SizedBox(height: AppSpacing.lg),
+                AppSkeleton.text(),
+                SizedBox(height: AppSpacing.sm),
+                AppSkeleton.text(width: 220),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.lg,
+          ),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+            decoration: BoxDecoration(
+              color: colors.surface,
+              borderRadius: AppRadius.borderXl,
+            ),
+            child: const Column(
+              children: [
+                Row(
+                  children: [
+                    AppSkeleton(
+                      width: 40,
+                      height: 40,
+                      borderRadius: AppRadius.borderMd,
+                    ),
+                    SizedBox(width: AppSpacing.md),
+                    AppSkeleton.text(width: 150),
+                  ],
+                ),
+                SizedBox(height: AppSpacing.md),
+                Divider(),
+                _MentorInfoSkeletonRow(),
+                Divider(indent: 60, height: 1),
+                _MentorInfoSkeletonRow(),
+                Divider(indent: 60, height: 1),
+                _MentorInfoSkeletonRow(),
+                Divider(indent: 60, height: 1),
+                _MentorInfoSkeletonRow(),
+              ],
+            ),
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            AppSpacing.xxxl,
+          ),
+          child: AppSkeleton.card(height: AppSizes.buttonHeight),
+        ),
+      ],
+    );
+  }
+}
+
+class _MentorInfoSkeletonRow extends StatelessWidget {
+  const _MentorInfoSkeletonRow();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(AppSpacing.lg),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const AppSkeleton(
+          width: 40,
+          height: 40,
+          borderRadius: AppRadius.borderMd,
+        ),
+        const SizedBox(width: AppSpacing.lg),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppSkeleton.text(width: MediaQuery.sizeOf(context).width * 0.24),
+              const SizedBox(height: 6),
+              AppSkeleton.text(width: MediaQuery.sizeOf(context).width * 0.45),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }

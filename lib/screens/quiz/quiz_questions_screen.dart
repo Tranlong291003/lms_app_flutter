@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/config/app_theme.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
@@ -588,11 +589,11 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
           ),
           body:
               _isLoading
-                  ? const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.quizDetail))
+                  ? const AppScreenPadding(child: AppLoadingState(child: _QuizQuestionsSkeleton()))
                   : BlocBuilder<QuestionCubit, QuestionState>(
                     builder: (context, state) {
                       if (state.status == QuestionStatus.loading) {
-                        return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.quizDetail));
+                        return const AppScreenPadding(child: AppLoadingState(child: _QuizQuestionsSkeleton()));
                       }
 
                       if (state.status == QuestionStatus.error) {
@@ -857,6 +858,28 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
                   ),
         ),
       ),
+    );
+  }
+}
+
+class _QuizQuestionsSkeleton extends StatelessWidget {
+  const _QuizQuestionsSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppSkeleton.text(width: 180),
+        SizedBox(height: AppSpacing.lg),
+        AppSkeleton.card(height: 100),
+        SizedBox(height: AppSpacing.md),
+        AppSkeleton.card(height: 56),
+        SizedBox(height: AppSpacing.sm),
+        AppSkeleton.card(height: 56),
+        SizedBox(height: AppSpacing.sm),
+        AppSkeleton.card(height: 56),
+      ],
     );
   }
 }

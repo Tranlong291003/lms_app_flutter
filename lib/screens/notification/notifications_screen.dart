@@ -40,7 +40,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           if (state is NotificationInitial || state is NotificationLoading) {
             return const Padding(
               padding: EdgeInsets.all(AppSpacing.lg),
-              child: AppLoadingState(variant: AppLoadingVariant.notifications),
+              child: AppLoadingState(child: _NotificationsSkeleton()),
             );
           }
 
@@ -105,7 +105,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
           return const Padding(
             padding: EdgeInsets.all(AppSpacing.lg),
-            child: AppLoadingState(variant: AppLoadingVariant.notifications),
+            child: AppLoadingState(child: _NotificationsSkeleton()),
           );
         },
       ),
@@ -235,6 +235,41 @@ class _NotificationCard extends StatelessWidget {
                 tooltip: 'Xoá thông báo',
                 onPressed: onDelete,
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NotificationsSkeleton extends StatelessWidget {
+  const _NotificationsSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(
+        4,
+        (_) => const Padding(
+          padding: EdgeInsets.only(bottom: AppSpacing.lg),
+          child: Row(
+            children: [
+              AppSkeleton(width: 40, height: 40),
+              SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppSkeleton.text(),
+                    SizedBox(height: AppSpacing.sm),
+                    AppSkeleton.text(width: 140),
+                  ],
+                ),
+              ),
+              SizedBox(width: AppSpacing.sm),
+              AppSkeleton(width: 32, height: 32),
             ],
           ),
         ),

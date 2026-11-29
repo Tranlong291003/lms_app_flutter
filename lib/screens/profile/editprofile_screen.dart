@@ -180,7 +180,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             if (state is UserLoading && _isLoading) {
               return const Padding(
                 padding: EdgeInsets.all(AppSpacing.lg),
-                child: AppLoadingState(variant: AppLoadingVariant.profile),
+                child: AppLoadingState(child: _EditProfileSkeleton()),
               );
             }
 
@@ -205,7 +205,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             if (state is! UserLoaded) {
               return const Padding(
                 padding: EdgeInsets.all(AppSpacing.lg),
-                child: AppLoadingState(variant: AppLoadingVariant.profile),
+                child: AppLoadingState(child: _EditProfileSkeleton()),
               );
             }
 
@@ -680,6 +680,31 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+class _EditProfileSkeleton extends StatelessWidget {
+  const _EditProfileSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      children: [
+        AppSkeleton.avatar(size: 96),
+        SizedBox(height: AppSpacing.lg),
+        AppSkeleton.text(width: 160),
+        SizedBox(height: AppSpacing.md),
+        AppSkeleton.text(width: 120),
+        SizedBox(height: AppSpacing.xxl),
+        AppSkeleton.card(height: 56),
+        SizedBox(height: AppSpacing.md),
+        AppSkeleton.card(height: 56),
+        SizedBox(height: AppSpacing.md),
+        AppSkeleton.card(height: 56),
+        SizedBox(height: AppSpacing.md),
+        AppSkeleton.card(height: 100),
       ],
     );
   }

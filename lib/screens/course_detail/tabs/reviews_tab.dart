@@ -170,7 +170,7 @@ class _ReviewsTabState extends State<ReviewsTab> {
       builder: (context, state) {
         if (state is ReviewInitial || state is ReviewLoading) {
           return const AppScreenPadding(
-            child: AppLoadingState(variant: AppLoadingVariant.reviews),
+            child: AppLoadingState(child: _ReviewsSkeleton()),
           );
         }
 
@@ -416,6 +416,52 @@ class _ReviewsTabState extends State<ReviewsTab> {
 
         return const SizedBox.shrink();
       },
+    );
+  }
+}
+
+class _ReviewsSkeleton extends StatelessWidget {
+  const _ReviewsSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const AppSkeleton.card(height: 112),
+        const SizedBox(height: AppSpacing.lg),
+        ...List.generate(
+          3,
+          (_) => const Padding(
+            padding: EdgeInsets.only(bottom: AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    AppSkeleton.avatar(size: 40),
+                    SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AppSkeleton.text(width: 140),
+                          SizedBox(height: AppSpacing.xs),
+                          AppSkeleton.text(width: 96),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: AppSpacing.md),
+                AppSkeleton.text(),
+                SizedBox(height: AppSpacing.xs),
+                AppSkeleton.text(width: 220),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

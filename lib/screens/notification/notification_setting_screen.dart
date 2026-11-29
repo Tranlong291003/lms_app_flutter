@@ -52,7 +52,7 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
         children: [
           _buildSectionTitle('Cài đặt thông báo', theme),
           if (!_loaded)
-            const AppLoadingState(variant: AppLoadingVariant.settings)
+            const AppLoadingState(child: _SettingsSkeleton())
           else ...[
             _buildNotificationOption(
               context: context,
@@ -191,6 +191,43 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
           ),
           AppSwitch(value: isEnabled, onChanged: onChanged),
         ],
+      ),
+    );
+  }
+}
+
+class _SettingsSkeleton extends StatelessWidget {
+  const _SettingsSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(
+        3,
+        (_) => const Padding(
+          padding: EdgeInsets.only(bottom: AppSpacing.lg),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppSkeleton.text(),
+                    SizedBox(height: AppSpacing.sm),
+                    AppSkeleton.text(width: 140),
+                  ],
+                ),
+              ),
+              SizedBox(width: AppSpacing.md),
+              AppSkeleton(
+                width: 48,
+                height: 28,
+                borderRadius: AppRadius.borderPill,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -129,3 +129,5 @@ Danh sách là điểm bắt đầu, không phải giới hạn: bổ sung compo
 ## Sử dụng core UI
 
 Import `package:lms/apps/ui/app_ui.dart`, sau đó chọn variant và `AppSize` theo ngữ nghĩa, ví dụ `AppText('Tiêu đề', variant: AppTextVariant.titleLarge)` hoặc `AppButton.label(onPressed: onSave, label: 'Lưu')`. `AppTextField` nhận `InputDecoration` và validator; `AppEmptyState` / `AppErrorState` nhận nội dung và hành động phù hợp ngữ cảnh. `AppSnackBar.show` chọn `AppSnackBarTone`; `AppStatusChip` nhận `StatusTone`. Dùng `AppLoadingState` cho danh sách hoặc `AppSkeleton.text`, `.avatar`, `.card` cho bố cục riêng. `AppTokens` dùng lại `AppSpacing`, `AppRadius` và `AppSizes`; màu và typography lấy từ theme. API sẽ được mở rộng khi đối chiếu các màn hình thực tế.
+
+- [x] Đổi loading UserDetailScreen sang variant mentorDetail; skeleton mô phỏng header gradient, nút quay lại, avatar, tên, badge, thẻ giới thiệu, thông tin cá nhân và nút liên hệ. Chưa chạy test/build theo yêu cầu trước đó.
