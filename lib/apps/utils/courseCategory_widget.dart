@@ -20,30 +20,30 @@ class CourseCategoryWidget extends StatelessWidget {
         if (state is CategoryInitial || state is CategoryLoading) {
           return const SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.only(left: 16, right: 24),
+            padding: EdgeInsets.only(right: AppSpacing.lg),
             child: Row(
               children: [
                 AppSkeleton(
                   width: 76,
-                  height: 34,
+                  height: 44,
                   borderRadius: AppRadius.borderPill,
                 ),
                 SizedBox(width: AppSpacing.sm),
                 AppSkeleton(
                   width: 100,
-                  height: 34,
+                  height: 44,
                   borderRadius: AppRadius.borderPill,
                 ),
                 SizedBox(width: AppSpacing.sm),
                 AppSkeleton(
                   width: 88,
-                  height: 34,
+                  height: 44,
                   borderRadius: AppRadius.borderPill,
                 ),
                 SizedBox(width: AppSpacing.sm),
                 AppSkeleton(
                   width: 104,
-                  height: 34,
+                  height: 44,
                   borderRadius: AppRadius.borderPill,
                 ),
               ],
@@ -75,10 +75,11 @@ class CourseCategoryWidget extends StatelessWidget {
           final selId = state.selectedId; // null => All
 
           return SizedBox(
-            height: 36,
+            height: (MediaQuery.textScalerOf(context).scale(20) + 24)
+                .clamp(44.0, double.infinity),
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.only(left: 16, right: 24),
+              padding: const EdgeInsets.only(right: AppSpacing.lg),
               separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
               itemCount: cats.length,
               itemBuilder: (_, i) {
@@ -117,9 +118,10 @@ class CourseCategoryWidget extends StatelessWidget {
                   },
                   child: Center(
                     child: Container(
+                      constraints: const BoxConstraints(minHeight: 44),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
+                        horizontal: AppSpacing.lg,
+                        vertical: AppSpacing.sm,
                       ),
                       decoration: BoxDecoration(
                         color: isSelected ? selectedBg : Colors.transparent,
@@ -143,7 +145,7 @@ class CourseCategoryWidget extends StatelessWidget {
                           ],
                           AppText(
                             cat.name,
-                            variant: AppTextVariant.labelMedium,
+                            variant: AppTextVariant.labelLarge,
                             style: TextStyle(
                               fontWeight: FontWeight.w500,
                               color:

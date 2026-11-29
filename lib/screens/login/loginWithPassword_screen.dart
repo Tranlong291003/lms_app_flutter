@@ -50,7 +50,7 @@ class LoginWithPasswordScreen extends StatelessWidget {
             child: SingleChildScrollView(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
+                    horizontal: 16,
                     vertical: 24,
                   ),
                   child: Column(

@@ -1,19 +1,19 @@
-import 'package:lms/services/base_service.dart';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:lms/apps/config/app_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:lms/apps/config/app_theme.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
 import 'package:lms/apps/utils/duration_formatter.dart';
-import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/lessons/lessons_cubit.dart';
 import 'package:lms/cubits/lessons/lessons_state.dart';
 import 'package:lms/models/lesson_model.dart';
 import 'package:lms/screens/course_detail/lesson_detail_screen.dart';
 import 'package:lms/screens/login/cubit/auth_cubit.dart';
+import 'package:lms/services/base_service.dart';
 
 /// Màu ngữ nghĩa của theme hiện tại.
 AppColors _c(BuildContext context) => AppColors.of(context);
@@ -41,7 +41,9 @@ class LessonMentorTab extends StatelessWidget {
       body: BlocBuilder<LessonsCubit, LessonsState>(
         builder: (context, state) {
           if (state is LessonsLoading) {
-            return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.lessons));
+            return const AppScreenPadding(
+              child: AppLoadingState(variant: AppLoadingVariant.lessons),
+            );
           }
 
           if (state is LessonsError) {
@@ -49,10 +51,7 @@ class LessonMentorTab extends StatelessWidget {
               title: 'Không thể tải bài học',
               message: state.message,
               onRetry:
-                  () => cubit.loadLessons(
-                    courseId: courseId,
-                    userUid: userUid,
-                  ),
+                  () => cubit.loadLessons(courseId: courseId, userUid: userUid),
             );
           }
 
@@ -180,7 +179,10 @@ class LessonMentorTab extends StatelessWidget {
         context: context,
         builder:
             (context) => AppAlertDialog(
-              title: const AppText('Xác nhận xoá', variant: AppTextVariant.titleLarge),
+              title: const AppText(
+                'Xác nhận xoá',
+                variant: AppTextVariant.titleLarge,
+              ),
               content: AppText(
                 'Bạn có chắc chắn muốn xoá bài học "${lesson.title}"?',
               ),
@@ -355,7 +357,10 @@ class LessonCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              formatDurationText(lesson.videoDuration, emptyFallback: '0 phút'),
+                              formatDurationText(
+                                lesson.videoDuration,
+                                emptyFallback: '0 phút',
+                              ),
                               style: TextStyle(
                                 fontSize: 12,
                                 color: _c(context).neutral,
@@ -860,8 +865,9 @@ class _LessonFormDialogState extends State<LessonFormDialog> {
                         keyboardType: TextInputType.number,
                         validator: (v) {
                           if (v?.isEmpty ?? true) return 'Vui lòng nhập thứ tự';
-                          if (int.tryParse(v!) == null)
+                          if (int.tryParse(v!) == null) {
                             return 'Thứ tự phải là số';
+                          }
                           return null;
                         },
                       ),
@@ -873,11 +879,12 @@ class _LessonFormDialogState extends State<LessonFormDialog> {
                               variant: AppButtonVariant.outlined,
                               onPressed: () => _pickFile(true),
                               icon: const Icon(Icons.picture_as_pdf),
-                              label: _pdfFile != null
-                                  ? _pdfFile!.path.split('/').last
-                                  : isEditing && _currentPdfName != null
-                                  ? 'Giữ nguyên PDF'
-                                  : 'Chọn PDF',
+                              label:
+                                  _pdfFile != null
+                                      ? _pdfFile!.path.split('/').last
+                                      : isEditing && _currentPdfName != null
+                                      ? 'Giữ nguyên PDF'
+                                      : 'Chọn PDF',
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -886,11 +893,12 @@ class _LessonFormDialogState extends State<LessonFormDialog> {
                               variant: AppButtonVariant.outlined,
                               onPressed: () => _pickFile(false),
                               icon: const Icon(Icons.slideshow),
-                              label: _slideFile != null
-                                  ? _slideFile!.path.split('/').last
-                                  : isEditing && _currentSlideName != null
-                                  ? 'Giữ nguyên Slide'
-                                  : 'Chọn Slide',
+                              label:
+                                  _slideFile != null
+                                      ? _slideFile!.path.split('/').last
+                                      : isEditing && _currentSlideName != null
+                                      ? 'Giữ nguyên Slide'
+                                      : 'Chọn Slide',
                             ),
                           ),
                         ],

@@ -1,18 +1,17 @@
-import 'package:lms/services/base_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/api_config.dart';
 import 'package:lms/apps/config/app_router.dart';
 import 'package:lms/apps/config/app_theme.dart';
-import 'package:lms/apps/utils/customAppBar.dart';
-import 'package:lms/apps/utils/status_chip.dart';
 import 'package:lms/apps/ui/app_ui.dart';
+import 'package:lms/apps/utils/custom_snackbar.dart';
+import 'package:lms/apps/utils/status_chip.dart';
 import 'package:lms/blocs/mentors/mentor_detail_bloc.dart';
 import 'package:lms/blocs/mentors/mentors_event.dart';
 import 'package:lms/cubits/admin/admin_user_cubit.dart';
 import 'package:lms/models/role_model.dart';
 import 'package:lms/models/user_model.dart';
-import 'package:lms/apps/utils/custom_snackbar.dart';
+import 'package:lms/services/base_service.dart';
 
 /// Màu ngữ nghĩa của theme hiện tại.
 AppColors _c(BuildContext context) => AppColors.of(context);
@@ -97,7 +96,10 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
               children: [
                 Icon(currentRole.icon, color: currentRole.colorOf(context)),
                 const SizedBox(width: 12),
-                const AppText('Cập nhật vai trò', variant: AppTextVariant.titleLarge),
+                const AppText(
+                  'Cập nhật vai trò',
+                  variant: AppTextVariant.titleLarge,
+                ),
               ],
             ),
             content: Column(
@@ -114,11 +116,17 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                   return Card(
                     margin: const EdgeInsets.only(bottom: 8),
                     elevation: isSelected ? 2 : 0,
-                    color: isSelected ? role.colorOf(context).withValues(alpha: 0.1) : null,
+                    color:
+                        isSelected
+                            ? role.colorOf(context).withValues(alpha: 0.1)
+                            : null,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                       side: BorderSide(
-                        color: isSelected ? role.colorOf(context) : Colors.transparent,
+                        color:
+                            isSelected
+                                ? role.colorOf(context)
+                                : Colors.transparent,
                         width: 2,
                       ),
                     ),
@@ -159,7 +167,9 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: role.colorOf(context).withValues(alpha: 0.1),
+                                color: role
+                                    .colorOf(context)
+                                    .withValues(alpha: 0.1),
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
@@ -178,7 +188,10 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                                     style: theme.textTheme.titleMedium
                                         ?.copyWith(
                                           fontWeight: FontWeight.bold,
-                                          color: isSelected ? role.colorOf(context) : null,
+                                          color:
+                                              isSelected
+                                                  ? role.colorOf(context)
+                                                  : null,
                                         ),
                                   ),
                                   const SizedBox(height: 4),
@@ -187,7 +200,9 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color:
                                           isSelected
-                                              ? role.colorOf(context).withValues(alpha: 0.8)
+                                              ? role
+                                                  .colorOf(context)
+                                                  .withValues(alpha: 0.8)
                                               : theme
                                                   .textTheme
                                                   .bodySmall
@@ -198,7 +213,10 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                               ),
                             ),
                             if (isSelected)
-                              Icon(Icons.check_circle, color: role.colorOf(context)),
+                              Icon(
+                                Icons.check_circle,
+                                color: role.colorOf(context),
+                              ),
                           ],
                         ),
                       ),
@@ -515,7 +533,9 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
         builder: (context, state) {
           if (state is AdminUserLoading || _isLoading) {
             // Chỉ hiển thị loading indicator ở giữa
-            return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.mentors));
+            return const AppScreenPadding(
+              child: AppLoadingState(variant: AppLoadingVariant.mentors),
+            );
           }
           if (state is AdminUserError) {
             return _buildErrorState(state.message, colorScheme, theme);
@@ -570,7 +590,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
           ),
           const SizedBox(height: 8),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
               message,
               textAlign: TextAlign.center,
@@ -670,9 +690,10 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                       width: 16,
                       height: 16,
                       decoration: BoxDecoration(
-                        color: isActive
-                            ? AppColors.of(context).success
-                            : AppColors.of(context).error,
+                        color:
+                            isActive
+                                ? AppColors.of(context).success
+                                : AppColors.of(context).error,
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: colorScheme.surface,
@@ -726,9 +747,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                         StatusChip(
                           label: isActive ? 'Đang hoạt động' : 'Bị khoá',
                           tone:
-                              isActive
-                                  ? StatusTone.success
-                                  : StatusTone.error,
+                              isActive ? StatusTone.success : StatusTone.error,
                         ),
                       ],
                     ),
@@ -784,7 +803,10 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
       context: context,
       builder:
           (ctx) => AppAlertDialog(
-            title: const AppText('Xoá người dùng', variant: AppTextVariant.titleLarge),
+            title: const AppText(
+              'Xoá người dùng',
+              variant: AppTextVariant.titleLarge,
+            ),
             content: AppText(
               'Bạn có chắc muốn xoá "${user.name}"? '
               'Thao tác này không thể hoàn tác.',
@@ -863,7 +885,10 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
       context: context,
       builder:
           (context) => AppAlertDialog(
-            title: const AppText('Thông tin trợ giúp', variant: AppTextVariant.titleLarge),
+            title: const AppText(
+              'Thông tin trợ giúp',
+              variant: AppTextVariant.titleLarge,
+            ),
             content: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

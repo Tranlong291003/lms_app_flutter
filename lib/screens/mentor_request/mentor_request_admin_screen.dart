@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/api_config.dart';
-import 'package:lms/apps/utils/customAppBar.dart';
-import 'package:lms/apps/utils/custom_snackbar.dart';
 import 'package:lms/apps/config/app_theme.dart';
+import 'package:lms/apps/ui/app_ui.dart';
+import 'package:lms/apps/utils/custom_snackbar.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
 import 'package:lms/apps/utils/status_chip.dart';
-import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/mentor_request_cubit.dart';
 
 class MentorRequestAdminScreen extends StatefulWidget {
@@ -61,7 +60,10 @@ class _MentorRequestAdminScreenState extends State<MentorRequestAdminScreen> {
       builder: (ctx) {
         String? inputReason;
         return AppAlertDialog(
-          title: const AppText('Nhập lý do từ chối', variant: AppTextVariant.titleLarge),
+          title: const AppText(
+            'Nhập lý do từ chối',
+            variant: AppTextVariant.titleLarge,
+          ),
           content: AppTextField(
             autofocus: true,
             maxLines: 3,
@@ -136,7 +138,9 @@ class _MentorRequestAdminScreenState extends State<MentorRequestAdminScreen> {
       body: BlocBuilder<MentorRequestCubit, MentorRequestState>(
         builder: (context, state) {
           if (state is MentorRequestLoading) {
-            return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.mentors));
+            return const AppScreenPadding(
+              child: AppLoadingState(variant: AppLoadingVariant.mentors),
+            );
           }
           if (state is MentorRequestError) {
             return EmptyStateWidget(
@@ -145,8 +149,11 @@ class _MentorRequestAdminScreenState extends State<MentorRequestAdminScreen> {
               message: state.message,
               isError: true,
               actionLabel: 'Thử lại',
-              onAction: () =>
-                  context.read<MentorRequestCubit>().fetchAllUpgradeRequests(),
+              onAction:
+                  () =>
+                      context
+                          .read<MentorRequestCubit>()
+                          .fetchAllUpgradeRequests(),
             );
           }
           if (state is MentorRequestListLoaded) {
@@ -212,8 +219,7 @@ class _MentorRequestAdminScreenState extends State<MentorRequestAdminScreen> {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
                           child:
-                              (req['image_url']?.toString().isNotEmpty ??
-                                      false)
+                              (req['image_url']?.toString().isNotEmpty ?? false)
                                   ? Image.network(
                                     // API trả đường dẫn TƯƠNG ĐỐI
                                     // (`/uploads/mentor_requests/...`), phải

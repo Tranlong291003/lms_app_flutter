@@ -84,7 +84,9 @@ class _MyOngoingCoursesScreenState extends State<MyOngoingCoursesScreen> {
           if (state is EnrolledCourseLoading) {
             return const Padding(
               padding: EdgeInsets.all(AppSpacing.lg),
-              child: AppLoadingState(variant: AppLoadingVariant.enrolledCourses),
+              child: AppLoadingState(
+                variant: AppLoadingVariant.enrolledCourses,
+              ),
             );
           } else if (state is EnrolledCourseError) {
             return AppErrorState(
@@ -112,6 +114,7 @@ class _MyOngoingCoursesScreenState extends State<MyOngoingCoursesScreen> {
                 _loadEnrolledCourses();
               },
               child: ListView.separated(
+                physics: const ClampingScrollPhysics(),
                 padding: listPaddingWithBottomInset(context),
                 itemCount: state.ongoingCourses.length,
                 separatorBuilder:

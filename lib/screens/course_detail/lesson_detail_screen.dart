@@ -177,7 +177,6 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
           isFullScreen
               ? null
               : AppAppBar(
-                automaticallyImplyLeading: false, // ẩn nút back
                 title: AppText(
                   'Chi tiết bài học',
                   variant: AppTextVariant.titleLarge,

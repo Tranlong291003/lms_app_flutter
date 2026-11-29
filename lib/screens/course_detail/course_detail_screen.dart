@@ -28,8 +28,10 @@ class CourseDetailScreen extends StatefulWidget {
   State<CourseDetailScreen> createState() => _CourseDetailScreenState();
 }
 
-class _CourseDetailScreenState extends State<CourseDetailScreen> {
+class _CourseDetailScreenState extends State<CourseDetailScreen>
+    with SingleTickerProviderStateMixin {
   late BookmarkCubit _bookmarkCubit;
+  late TabController _tabController;
   final ScrollController _scrollController = ScrollController();
   bool _showCollapsedHeader = false;
   bool? _isEnrolled;
@@ -37,6 +39,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
   @override
   void initState() {
     super.initState();
+    _tabController = TabController(length: 3, vsync: this);
     final uid = context.read<AuthCubit>().state.userId;
     final bookmarkService = BookmarkService();
     final bookmarkRepository = BookmarkRepository(bookmarkService);
@@ -78,6 +81,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
 
   @override
   void dispose() {
+    _tabController.dispose();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _bookmarkCubit.close();
@@ -129,87 +133,90 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
 
           return BlocProvider.value(
             value: _bookmarkCubit,
-            child: DefaultTabController(
-              length: 3,
-              child: AppScreen(
-                safeArea: false,
-                backgroundColor: theme.scaffoldBackgroundColor,
-                body: NestedScrollView(
-                  controller: _scrollController,
-                  headerSliverBuilder:
-                      (context, innerBoxIsScrolled) => [
-                        CourseAppBarDynamic(
-                          imageUrl: ApiConfig.getImageUrl(detail.thumbnailUrl),
-                          title: detail.title,
-                          priceText: priceText,
-                          isFree: detail.price <= 0,
-                          showCollapsedHeader: _showCollapsedHeader,
-                        ),
-                        SliverToBoxAdapter(
-                          child: _CourseHeaderSection(detail: detail),
-                        ),
-                        SliverPersistentHeader(
-                          pinned: true,
-                          delegate: CourseTabBarDelegate(
-                            backgroundColor: theme.scaffoldBackgroundColor,
-                          ),
-                        ),
-                      ],
-                  body: TabBarView(
-                    children: [
-                      AboutTab(
-                        description: detail.description,
-                        instructorName: detail.instructorName,
-                        instructorAvatarUrl: detail.instructorAvatarUrl,
-                        instructorBio: detail.instructorBio,
-                        instructorUid: detail.instructorUid,
-                        language: detail.language,
-                        tags: detail.tags,
-                        level: detail.level,
-                        hasBottomBar: hasBottomBar,
+            child: AppScreen(
+              safeArea: false,
+              backgroundColor: theme.scaffoldBackgroundColor,
+              body: NestedScrollView(
+                controller: _scrollController,
+                scrollBehavior: const MaterialScrollBehavior().copyWith(
+                  overscroll: false,
+                ),
+                physics: const ClampingScrollPhysics(),
+                headerSliverBuilder:
+                    (context, innerBoxIsScrolled) => [
+                      CourseAppBarDynamic(
+                        imageUrl: ApiConfig.getImageUrl(detail.thumbnailUrl),
+                        title: detail.title,
+                        priceText: priceText,
+                        isFree: detail.price <= 0,
+                        showCollapsedHeader: _showCollapsedHeader,
                       ),
-                      LessonsTab(
-                        courseId: detail.courseId,
-                        hasBottomBar: hasBottomBar,
+                      SliverToBoxAdapter(
+                        child: _CourseHeaderSection(detail: detail),
                       ),
-                      ReviewsTab(
-                        courseId: detail.courseId,
-                        hasBottomBar: hasBottomBar,
-                        isEnrolled: _isEnrolled == true,
+                      SliverPersistentHeader(
+                        pinned: true,
+                        delegate: CourseTabBarDelegate(
+                          backgroundColor: theme.scaffoldBackgroundColor,
+                          controller: _tabController,
+                        ),
                       ),
                     ],
-                  ),
+                body: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    AboutTab(
+                      description: detail.description,
+                      instructorName: detail.instructorName,
+                      instructorAvatarUrl: detail.instructorAvatarUrl,
+                      instructorBio: detail.instructorBio,
+                      instructorUid: detail.instructorUid,
+                      language: detail.language,
+                      tags: detail.tags,
+                      level: detail.level,
+                      hasBottomBar: hasBottomBar,
+                    ),
+                    LessonsTab(
+                      courseId: detail.courseId,
+                      hasBottomBar: hasBottomBar,
+                    ),
+                    ReviewsTab(
+                      courseId: detail.courseId,
+                      hasBottomBar: hasBottomBar,
+                      isEnrolled: _isEnrolled == true,
+                    ),
+                  ],
                 ),
-                bottomNavigationBar:
-                    hasBottomBar
-                        ? Container(
-                          decoration: BoxDecoration(
-                            color: theme.scaffoldBackgroundColor,
-                            border: Border(
-                              top: BorderSide(
-                                color: theme.colorScheme.outlineVariant
-                                    .withValues(alpha: 0.35),
-                              ),
+              ),
+              bottomNavigationBar:
+                  hasBottomBar
+                      ? Container(
+                        decoration: BoxDecoration(
+                          color: theme.scaffoldBackgroundColor,
+                          border: Border(
+                            top: BorderSide(
+                              color: theme.colorScheme.outlineVariant
+                                  .withValues(alpha: 0.35),
                             ),
                           ),
-                          padding: EdgeInsets.fromLTRB(
-                            AppSpacing.xl,
-                            AppSpacing.md,
-                            AppSpacing.xl,
-                            bottomInset + AppSpacing.md,
-                          ),
-                          child: EnrollButton(
-                            userUid: userUid,
-                            courseId: detail.courseId,
-                            price: detail.price,
-                            discountPrice: detail.discountPrice,
-                            onEnrolled: () {
-                              if (mounted) setState(() => _isEnrolled = true);
-                            },
-                          ),
-                        )
-                        : null,
-              ),
+                        ),
+                        padding: EdgeInsets.fromLTRB(
+                          AppSpacing.xl,
+                          AppSpacing.md,
+                          AppSpacing.xl,
+                          bottomInset + AppSpacing.md,
+                        ),
+                        child: EnrollButton(
+                          userUid: userUid,
+                          courseId: detail.courseId,
+                          price: detail.price,
+                          discountPrice: detail.discountPrice,
+                          onEnrolled: () {
+                            if (mounted) setState(() => _isEnrolled = true);
+                          },
+                        ),
+                      )
+                      : null,
             ),
           );
         }
@@ -339,7 +346,7 @@ class CourseAppBarDynamic extends StatelessWidget {
             children: [
               if (imageUrl != null && imageUrl!.isNotEmpty)
                 Image.network(
-                  imageUrl!,
+                  ApiConfig.getImageUrl(imageUrl),
                   fit: BoxFit.cover,
                   errorBuilder:
                       (_, __, ___) => Container(

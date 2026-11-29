@@ -1,16 +1,15 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:lms/apps/config/app_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lms/apps/config/api_config.dart';
 import 'package:lms/apps/config/app_dimens.dart';
+import 'package:lms/apps/config/app_theme.dart';
 import 'package:lms/apps/ui/app_ui.dart';
-import 'package:lms/apps/utils/customAppBar.dart';
-import 'package:lms/apps/utils/empty_state_widget.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
+import 'package:lms/apps/utils/empty_state_widget.dart';
 import 'package:lms/cubits/category/category_cubit.dart';
 import 'package:lms/screens/login/cubit/auth_cubit.dart';
 
@@ -40,7 +39,6 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
     _searchController.dispose();
     super.dispose();
   }
-
 
   String? _getIconUrl(String? icon) {
     if (icon == null || icon.isEmpty) return null;
@@ -89,8 +87,8 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
                     message: state.message,
                     isError: true,
                     actionLabel: 'Thử lại',
-                    onAction: () =>
-                        context.read<CategoryCubit>().fetchAllCategory(),
+                    onAction:
+                        () => context.read<CategoryCubit>().fetchAllCategory(),
                   );
                 }
                 if (state is CategoryLoaded) {
@@ -118,7 +116,8 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
                         : EmptyStateWidget(
                           icon: Icons.search_off_rounded,
                           title: 'Không tìm thấy danh mục',
-                          message: 'Không có danh mục nào khớp "$_searchQuery".',
+                          message:
+                              'Không có danh mục nào khớp "$_searchQuery".',
                         );
                   }
 
@@ -329,7 +328,9 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
                               onPressed:
                                   () => Navigator.of(dialogContext).pop(),
                               icon: const Icon(Icons.close_rounded),
-                              color: colorScheme.onPrimary.withValues(alpha: 0.8),
+                              color: colorScheme.onPrimary.withValues(
+                                alpha: 0.8,
+                              ),
                               style: IconButton.styleFrom(
                                 backgroundColor: colorScheme.onPrimary
                                     .withValues(alpha: 0.12),
@@ -361,18 +362,24 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
                                     color:
                                         selectedIcon != null
                                             ? Colors.transparent
-                                            : colorScheme.primary.withValues(alpha: 0.07),
+                                            : colorScheme.primary.withValues(
+                                              alpha: 0.07,
+                                            ),
                                     borderRadius: BorderRadius.circular(20),
                                     border: Border.all(
                                       color:
                                           selectedIcon != null
                                               ? colorScheme.primary
-                                              : colorScheme.primary.withValues(alpha: 0.18),
+                                              : colorScheme.primary.withValues(
+                                                alpha: 0.18,
+                                              ),
                                       width: 2,
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: colorScheme.shadow.withValues(alpha: 0.08),
+                                        color: colorScheme.shadow.withValues(
+                                          alpha: 0.08,
+                                        ),
                                         blurRadius: 8,
                                         offset: const Offset(0, 2),
                                       ),
@@ -628,7 +635,6 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
     );
   }
 
-
   Future<void> _showDeleteConfirmation(
     BuildContext context,
     int id,
@@ -863,7 +869,9 @@ class _DescriptionTextFieldState extends State<DescriptionTextField>
               decoration: InputDecoration(
                 hintText: widget.hintText,
                 hintStyle: TextStyle(
-                  color: widget.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                  color: widget.colorScheme.onSurfaceVariant.withValues(
+                    alpha: 0.7,
+                  ),
                   fontSize: 16,
                 ),
                 prefixIcon: AnimatedBuilder(

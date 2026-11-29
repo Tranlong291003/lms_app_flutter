@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_theme.dart';
 import 'package:intl/intl.dart';
 import 'package:lms/apps/config/api_config.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 
 /// Màu ngữ nghĩa của theme hiện tại.
 AppColors _c(BuildContext context) => AppColors.of(context);
@@ -17,7 +18,6 @@ class InfoTab extends StatelessWidget {
     final colors = theme.colorScheme;
     final textTheme = theme.textTheme;
     final radius12 = BorderRadius.circular(12);
-    final screenWidth = MediaQuery.of(context).size.width;
 
     return ListView(
       padding: EdgeInsets.zero,
@@ -40,12 +40,12 @@ class InfoTab extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(16),
               child:
-                  course['thumbnail_url'] != null
+                  course['thumbnail_url'] != null &&
+                          course['thumbnail_url'].toString().isNotEmpty
                       ? CachedNetworkImage(
-                        imageUrl:
-                            course['thumbnail_url']!.startsWith('http')
-                                ? course['thumbnail_url']!
-                                : '${ApiConfig.baseUrl}${course['thumbnail_url']}',
+                        imageUrl: ApiConfig.getImageUrl(
+                          course['thumbnail_url'].toString(),
+                        ),
                         fit: BoxFit.cover,
                         height: 180,
                         width: double.infinity,
@@ -78,19 +78,20 @@ class InfoTab extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 course['title'] ?? 'Không có tên',
                 style: textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
-                textAlign: TextAlign.center,
+                textAlign: TextAlign.start,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 8),
               Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   _Stars(rating: (course['rating'] ?? 0).toDouble()),
                   const SizedBox(width: 6),
@@ -111,21 +112,20 @@ class InfoTab extends StatelessWidget {
         // ---------- CHIP THÔNG TIN ----------
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
               _InfoChip(
                 icon: Icons.category,
                 label: course['category_name'] ?? 'Chưa phân loại',
                 color: colors.primary,
               ),
-              const SizedBox(width: 8),
               _InfoChip(
                 icon: Icons.layers,
                 label: course['level'] ?? 'Cơ bản',
                 color: colors.secondary,
               ),
-              const SizedBox(width: 8),
               _InfoChip(
                 icon: Icons.language,
                 label: course['language'] ?? 'Tiếng Việt',
@@ -138,7 +138,7 @@ class InfoTab extends StatelessWidget {
         // ---------- GIÁ ----------
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: _buildPriceSection(course, colors),
+          child: _buildPriceSection(course, colors, textTheme),
         ),
 
         // ---------- MÔ TẢ ----------
@@ -222,7 +222,9 @@ class InfoTab extends StatelessWidget {
                           .map(
                             (tag) => Chip(
                               label: Text(tag.trim()),
-                              backgroundColor: colors.primary.withValues(alpha: .1),
+                              backgroundColor: colors.primary.withValues(
+                                alpha: .1,
+                              ),
                               labelStyle: textTheme.labelSmall,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,
@@ -239,43 +241,51 @@ class InfoTab extends StatelessWidget {
   }
 
   // Thêm widget hiển thị giá và giá khuyến mãi
-  Widget _buildPriceSection(Map<String, dynamic> course, ColorScheme colors) {
-    final price = course['price'];
-    final discount = course['discount_price'];
+  Widget _buildPriceSection(
+    Map<String, dynamic> course,
+    ColorScheme colors,
+    TextTheme textTheme,
+  ) {
+    final price = course['price'] as num?;
+    final discount = course['discount_price'] as num?;
     final hasDiscount = discount != null && discount > 0 && discount != price;
+    final isFree = price == null || price <= 0;
+    final displayPrice = hasDiscount ? discount : price;
+    final formatter = NumberFormat.decimalPattern('vi_VN');
 
     return Row(
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: colors.primary,
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: Text(
-            hasDiscount
-                ? '${NumberFormat.decimalPattern().format(discount)}đ'
-                : price == null || price == 0
-                ? 'Miễn phí'
-                : '${NumberFormat.decimalPattern().format(price)}đ',
-            style: TextStyle(
-              color: colors.onPrimary,
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-            ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Giá khóa học',
+                style: textTheme.labelMedium?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                isFree ? 'Miễn phí' : '${formatter.format(displayPrice)} ₫',
+                style: textTheme.titleLarge?.copyWith(
+                  color: isFree ? colors.tertiary : colors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ),
         ),
-        if (hasDiscount) ...[
-          const SizedBox(width: 8),
+        if (hasDiscount)
           Text(
-            '${NumberFormat.decimalPattern().format(price)}đ',
+            '${formatter.format(price)} ₫',
             style: TextStyle(
               decoration: TextDecoration.lineThrough,
-              color: colors.onSurface.withValues(alpha: 0.6),
-              fontSize: 12,
+              color: colors.onSurfaceVariant,
+              fontSize: 13,
             ),
           ),
-        ],
       ],
     );
   }
@@ -317,12 +327,16 @@ class _InfoChip extends StatelessWidget {
         children: [
           Icon(icon, size: 16, color: color),
           const SizedBox(width: 6),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: color,
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: color,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],

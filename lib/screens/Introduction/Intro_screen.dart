@@ -3,8 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:introduction_screen/introduction_screen.dart';
 import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/screens/Introduction/cubit/intro_cubit.dart';
-import 'package:lms/screens/login/login_screen.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class IntroScreen extends StatefulWidget {
   const IntroScreen({super.key});

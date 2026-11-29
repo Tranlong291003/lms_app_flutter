@@ -167,7 +167,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -226,6 +226,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                     },
                   ),
                 ),
+                const SizedBox(height: AppSpacing.lg),
                 _buildSection(
                   title: 'Danh sách khoá học',
                   onTap:
@@ -233,7 +234,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                   child: Column(
                     children: [
                       CourseCategoryWidget(),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: AppSpacing.lg),
                       BlocBuilder<CourseCubit, CourseState>(
                         builder: (context, courseState) {
                           final categoryState =
@@ -316,17 +317,18 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
     required VoidCallback onTap,
     required Widget child,
   }) {
-    final textTheme = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            AppText(
-              title,
-              variant: AppTextVariant.titleMedium,
-              style: const TextStyle(fontWeight: FontWeight.bold),
+            Expanded(
+              child: AppText(
+                title,
+                variant: AppTextVariant.titleLarge,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
             AppButton.label(
               variant: AppButtonVariant.text,
@@ -336,7 +338,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         child,
       ],
     );

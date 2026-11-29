@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/api_config.dart';
-import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/config/app_router.dart';
 import 'package:lms/apps/ui/app_ui.dart';
-import 'package:lms/apps/utils/customAppBar.dart';
 import 'package:lms/blocs/theme/theme_bloc.dart';
 import 'package:lms/blocs/theme/theme_event.dart';
 import 'package:lms/blocs/user/user_bloc.dart';
@@ -115,7 +113,9 @@ class ProfileScreen extends StatelessWidget {
                       Text(
                         state.user.email ?? 'Chưa cập nhật email',
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                          color: theme.colorScheme.onSurface.withValues(
+                            alpha: 0.6,
+                          ),
                         ),
                       ),
                     ],
@@ -157,7 +157,9 @@ class ProfileScreen extends StatelessWidget {
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: theme.colorScheme.shadow.withValues(alpha: 0.1),
+                                  color: theme.colorScheme.shadow.withValues(
+                                    alpha: 0.1,
+                                  ),
                                   blurRadius: 4,
                                   offset: const Offset(0, 2),
                                 ),
@@ -183,7 +185,9 @@ class ProfileScreen extends StatelessWidget {
                     Text(
                       'Đang tải...',
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.6,
+                        ),
                       ),
                     ),
                   ],
@@ -205,9 +209,7 @@ class ProfileScreen extends StatelessWidget {
                   onTap: () {
                     final uid = context.read<AuthCubit>().state.userId;
                     if (uid != null && uid.isNotEmpty) {
-                      context.read<UserBloc>().add(
-                        GetUserByUidEvent(uid),
-                      );
+                      context.read<UserBloc>().add(GetUserByUidEvent(uid));
                       Navigator.pushNamed(context, AppRouter.editProfile);
                     }
                   },

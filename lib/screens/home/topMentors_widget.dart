@@ -52,7 +52,9 @@ class _TopMentorsState extends State<TopMentors> {
     // `height: 90` cứng: ở cỡ chữ lớn, dòng nhãn cần thêm chỗ và khung cứng sẽ
     // cắt mất chân chữ.
     const avatarRadius = 30.0;
-    final labelStyle = theme.textTheme.bodySmall?.copyWith(fontSize: 12);
+    final labelStyle = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurface,
+    );
     // Đo chiều cao dòng nhãn bằng `TextPainter` thay vì nhân `fontSize * height`:
     // cách nhân đó bỏ qua `textScaler` của hệ thống và phần leading/descent mà
     // engine cộng thêm, nên dòng chữ vẫn cao hơn ước lượng một chút và `Column`

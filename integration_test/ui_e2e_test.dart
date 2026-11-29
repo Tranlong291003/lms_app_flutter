@@ -17,9 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:lms/main.dart' as app;
-import 'package:lms/screens/login/cubit/auth_cubit.dart';
 import 'package:lms/services/auth_service.dart';
-import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _email = String.fromEnvironment(
@@ -80,7 +78,11 @@ void main() {
     await launchLoggedIn(tester);
 
     // Vào được app: thanh điều hướng dưới hiện ra.
-    await waitFor(tester, find.text('Trang chủ'), timeout: const Duration(seconds: 60));
+    await waitFor(
+      tester,
+      find.text('Trang chủ'),
+      timeout: const Duration(seconds: 60),
+    );
 
     // Trang chủ phải có dữ liệu thật từ API (không phải màn trắng).
     expect(
@@ -109,39 +111,48 @@ void main() {
     }
   });
 
-  testWidgets('Chi tiết khoá học trả phí hiển thị giá thật, không ghi "miễn phí"',
-      (tester) async {
-    await launchLoggedIn(tester);
-    await waitFor(tester, find.text('Trang chủ'), timeout: const Duration(seconds: 60));
+  testWidgets(
+    'Chi tiết khoá học trả phí hiển thị giá thật, không ghi "miễn phí"',
+    (tester) async {
+      await launchLoggedIn(tester);
+      await waitFor(
+        tester,
+        find.text('Trang chủ'),
+        timeout: const Duration(seconds: 60),
+      );
 
-    // Mở thẳng màn chi tiết khoá học trả phí qua router của app.
-    final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
-    navigator.pushNamed('/courseDetail', arguments: _paidCourseId);
-    await pumpFor(tester, duration: const Duration(seconds: 8));
+      // Mở thẳng màn chi tiết khoá học trả phí qua router của app.
+      final navigator = tester.state<NavigatorState>(
+        find.byType(Navigator).first,
+      );
+      navigator.pushNamed('/courseDetail', arguments: _paidCourseId);
+      await pumpFor(tester, duration: const Duration(seconds: 8));
 
-    // Nút đăng ký phải ghi giá, KHÔNG được ghi "miễn phí".
-    expect(
-      find.text('Đăng ký khoá học miễn phí'),
-      findsNothing,
-      reason: 'Khoá trả phí không được hiện nút "miễn phí" '
-          '(giá 899.000, giảm còn 599.000)',
-    );
-    await waitFor(
-      tester,
-      find.textContaining('Đăng ký khoá học ·'),
-      timeout: const Duration(seconds: 20),
-    );
+      // Nút đăng ký phải ghi giá, KHÔNG được ghi "miễn phí".
+      expect(
+        find.text('Đăng ký khoá học miễn phí'),
+        findsNothing,
+        reason:
+            'Khoá trả phí không được hiện nút "miễn phí" '
+            '(giá 899.000, giảm còn 599.000)',
+      );
+      await waitFor(
+        tester,
+        find.textContaining('Đăng ký khoá học ·'),
+        timeout: const Duration(seconds: 20),
+      );
 
-    expect(
-      find.textContaining('599.000'),
-      findsWidgets,
-      reason: 'Phải hiển thị giá khuyến mãi thật của khoá học',
-    );
+      expect(
+        find.textContaining('599.000'),
+        findsWidgets,
+        reason: 'Phải hiển thị giá khuyến mãi thật của khoá học',
+      );
 
-    expect(
-      tester.takeException(),
-      isNull,
-      reason: 'Màn chi tiết khoá học không được tràn bố cục',
-    );
-  });
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: 'Màn chi tiết khoá học không được tràn bố cục',
+      );
+    },
+  );
 }

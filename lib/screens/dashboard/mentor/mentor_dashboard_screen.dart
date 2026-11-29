@@ -4,9 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/config/app_theme.dart';
-import 'package:lms/apps/utils/customAppBar.dart';
-import 'package:lms/apps/utils/custom_snackbar.dart';
 import 'package:lms/apps/ui/app_ui.dart';
+import 'package:lms/apps/utils/custom_snackbar.dart';
 import 'package:lms/apps/utils/stat_grid.dart';
 import 'package:lms/cubits/admin/app_stats_cubit.dart';
 import 'package:lms/repositories/app_stats_repository.dart';
@@ -42,7 +41,11 @@ class MentorDashboardScreen extends StatelessWidget {
           (route) => false,
         );
       });
-      return const AppScreen(body: AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.dashboard)));
+      return const AppScreen(
+        body: AppScreenPadding(
+          child: AppLoadingState(variant: AppLoadingVariant.dashboard),
+        ),
+      );
     }
 
     return BlocProvider(
@@ -56,7 +59,15 @@ class MentorDashboardScreen extends StatelessWidget {
       },
       child: AppScreen(
         safeArea: false,
-        appBar: const AppSearchAppBar(title: 'Trang chủ', centerTitle: true),
+        appBar: const AppAppBar(
+          centerTitle: true,
+          automaticallyImplyLeading: false,
+          title: AppText(
+            'Dashboard',
+            variant: AppTextVariant.titleLarge,
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ),
         body: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           child: Column(
@@ -82,7 +93,9 @@ class MentorDashboardScreen extends StatelessWidget {
                             'Loading stats...',
                             name: 'MentorDashboard',
                           );
-                          return const AppLoadingState(variant: AppLoadingVariant.dashboard);
+                          return const AppLoadingState(
+                            variant: AppLoadingVariant.dashboard,
+                          );
                         }
 
                         if (state is AppStatsError) {
@@ -156,7 +169,9 @@ class MentorDashboardScreen extends StatelessWidget {
                           'Unknown state: ${state.runtimeType}',
                           name: 'MentorDashboard',
                         );
-                        return const AppLoadingState(variant: AppLoadingVariant.dashboard);
+                        return const AppLoadingState(
+                          variant: AppLoadingVariant.dashboard,
+                        );
                       },
                     ),
                   ],
@@ -186,7 +201,8 @@ class MentorDashboardScreen extends StatelessWidget {
 
               // Chừa vùng an toàn dưới đáy (home indicator).
               SizedBox(
-                height: MediaQuery.viewPaddingOf(context).bottom + AppSpacing.xxl,
+                height:
+                    MediaQuery.viewPaddingOf(context).bottom + AppSpacing.xxl,
               ),
             ],
           ),

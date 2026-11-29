@@ -171,10 +171,7 @@ class _CourseManagementScreenState extends State<CourseManagementScreen>
       'price': course.price,
       'discount_price': course.discountPrice,
       'level': course.level,
-      'thumbnail':
-          course.thumbnailUrl != null
-              ? '${ApiConfig.baseUrl}${course.thumbnailUrl}'
-              : null,
+      'thumbnail': ApiConfig.getImageUrl(course.thumbnailUrl),
       'instructor_uid': course.instructorUid,
     };
     final result = await Navigator.push<bool>(
@@ -335,7 +332,7 @@ class _CourseManagementScreenState extends State<CourseManagementScreen>
           Icon(Icons.error_outline, size: 48, color: colors.error),
           const SizedBox(height: 16),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
               _errorMessage!,
               style: theme.textTheme.bodyLarge?.copyWith(color: colors.error),
@@ -458,8 +455,9 @@ class _CourseManagementScreenState extends State<CourseManagementScreen>
                       child:
                           course.thumbnailUrl != null
                               ? CachedNetworkImage(
-                                imageUrl:
-                                    '${ApiConfig.baseUrl}${course.thumbnailUrl}',
+                                imageUrl: ApiConfig.getImageUrl(
+                                  course.thumbnailUrl,
+                                ),
                                 width: 90,
                                 height: 90,
                                 fit: BoxFit.cover,

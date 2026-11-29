@@ -45,6 +45,7 @@ class _MyCourseScreenState extends State<MyCourseScreen> {
         length: 2,
         child: AppScreen(
           appBar: AppAppBar(
+            centerTitle: true,
             title: const AppText(
               'Khoá học của tôi',
               variant: AppTextVariant.titleLarge,
@@ -73,17 +74,22 @@ class _MyCourseScreenState extends State<MyCourseScreen> {
               tabs: const [Tab(text: 'Đang học'), Tab(text: 'Đã hoàn thành')],
             ),
           ),
-          body: TabBarView(
-            children: [
-              MyOngoingCoursesScreen(
-                showCircular: showCircular,
-                enrolledCourseCubit: _enrolledCourseCubit,
-              ),
-              MyCompletedCoursesScreen(
-                showCircular: showCircular,
-                enrolledCourseCubit: _enrolledCourseCubit,
-              ),
-            ],
+          body: ScrollConfiguration(
+            behavior: const MaterialScrollBehavior().copyWith(
+              overscroll: false,
+            ),
+            child: TabBarView(
+              children: [
+                MyOngoingCoursesScreen(
+                  showCircular: showCircular,
+                  enrolledCourseCubit: _enrolledCourseCubit,
+                ),
+                MyCompletedCoursesScreen(
+                  showCircular: showCircular,
+                  enrolledCourseCubit: _enrolledCourseCubit,
+                ),
+              ],
+            ),
           ),
         ),
       ),

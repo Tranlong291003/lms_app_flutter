@@ -81,7 +81,7 @@ class _MentorRequestScreenState extends State<MentorRequestScreen> {
             centerTitle: true,
           ),
           body: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

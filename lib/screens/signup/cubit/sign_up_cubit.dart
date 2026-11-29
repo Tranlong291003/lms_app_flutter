@@ -1,10 +1,8 @@
-import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/app_router.dart';
 import 'package:lms/screens/login/cubit/auth_cubit.dart';
 import 'package:lms/services/auth_service.dart';
-import 'package:page_transition/page_transition.dart';
 
 part 'sign_up_state.dart';
 
@@ -76,7 +74,9 @@ class SignUpCubit extends Cubit<SignUpState> {
       // Đã có phiên -> về cổng vào app để vào thẳng trang chủ.
       Navigator.pushNamedAndRemoveUntil(context, AppRouter.home, (r) => false);
     } catch (e) {
-      emit(SignUpFailure(message: e.toString().replaceFirst('Exception: ', '')));
+      emit(
+        SignUpFailure(message: e.toString().replaceFirst('Exception: ', '')),
+      );
     }
   }
 }

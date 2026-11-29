@@ -84,7 +84,9 @@ class _MyCompletedCoursesScreenState extends State<MyCompletedCoursesScreen> {
           if (state is EnrolledCourseLoading) {
             return const Padding(
               padding: EdgeInsets.all(AppSpacing.lg),
-              child: AppLoadingState(variant: AppLoadingVariant.enrolledCourses),
+              child: AppLoadingState(
+                variant: AppLoadingVariant.enrolledCourses,
+              ),
             );
           } else if (state is EnrolledCourseError) {
             return AppErrorState(
@@ -110,6 +112,7 @@ class _MyCompletedCoursesScreenState extends State<MyCompletedCoursesScreen> {
                 _loadEnrolledCourses();
               },
               child: ListView.separated(
+                physics: const ClampingScrollPhysics(),
                 padding: listPaddingWithBottomInset(context),
                 itemCount: state.completedCourses.length,
                 separatorBuilder:

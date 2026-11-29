@@ -119,8 +119,10 @@ class _YoutubeVideoPlayerState extends State<YoutubeVideoPlayer> {
         progressColors: ProgressBarColors(
           playedColor: Theme.of(context).colorScheme.primary,
           handleColor: Theme.of(context).colorScheme.primary,
-          backgroundColor: _c(context).neutral!,
-          bufferedColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.4),
+          backgroundColor: _c(context).neutral,
+          bufferedColor: Theme.of(
+            context,
+          ).colorScheme.primary.withValues(alpha: 0.4),
         ),
         onEnded: (data) {
           if (widget.hideRelatedVideos) {

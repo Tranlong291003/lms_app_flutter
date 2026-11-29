@@ -5,11 +5,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/config/app_router.dart';
 import 'package:lms/apps/config/app_theme.dart';
-import 'package:lms/apps/utils/customAppBar.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
 import 'package:lms/apps/utils/stat_grid.dart';
 import 'package:lms/apps/utils/status_chip.dart';
-import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/admin/app_stats_cubit.dart';
 import 'package:lms/repositories/app_stats_repository.dart';
 import 'package:lms/screens/login/cubit/auth_cubit.dart';
@@ -42,7 +41,11 @@ class AdminDashboardScreen extends StatelessWidget {
           (route) => false,
         );
       });
-      return const AppScreen(body: AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.dashboard)));
+      return const AppScreen(
+        body: AppScreenPadding(
+          child: AppLoadingState(variant: AppLoadingVariant.dashboard),
+        ),
+      );
     }
 
     return BlocProvider(
@@ -56,7 +59,15 @@ class AdminDashboardScreen extends StatelessWidget {
       },
       child: AppScreen(
         safeArea: false,
-        appBar: const AppSearchAppBar(title: 'Trang điều khiển', centerTitle: true),
+        appBar: const AppAppBar(
+          centerTitle: true,
+          automaticallyImplyLeading: false,
+          title: AppText(
+            'Dashboard',
+            variant: AppTextVariant.titleLarge,
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ),
         body: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           child: Column(
@@ -82,7 +93,9 @@ class AdminDashboardScreen extends StatelessWidget {
                             'Loading stats...',
                             name: 'AdminDashboard',
                           );
-                          return const AppLoadingState(variant: AppLoadingVariant.dashboard);
+                          return const AppLoadingState(
+                            variant: AppLoadingVariant.dashboard,
+                          );
                         }
 
                         if (state is AppStatsError) {
@@ -147,7 +160,9 @@ class AdminDashboardScreen extends StatelessWidget {
                           'Unknown state: ${state.runtimeType}',
                           name: 'AdminDashboard',
                         );
-                        return const AppLoadingState(variant: AppLoadingVariant.dashboard);
+                        return const AppLoadingState(
+                          variant: AppLoadingVariant.dashboard,
+                        );
                       },
                     ),
                   ],
@@ -170,7 +185,8 @@ class AdminDashboardScreen extends StatelessWidget {
               // Chừa vùng an toàn dưới đáy (home indicator) thay vì hằng số
               // 40px cứng.
               SizedBox(
-                height: MediaQuery.viewPaddingOf(context).bottom + AppSpacing.xxl,
+                height:
+                    MediaQuery.viewPaddingOf(context).bottom + AppSpacing.xxl,
               ),
             ],
           ),

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lms/apps/ui/app_ui.dart';
-import 'package:lms/apps/utils/customAppBar.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
 import 'package:lms/cubits/category/category_cubit.dart';
 import 'package:lms/cubits/courses/course_cubit.dart';
@@ -222,7 +221,7 @@ class _CourseFormScreenState extends State<CourseFormScreen> {
           ),
         ),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
           child: Form(
             key: _formKey,
             child: Column(
@@ -296,192 +295,176 @@ class _CourseFormScreenState extends State<CourseFormScreen> {
                 const SizedBox(height: 32),
 
                 // Form Fields Section
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: colorScheme.surface,
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: [
-                      BoxShadow(
-                        color: colorScheme.shadow.withValues(alpha: 0.05),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Thông tin khóa học',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.primary,
                       ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Thông tin khóa học',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.primary,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      _buildTextField(
-                        _titleController,
-                        'Tên khóa học',
-                        Icons.title,
-                        validator:
-                            (v) =>
-                                v == null || v.isEmpty
-                                    ? 'Nhập tên khóa học'
-                                    : null,
-                      ),
-                      const SizedBox(height: 20),
-                      _buildTextField(
-                        _descriptionController,
-                        'Mô tả',
-                        Icons.description,
-                        maxLines: 3,
-                        validator:
-                            (v) => v == null || v.isEmpty ? 'Nhập mô tả' : null,
-                      ),
-                      const SizedBox(height: 20),
-                      // Category Dropdown
-                      BlocBuilder<CategoryCubit, CategoryState>(
-                        builder: (context, state) {
-                          if (state is CategoryLoading) {
-                            return const AppSkeleton.card(height: 56);
-                          }
-                          if (state is CategoryLoaded) {
-                            _categories = state.categories;
-                            if (_selectedCategoryId == null &&
-                                _categories.isNotEmpty) {
+                    ),
+                    const SizedBox(height: 24),
+                    _buildTextField(
+                      _titleController,
+                      'Tên khóa học',
+                      Icons.title,
+                      validator:
+                          (v) =>
+                              v == null || v.isEmpty
+                                  ? 'Nhập tên khóa học'
+                                  : null,
+                    ),
+                    const SizedBox(height: 20),
+                    _buildTextField(
+                      _descriptionController,
+                      'Mô tả',
+                      Icons.description,
+                      maxLines: 3,
+                      validator:
+                          (v) => v == null || v.isEmpty ? 'Nhập mô tả' : null,
+                    ),
+                    const SizedBox(height: 20),
+                    // Category Dropdown
+                    BlocBuilder<CategoryCubit, CategoryState>(
+                      builder: (context, state) {
+                        if (state is CategoryLoading) {
+                          return const AppSkeleton.card(height: 56);
+                        }
+                        if (state is CategoryLoaded) {
+                          _categories = state.categories;
+                          if (_selectedCategoryId == null &&
+                              _categories.isNotEmpty) {
+                            _selectedCategoryId = _categories[0].categoryId;
+                            _selectedCategoryName = _categories[0].name;
+                          } else if (_selectedCategoryId != null &&
+                              _categories.isNotEmpty) {
+                            final found = _categories.where(
+                              (c) => c.categoryId == _selectedCategoryId,
+                            );
+                            if (found.isEmpty) {
                               _selectedCategoryId = _categories[0].categoryId;
                               _selectedCategoryName = _categories[0].name;
-                            } else if (_selectedCategoryId != null &&
-                                _categories.isNotEmpty) {
-                              final found = _categories.where(
-                                (c) => c.categoryId == _selectedCategoryId,
-                              );
-                              if (found.isEmpty) {
-                                _selectedCategoryId = _categories[0].categoryId;
-                                _selectedCategoryName = _categories[0].name;
-                              }
                             }
-                            return _buildDropdownField(
-                              value: _selectedCategoryId,
-                              items:
-                                  _categories
-                                      .map(
-                                        (cat) => DropdownMenuItem(
-                                          value: cat.categoryId,
-                                          child: Text(cat.name),
-                                        ),
-                                      )
-                                      .toList(),
-                              onChanged: (value) {
-                                if (value != null) {
-                                  setState(() {
-                                    _selectedCategoryId = value;
-                                    final cat = _categories.firstWhere(
-                                      (c) => c.categoryId == value,
-                                      orElse: () => _categories[0],
-                                    );
-                                    _selectedCategoryName = cat.name;
-                                  });
-                                }
-                              },
-                              label: 'Danh mục',
-                              icon: Icons.category,
-                              validator:
-                                  (v) => v == null ? 'Chọn danh mục' : null,
-                            );
                           }
-                          return const SizedBox();
-                        },
-                      ),
-                      const SizedBox(height: 20),
-                      // Level Dropdown
-                      _buildDropdownField(
-                        value: _selectedLevel,
-                        items:
-                            _levels
-                                .map(
-                                  (level) => DropdownMenuItem(
-                                    value: level,
-                                    child: Text(courseLevelLabel(level)),
-                                  ),
-                                )
-                                .toList(),
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() {
-                              _selectedLevel = value;
-                            });
-                          }
-                        },
-                        label: 'Trình độ',
-                        icon: Icons.leaderboard,
-                        validator:
-                            (v) =>
-                                v == null || v.isEmpty ? 'Chọn trình độ' : null,
-                      ),
-                      const SizedBox(height: 20),
-                      // Price Fields
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildTextField(
-                              _priceController,
-                              'Giá',
-                              Icons.attach_money,
-                              keyboardType: TextInputType.number,
-                              validator:
-                                  (v) =>
-                                      v == null || v.isEmpty
-                                          ? 'Nhập giá'
-                                          : null,
-                            ),
+                          return _buildDropdownField(
+                            value: _selectedCategoryId,
+                            items:
+                                _categories
+                                    .map(
+                                      (cat) => DropdownMenuItem(
+                                        value: cat.categoryId,
+                                        child: Text(cat.name),
+                                      ),
+                                    )
+                                    .toList(),
+                            onChanged: (value) {
+                              if (value != null) {
+                                setState(() {
+                                  _selectedCategoryId = value;
+                                  final cat = _categories.firstWhere(
+                                    (c) => c.categoryId == value,
+                                    orElse: () => _categories[0],
+                                  );
+                                  _selectedCategoryName = cat.name;
+                                });
+                              }
+                            },
+                            label: 'Danh mục',
+                            icon: Icons.category,
+                            validator:
+                                (v) => v == null ? 'Chọn danh mục' : null,
+                          );
+                        }
+                        return const SizedBox();
+                      },
+                    ),
+                    const SizedBox(height: 20),
+                    // Level Dropdown
+                    _buildDropdownField(
+                      value: _selectedLevel,
+                      items:
+                          _levels
+                              .map(
+                                (level) => DropdownMenuItem(
+                                  value: level,
+                                  child: Text(courseLevelLabel(level)),
+                                ),
+                              )
+                              .toList(),
+                      onChanged: (value) {
+                        if (value != null) {
+                          setState(() {
+                            _selectedLevel = value;
+                          });
+                        }
+                      },
+                      label: 'Trình độ',
+                      icon: Icons.leaderboard,
+                      validator:
+                          (v) =>
+                              v == null || v.isEmpty ? 'Chọn trình độ' : null,
+                    ),
+                    const SizedBox(height: 20),
+                    // Price Fields
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildTextField(
+                            _priceController,
+                            'Giá',
+                            Icons.attach_money,
+                            keyboardType: TextInputType.number,
+                            validator:
+                                (v) =>
+                                    v == null || v.isEmpty ? 'Nhập giá' : null,
                           ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: _buildTextField(
-                              _discountPriceController,
-                              'Giá KM',
-                              Icons.discount,
-                              keyboardType: TextInputType.number,
-                            ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: _buildTextField(
+                            _discountPriceController,
+                            'Giá KM',
+                            Icons.discount,
+                            keyboardType: TextInputType.number,
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-                      // Language Dropdown
-                      _buildDropdownField(
-                        value: _selectedLanguage,
-                        items:
-                            _languages
-                                .map(
-                                  (language) => DropdownMenuItem(
-                                    value: language,
-                                    child: Text(language),
-                                  ),
-                                )
-                                .toList(),
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() {
-                              _selectedLanguage = value;
-                            });
-                          }
-                        },
-                        label: 'Ngôn ngữ',
-                        icon: Icons.language,
-                        validator:
-                            (v) =>
-                                v == null || v.isEmpty ? 'Chọn ngôn ngữ' : null,
-                      ),
-                      const SizedBox(height: 20),
-                      _buildTextField(
-                        _tagsController,
-                        'Tags (phân cách bằng dấu phẩy)',
-                        Icons.sell,
-                      ),
-                    ],
-                  ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    // Language Dropdown
+                    _buildDropdownField(
+                      value: _selectedLanguage,
+                      items:
+                          _languages
+                              .map(
+                                (language) => DropdownMenuItem(
+                                  value: language,
+                                  child: Text(language),
+                                ),
+                              )
+                              .toList(),
+                      onChanged: (value) {
+                        if (value != null) {
+                          setState(() {
+                            _selectedLanguage = value;
+                          });
+                        }
+                      },
+                      label: 'Ngôn ngữ',
+                      icon: Icons.language,
+                      validator:
+                          (v) =>
+                              v == null || v.isEmpty ? 'Chọn ngôn ngữ' : null,
+                    ),
+                    const SizedBox(height: 20),
+                    _buildTextField(
+                      _tagsController,
+                      'Tags (phân cách bằng dấu phẩy)',
+                      Icons.sell,
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 32),
                 // Submit Button
@@ -546,11 +529,15 @@ class _CourseFormScreenState extends State<CourseFormScreen> {
         prefixIcon: Icon(icon, color: colorScheme.primary),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: colorScheme.outline.withValues(alpha: 0.5)),
+          borderSide: BorderSide(
+            color: colorScheme.outline.withValues(alpha: 0.5),
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: colorScheme.outline.withValues(alpha: 0.5)),
+          borderSide: BorderSide(
+            color: colorScheme.outline.withValues(alpha: 0.5),
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
@@ -593,11 +580,15 @@ class _CourseFormScreenState extends State<CourseFormScreen> {
         prefixIcon: Icon(icon, color: colorScheme.primary),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: colorScheme.outline.withValues(alpha: 0.5)),
+          borderSide: BorderSide(
+            color: colorScheme.outline.withValues(alpha: 0.5),
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: colorScheme.outline.withValues(alpha: 0.5)),
+          borderSide: BorderSide(
+            color: colorScheme.outline.withValues(alpha: 0.5),
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),

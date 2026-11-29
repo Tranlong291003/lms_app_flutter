@@ -32,7 +32,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
     leading: leading,
     actions: actions,
     bottom: bottom,
-    centerTitle: centerTitle,
+    centerTitle: centerTitle ?? false,
     automaticallyImplyLeading: automaticallyImplyLeading,
   );
 }

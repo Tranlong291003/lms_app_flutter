@@ -3,9 +3,13 @@ import 'package:lms/apps/config/app_dimens.dart';
 
 /// Thanh tab ghim cố định khi cuộn trong [NestedScrollView] của chi tiết khóa học.
 class CourseTabBarDelegate extends SliverPersistentHeaderDelegate {
-  CourseTabBarDelegate({required this.backgroundColor});
+  CourseTabBarDelegate({
+    required this.backgroundColor,
+    required this.controller,
+  });
 
   final Color backgroundColor;
+  final TabController controller;
 
   static const double _height = kTextTabBarHeight + 2;
 
@@ -29,6 +33,7 @@ class CourseTabBarDelegate extends SliverPersistentHeaderDelegate {
       color: backgroundColor,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       child: TabBar(
+        controller: controller,
         dividerColor: colors.outlineVariant.withValues(alpha: 0.4),
         labelColor: colors.primary,
         unselectedLabelColor: colors.onSurfaceVariant,

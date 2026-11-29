@@ -109,7 +109,7 @@ class _ForgotpasswordScreenState extends State<ForgotpasswordScreen>
       body: Center(
         child: SingleChildScrollView(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

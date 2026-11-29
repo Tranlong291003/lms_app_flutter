@@ -17,16 +17,11 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lms/apps/config/api_config.dart';
-import 'package:lms/models/bookmark_model.dart';
-import 'package:lms/models/category_model.dart';
-import 'package:lms/models/courses/course_detail_model.dart';
 import 'package:lms/models/courses/courses_model.dart';
 import 'package:lms/models/enrolledCourse_model.dart';
-import 'package:lms/models/lesson_model.dart';
 import 'package:lms/models/notification_model.dart';
 import 'package:lms/models/quiz/quiz_model.dart';
 import 'package:lms/models/quiz/quiz_result_model.dart';
-import 'package:lms/models/reivew_model.dart';
 import 'package:lms/models/user_model.dart';
 import 'package:lms/services/admin_user_service.dart';
 import 'package:lms/services/bookmark_service.dart';
@@ -34,7 +29,6 @@ import 'package:lms/services/category_service.dart';
 import 'package:lms/services/course_service.dart';
 import 'package:lms/services/lesson_service.dart';
 import 'package:lms/services/mentor_service.dart';
-import 'package:lms/services/question_service.dart';
 import 'package:lms/services/quiz_service.dart';
 import 'package:lms/services/review_service.dart';
 import 'package:lms/services/user_service.dart';
@@ -79,8 +73,10 @@ void main() {
     // Nạp token vào SharedPreferences — mọi Service đọc token qua BaseService.
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('auth_token', accessToken);
-    await prefs.setString('auth_refresh_token',
-        signup.data['refresh_token'] as String);
+    await prefs.setString(
+      'auth_refresh_token',
+      signup.data['refresh_token'] as String,
+    );
   });
 
   group('Auth & User (UserService)', () {
@@ -94,20 +90,23 @@ void main() {
       expect(user.isActive, isTrue);
     });
 
-    test('PUT /api/users/update/:id (multipart, birthdate YYYY-MM-DD)', () async {
-      final result = await UserService().updateProfile(
-        uid: uid,
-        name: 'E2E Flutter Updated',
-        phone: '0909999999',
-        bio: 'Bio từ test',
-        gender: 'male',
-        birthdate: DateTime(2000, 5, 15),
-      );
-      expect(result['user'], isA<User>());
-      final updated = result['user'] as User;
-      expect(updated.name, 'E2E Flutter Updated');
-      expect(updated.birthdate?.year, 2000);
-    });
+    test(
+      'PUT /api/users/update/:id (multipart, birthdate YYYY-MM-DD)',
+      () async {
+        final result = await UserService().updateProfile(
+          uid: uid,
+          name: 'E2E Flutter Updated',
+          phone: '0909999999',
+          bio: 'Bio từ test',
+          gender: 'male',
+          birthdate: DateTime(2000, 5, 15),
+        );
+        expect(result['user'], isA<User>());
+        final updated = result['user'] as User;
+        expect(updated.name, 'E2E Flutter Updated');
+        expect(updated.birthdate?.year, 2000);
+      },
+    );
 
     test('GET /api/users/listmentor → MentorService parse được', () async {
       final mentors = await MentorService().fetchAllMentors();
@@ -118,10 +117,7 @@ void main() {
     });
 
     test('GET /api/users (role=user) → 403 và ném lỗi rõ ràng', () async {
-      expect(
-        () => AdminUserService().getAllUsers(),
-        throwsA(isA<Exception>()),
-      );
+      expect(() => AdminUserService().getAllUsers(), throwsA(isA<Exception>()));
     });
   });
 
@@ -143,7 +139,8 @@ void main() {
 
     test('GET /api/courses → parse được CourseListResponse', () async {
       list = await CourseService().fetchAllCourses();
-      final total = list.approved.length + list.pending.length + list.rejected.length;
+      final total =
+          list.approved.length + list.pending.length + list.rejected.length;
       expect(total, greaterThan(0), reason: 'Cần có dữ liệu khóa học');
 
       for (final c in list.approved) {
@@ -182,7 +179,9 @@ void main() {
 
     test('GET /api/courses/mentor/:uid → parse được', () async {
       final instructorUid = list.approved.first.instructorUid;
-      final courses = await CourseService().getCoursesByInstructor(instructorUid);
+      final courses = await CourseService().getCoursesByInstructor(
+        instructorUid,
+      );
       expect(courses, isA<List<Course>>());
     });
   });
@@ -228,10 +227,7 @@ void main() {
     });
 
     test('getAllLessons → parse được Lesson (order/is_completed)', () async {
-      final lessons = await LessonService().getAllLessons(
-        course.courseId,
-        uid,
-      );
+      final lessons = await LessonService().getAllLessons(course.courseId, uid);
       expect(lessons, isNotEmpty);
       for (final l in lessons) {
         expect(l.lessonId, greaterThan(0));
@@ -240,24 +236,33 @@ void main() {
       }
     });
 
-    test('completeLesson → đánh dấu hoàn thành (gửi int, không phải chuỗi)',
-        () async {
-      final lessons = await LessonService().getAllLessons(course.courseId, uid);
-      final lesson = lessons.first;
-      // App gửi `lesson.lessonId` (int) và `lesson.courseId` (int).
-      await LessonService().completeLesson(
-        lesson.lessonId,
-        uid,
-        lesson.courseId,
-      );
+    test(
+      'completeLesson → đánh dấu hoàn thành (gửi int, không phải chuỗi)',
+      () async {
+        final lessons = await LessonService().getAllLessons(
+          course.courseId,
+          uid,
+        );
+        final lesson = lessons.first;
+        // App gửi `lesson.lessonId` (int) và `lesson.courseId` (int).
+        await LessonService().completeLesson(
+          lesson.lessonId,
+          uid,
+          lesson.courseId,
+        );
 
-      final refreshed = await LessonService().getAllLessons(
-        course.courseId,
-        uid,
-      );
-      final done = refreshed.firstWhere((l) => l.lessonId == lesson.lessonId);
-      expect(done.isCompleted, isTrue, reason: 'is_completed phải là true sau khi hoàn thành');
-    });
+        final refreshed = await LessonService().getAllLessons(
+          course.courseId,
+          uid,
+        );
+        final done = refreshed.firstWhere((l) => l.lessonId == lesson.lessonId);
+        expect(
+          done.isCompleted,
+          isTrue,
+          reason: 'is_completed phải là true sau khi hoàn thành',
+        );
+      },
+    );
   });
 
   group('Bookmark (BookmarkService)', () {
@@ -318,13 +323,16 @@ void main() {
       expect(results, isA<List<QuizResultModel>>());
     });
 
-    test('getQuizzesByCourseId → không lỗi khi khóa học chưa có quiz', () async {
-      final list = await CourseService().fetchAllCourses();
-      final quizzes = await QuizService().getQuizzesByCourseId(
-        list.approved.last.courseId,
-      );
-      expect(quizzes, isA<List<QuizModel>>());
-    });
+    test(
+      'getQuizzesByCourseId → không lỗi khi khóa học chưa có quiz',
+      () async {
+        final list = await CourseService().fetchAllCourses();
+        final quizzes = await QuizService().getQuizzesByCourseId(
+          list.approved.last.courseId,
+        );
+        expect(quizzes, isA<List<QuizModel>>());
+      },
+    );
   });
 
   group('Review (ReviewService)', () {
@@ -358,10 +366,7 @@ void main() {
         comment: 'Đã cập nhật',
       );
       final afterUpdate = await service.getCourseReviews(courseId);
-      expect(
-        afterUpdate.firstWhere((r) => r.reviewId == reviewId).rating,
-        4,
-      );
+      expect(afterUpdate.firstWhere((r) => r.reviewId == reviewId).rating, 4);
 
       // Xóa
       await service.deleteReview(reviewId: reviewId, userUid: uid);

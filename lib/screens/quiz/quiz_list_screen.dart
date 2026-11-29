@@ -114,7 +114,14 @@ class _QuizListScreenState extends State<QuizListScreen>
 
     if (_userUid == null) {
       return const AppScreen(
-        appBar: AppAppBar(title: AppText('Bài kiểm tra')),
+        appBar: AppAppBar(
+          centerTitle: true,
+          title: AppText(
+            'Bài kiểm tra',
+            variant: AppTextVariant.titleLarge,
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ),
         body: Center(
           child: AppText('Vui lòng đăng nhập để xem bài kiểm tra'),
         ),
@@ -125,7 +132,12 @@ class _QuizListScreenState extends State<QuizListScreen>
       value: _quizCubit,
       child: AppScreen(
         appBar: AppAppBar(
-          title: const AppText('Bài kiểm tra'),
+          centerTitle: true,
+          title: const AppText(
+            'Bài kiểm tra',
+            variant: AppTextVariant.titleLarge,
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
           bottom: TabBar(
             controller: _tabController,
             dividerColor: Colors.transparent,
@@ -196,7 +208,7 @@ class _QuizListScreenState extends State<QuizListScreen>
     if (courses.isEmpty) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32.0),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

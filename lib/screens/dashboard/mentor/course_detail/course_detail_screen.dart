@@ -23,12 +23,12 @@ class CourseDetailScreen extends StatelessWidget {
       child: AppScreen(
         safeArea: false,
         appBar: AppAppBar(
-          automaticallyImplyLeading: false, // ẩn nút back
           title: const AppText(
             'Chi tiết khóa học',
             variant: AppTextVariant.titleLarge,
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
+          centerTitle: false,
 
           bottom: TabBar(
             dividerColor: Colors.transparent,
