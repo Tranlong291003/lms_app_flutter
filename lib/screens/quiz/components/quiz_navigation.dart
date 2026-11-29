@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 
 class QuizNavigation extends StatelessWidget {
   final int currentQuestionIndex;
@@ -53,74 +54,40 @@ class QuizNavigation extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               // Previous button
-              ElevatedButton.icon(
+              AppButton.label(
+                variant: AppButtonVariant.tonal,
+                size: AppSize.small,
                 onPressed:
                     isFirstQuestion || isTimeUp || isSubmitted
                         ? null
                         : onPrevious,
                 icon: const Icon(Icons.arrow_back),
-                label: const Text('Câu trước'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      Theme.of(context).colorScheme.surfaceContainerHighest,
-                  foregroundColor: Theme.of(context).colorScheme.onSurface,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  elevation: 0,
-                ),
+                label: 'Câu trước',
               ),
               // Question counter
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Text(
+                child: AppText(
                   'Câu ${currentQuestionIndex + 1}/$totalQuestions',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
+                  variant: AppTextVariant.titleMedium,
+                  style: const TextStyle(fontWeight: FontWeight.w500),
                 ),
               ),
               // Next/Submit button
               if (isLastQuestion)
-                ElevatedButton.icon(
+                AppButton.label(
+                  size: AppSize.small,
                   onPressed:
                       isSubmitted || (isTimeUp && !submitFailed) ? null : onSubmit,
                   icon: const Icon(Icons.check),
-                  label: const Text('Nộp bài'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.primary,
-                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 0,
-                  ),
+                  label: 'Nộp bài',
                 )
               else
-                ElevatedButton.icon(
+                AppButton.label(
+                  size: AppSize.small,
                   onPressed: isTimeUp || isSubmitted ? null : onNext,
                   icon: const Icon(Icons.arrow_forward),
-                  label: const Text('Câu tiếp'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.primary,
-                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 0,
-                  ),
+                  label: 'Câu tiếp',
                 ),
             ],
           ),
