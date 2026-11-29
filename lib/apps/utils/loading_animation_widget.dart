@@ -1,15 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 
-/// Vòng xoay báo đang tải.
+/// Khối giữ chỗ báo đang tải dùng skeleton.
 ///
-/// Widget này dùng ở hai ngữ cảnh rất khác nhau:
-///  - phủ giữa màn hình (kích thước 24–48, có nền trắng + đổ bóng)
+/// Widget này dùng ở hai ngữ cảnh:
+///  - phủ giữa màn hình (kích thước 24–48, có nền + đổ bóng)
 ///  - nhét trong ô vuông nhỏ, ví dụ nút bookmark 24x24
-///
-/// Trước đây nó LUÔN cộng thêm `size * 0.42` padding mỗi bên, nên khi bị nhét
-/// vào ô 24x24 thì vùng vẽ cần 24 + 20 = 44px → tràn layout và hiện sọc vàng
-/// đen. Giờ kích thước được kẹp theo ràng buộc thực tế của ô chứa.
 class LoadingIndicator extends StatelessWidget {
   final double size;
 
@@ -24,22 +20,19 @@ class LoadingIndicator extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Kẹp theo ô chứa: phần padding chiếm 42% mỗi bên nên tổng chiếm
-        // ~1.84 lần `size`. Lấy tối đa 54% cạnh ngắn nhất để luôn vừa.
         final maxAllowed = constraints.hasBoundedHeight && constraints.hasBoundedWidth
             ? constraints.biggest.shortestSide * 0.54
             : double.infinity;
-        final effective = size < maxAllowed ? size : maxAllowed;
+        final rawEffective = size < maxAllowed ? size : maxAllowed;
+        final effective = rawEffective > 0 ? rawEffective : 16.0;
 
-        final dot = LoadingAnimationWidget.twistingDots(
-          leftDotColor: theme.colorScheme.primary,
-          rightDotColor: theme.colorScheme.secondary,
-          size: effective,
+        final skeleton = Semantics(
+          label: 'Đang tải nội dung',
+          child: AppSkeleton.circle(size: effective),
         );
 
-        // Chỗ quá chật (như nút bookmark) thì chỉ vẽ vòng xoay, không nền.
-        if (plain || effective <= 0) {
-          return Center(child: dot);
+        if (plain || rawEffective <= 0) {
+          return Center(child: skeleton);
         }
 
         return Center(
@@ -58,7 +51,7 @@ class LoadingIndicator extends StatelessWidget {
                 ),
               ],
             ),
-            child: dot,
+            child: skeleton,
           ),
         );
       },

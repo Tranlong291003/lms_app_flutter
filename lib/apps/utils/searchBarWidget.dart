@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:lms/apps/config/app_dimens.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 
 /// Ô tìm kiếm dùng chung.
 ///
@@ -116,16 +117,15 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
       child: Row(
         children: [
           Expanded(
-            child: TextField(
+            child: AppTextField(
               controller: _controller,
               onChanged: widget.onChanged,
-              onSubmitted: widget.onSubmitted,
+              onFieldSubmitted: widget.onSubmitted,
               autofocus: widget.autofocus,
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: colorScheme.onSurface,
               ),
               cursorColor: colorScheme.primary,
-              textAlign: TextAlign.start,
               decoration: InputDecoration(
                 prefixIcon: Icon(
                   Icons.search_rounded,
@@ -147,11 +147,11 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
                 isDense: true,
                 suffixIcon:
                     _showClearButton
-                        ? IconButton(
+                        ? AppIconButton(
+                            size: AppSize.small,
                             icon: Icon(
                               Icons.clear,
                               color: colorScheme.onSurfaceVariant,
-                              size: 20,
                             ),
                             onPressed: _clearSearch,
                             tooltip: 'Xoá tìm kiếm',
@@ -167,7 +167,7 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
               height: 28,
               color: colorScheme.outline.withValues(alpha: 0.5),
             ),
-            IconButton(
+            AppIconButton(
               icon: Icon(Icons.tune_rounded, color: colorScheme.primary),
               onPressed: widget.onFilter,
               tooltip: 'Bộ lọc',

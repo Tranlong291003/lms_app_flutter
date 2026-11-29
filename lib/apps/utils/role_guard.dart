@@ -39,8 +39,8 @@ class _AccessDeniedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Không có quyền truy cập')),
+    return AppScreen(
+      appBar: const AppAppBar(title: AppText('Không có quyền truy cập')),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -53,20 +53,20 @@ class _AccessDeniedScreen extends StatelessWidget {
                 color: Theme.of(context).colorScheme.outline,
               ),
               const SizedBox(height: 16),
-              Text(
+              const AppText(
                 'Bạn không có quyền truy cập trang này',
+                variant: AppTextVariant.titleMedium,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 24),
-              ElevatedButton(
+              AppButton.label(
                 onPressed:
                     () => Navigator.pushNamedAndRemoveUntil(
                       context,
                       AppRouter.home,
                       (route) => false,
                     ),
-                child: const Text('Về trang chủ'),
+                label: 'Về trang chủ',
               ),
             ],
           ),

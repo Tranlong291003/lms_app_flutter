@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/customAppBar.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
 import 'package:lms/cubits/category/category_cubit.dart';
 import 'package:lms/cubits/courses/course_cubit.dart';
 import 'package:lms/models/category_model.dart';
@@ -57,6 +57,7 @@ class _CourseFormScreenState extends State<CourseFormScreen> {
   List<CourseCategory> _categories = [];
   int? _selectedCategoryId;
   String? _selectedCategoryName;
+  bool _isSubmitting = false;
 
   @override
   void initState() {
@@ -116,7 +117,9 @@ class _CourseFormScreenState extends State<CourseFormScreen> {
   }
 
   void _submit() async {
+    if (_isSubmitting) return;
     if (_formKey.currentState?.validate() ?? false) {
+      setState(() => _isSubmitting = true);
       try {
         // Lấy UID của người dùng hiện tại
         final currentUser = context.read<AuthCubit>().state.userId;
@@ -153,21 +156,13 @@ class _CourseFormScreenState extends State<CourseFormScreen> {
           apiData['thumbnail'] = File(_thumbnail!.path);
         }
 
-        // Hiển thị loading dialog
-        showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder: (context) => const Center(child: LoadingIndicator()),
-        );
-
         if (widget.isEdit && widget.initialData != null) {
           final courseId =
               widget.initialData!['id'] ?? widget.initialData!['course_id'];
           await context.read<CourseCubit>().updateCourse(courseId, apiData);
 
-          // Đóng dialog loading
           if (context.mounted) {
-            Navigator.of(context).pop(); // Đóng dialog loading
+            setState(() => _isSubmitting = false);
             CustomSnackBar.showSuccess(
               context: context,
               message: 'Đã cập nhật khóa học thành công',
@@ -179,9 +174,8 @@ class _CourseFormScreenState extends State<CourseFormScreen> {
           // Tạo khóa học mới
           await context.read<CourseCubit>().createCourse(apiData);
 
-          // Đóng dialog loading
           if (context.mounted) {
-            Navigator.of(context).pop(); // Đóng dialog loading
+            setState(() => _isSubmitting = false);
             CustomSnackBar.showSuccess(
               context: context,
               message: 'Đã tạo khóa học mới thành công!',
@@ -191,9 +185,8 @@ class _CourseFormScreenState extends State<CourseFormScreen> {
           }
         }
       } catch (e) {
-        // Đóng dialog loading nếu đang hiển thị
-        if (context.mounted && Navigator.of(context).canPop()) {
-          Navigator.of(context).pop();
+        if (mounted) {
+          setState(() => _isSubmitting = false);
         }
 
         // Hiển thị lỗi
@@ -350,7 +343,7 @@ class _CourseFormScreenState extends State<CourseFormScreen> {
                       BlocBuilder<CategoryCubit, CategoryState>(
                         builder: (context, state) {
                           if (state is CategoryLoading) {
-                            return const Center(child: LoadingIndicator());
+                            return const AppSkeleton.card(height: 56);
                           }
                           if (state is CategoryLoaded) {
                             _categories = state.categories;
@@ -491,41 +484,13 @@ class _CourseFormScreenState extends State<CourseFormScreen> {
                 ),
                 const SizedBox(height: 32),
                 // Submit Button
-                Container(
-                  width: double.infinity,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: colorScheme.primary.withValues(alpha: 0.3),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: ElevatedButton.icon(
-                    icon: Icon(
-                      widget.isEdit ? Icons.save : Icons.add,
-                      size: 24,
-                    ),
-                    label: Text(
-                      widget.isEdit ? 'Lưu thay đổi' : 'Tạo khóa học',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: colorScheme.onPrimary,
-                      ),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: colorScheme.primary,
-                      foregroundColor: colorScheme.onPrimary,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    onPressed: _submit,
-                  ),
+                AppButton.label(
+                  fullWidth: true,
+                  size: AppSize.large,
+                  isLoading: _isSubmitting,
+                  icon: Icon(widget.isEdit ? Icons.save : Icons.add),
+                  label: widget.isEdit ? 'Lưu thay đổi' : 'Tạo khóa học',
+                  onPressed: _submit,
                 ),
               ],
             ),

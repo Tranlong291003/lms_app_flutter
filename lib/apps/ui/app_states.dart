@@ -42,6 +42,7 @@ class AppLoadingState extends StatelessWidget {
     switch (variant) {
       case AppLoadingVariant.dashboard:
         return const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AppSkeleton.text(width: 160),
             SizedBox(height: AppSpacing.lg),
@@ -60,6 +61,12 @@ class AppLoadingState extends StatelessWidget {
                 Expanded(child: AppSkeleton.card(height: 100)),
               ],
             ),
+            SizedBox(height: AppSpacing.xxl),
+            AppSkeleton.text(width: 140),
+            SizedBox(height: AppSpacing.md),
+            AppSkeleton.card(height: 84),
+            SizedBox(height: AppSpacing.md),
+            AppSkeleton.card(height: 84),
           ],
         );
       case AppLoadingVariant.courseDetail:
@@ -99,6 +106,12 @@ class AppLoadingState extends StatelessWidget {
             SizedBox(height: AppSpacing.md),
             AppSkeleton.text(width: 120),
             SizedBox(height: AppSpacing.xxl),
+            AppSkeleton.card(height: 56),
+            SizedBox(height: AppSpacing.md),
+            AppSkeleton.card(height: 56),
+            SizedBox(height: AppSpacing.md),
+            AppSkeleton.card(height: 56),
+            SizedBox(height: AppSpacing.md),
             AppSkeleton.card(height: 100),
           ],
         );
@@ -113,6 +126,42 @@ class AppLoadingState extends StatelessWidget {
             SizedBox(height: AppSpacing.md),
             AppSkeleton.card(height: 100),
           ],
+        );
+      case AppLoadingVariant.quizzes:
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: List.generate(
+            itemCount,
+            (_) => const Padding(
+              padding: EdgeInsets.only(bottom: AppSpacing.md),
+              child: Row(
+                children: [
+                  AppSkeleton(
+                    width: 48,
+                    height: 48,
+                    borderRadius: AppRadius.borderMd,
+                  ),
+                  SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppSkeleton.text(),
+                        SizedBox(height: AppSpacing.sm),
+                        AppSkeleton.text(width: 150),
+                      ],
+                    ),
+                  ),
+                  SizedBox(width: AppSpacing.sm),
+                  AppSkeleton(
+                    width: 64,
+                    height: 24,
+                    borderRadius: AppRadius.borderPill,
+                  ),
+                ],
+              ),
+            ),
+          ),
         );
       default:
         return Column(
@@ -165,6 +214,10 @@ class AppLoadingState extends StatelessWidget {
           if (variant == AppLoadingVariant.notifications) ...[
             const SizedBox(width: AppSpacing.sm),
             const AppSkeleton(width: 32, height: 32),
+          ],
+          if (variant == AppLoadingVariant.lessons) ...[
+            const SizedBox(width: AppSpacing.sm),
+            const AppSkeleton.circle(size: 28),
           ],
           if (isSettings) ...[
             const SizedBox(width: AppSpacing.md),
