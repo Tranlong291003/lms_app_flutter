@@ -44,11 +44,10 @@ class LoginWithPasswordScreen extends StatelessWidget {
         }
       },
       builder: (context, state) {
-        return Scaffold(
+        return AppScreen(
           backgroundColor: backgroundColor,
-          body: SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
+          body: Center(
+            child: SingleChildScrollView(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
@@ -167,18 +166,19 @@ class LoginWithPasswordScreen extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          TextButton(
+                          AppButton(
+                            variant: AppButtonVariant.text,
                             onPressed: () {
                               Navigator.pushNamed(
                                 context,
                                 AppRouter.forgotPassword,
                               );
                             },
-                            child: Text(
+                            child: AppText(
                               "Quên mật khẩu",
+                              variant: AppTextVariant.titleMedium,
                               style: TextStyle(
                                 color: AppTheme.primary,
-                                fontSize: 16,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -186,11 +186,10 @@ class LoginWithPasswordScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 10),
-                      Text(
+                      AppText(
                         'Hoặc đăng nhập bằng',
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: textSecondary,
-                        ),
+                        variant: AppTextVariant.bodyLarge,
+                        style: TextStyle(color: textSecondary),
                       ),
                       const SizedBox(height: 18),
                       Row(
@@ -228,18 +227,20 @@ class LoginWithPasswordScreen extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(
+                          AppText(
                             "Chưa có tài khoản? ",
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: textSecondary,
-                            ),
+                            variant: AppTextVariant.bodyMedium,
+                            style: TextStyle(color: textSecondary),
                           ),
-                          TextButton(
+                          AppButton(
+                            variant: AppButtonVariant.text,
+                            size: AppSize.small,
                             onPressed: () {
                               Navigator.pushNamed(context, AppRouter.signup);
                             },
-                            child: Text(
+                            child: AppText(
                               "Đăng ký",
+                              variant: AppTextVariant.labelLarge,
                               style: TextStyle(
                                 color: AppTheme.primary,
                                 fontWeight: FontWeight.bold,
@@ -252,7 +253,6 @@ class LoginWithPasswordScreen extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
           ),
         );
       },

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:lms/apps/ui/app_skeleton.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/screens/app_entry_gate.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -38,7 +38,8 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return const AppScreen(
+      safeArea: false,
       backgroundColor: Colors.white,
       body: Center(
         child: Column(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:introduction_screen/introduction_screen.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/screens/Introduction/cubit/intro_cubit.dart';
 import 'package:lms/screens/login/login_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -72,7 +73,8 @@ class _IntroScreenState extends State<IntroScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppScreen(
+      safeArea: false,
       body: Stack(
         children: [
           Container(

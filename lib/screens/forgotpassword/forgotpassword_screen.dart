@@ -61,24 +61,23 @@ class _ForgotpasswordScreenState extends State<ForgotpasswordScreen>
         transitionBuilder: (context, anim1, anim2, child) {
           return ScaleTransition(
             scale: _dialogScale,
-            child: AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
-              title: const Text(
+            child: AppAlertDialog(
+              title: const AppText(
                 'Thành công',
+                variant: AppTextVariant.titleLarge,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
-              content: const Text(
+              content: const AppText(
                 'Hướng dẫn khôi phục mật khẩu đã được gửi đến email của bạn. Vui lòng kiểm tra hộp thư.',
               ),
               actions: [
-                TextButton(
+                AppButton.label(
+                  variant: AppButtonVariant.text,
                   onPressed: () {
                     Navigator.pop(context);
                     Navigator.pop(context);
                   },
-                  child: const Text('Đã hiểu'),
+                  label: 'Đã hiểu',
                 ),
               ],
             ),
@@ -105,11 +104,10 @@ class _ForgotpasswordScreenState extends State<ForgotpasswordScreen>
         isDark ? AppTheme.textPrimaryDark : AppTheme.textPrimaryLight;
     final textSecondary =
         isDark ? AppTheme.textSecondaryDark : AppTheme.textSecondaryLight;
-    return Scaffold(
+    return AppScreen(
       backgroundColor: backgroundColor,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
+      body: Center(
+        child: SingleChildScrollView(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
               child: Column(
@@ -175,7 +173,7 @@ class _ForgotpasswordScreenState extends State<ForgotpasswordScreen>
                       ),
                       child: Column(
                         children: [
-                          TextField(
+                          AppTextField(
                             controller: _emailController,
                             keyboardType: TextInputType.emailAddress,
                             decoration: InputDecoration(
@@ -200,23 +198,23 @@ class _ForgotpasswordScreenState extends State<ForgotpasswordScreen>
                             style: TextStyle(fontSize: 16, color: textPrimary),
                           ),
                           const SizedBox(height: 28),
-                          SizedBox(
-                            width: double.infinity,
-                            child: AppButton(
-                              onPressed: _resetPassword,
-                              isLoading: _isLoading,
-                              child: const Text('Gửi yêu cầu'),
-                            ),
+                          AppButton.label(
+                            fullWidth: true,
+                            onPressed: _resetPassword,
+                            isLoading: _isLoading,
+                            label: 'Gửi yêu cầu',
                           ),
                         ],
                       ),
                     ),
                   ),
                   const SizedBox(height: 32),
-                  TextButton(
+                  AppButton(
+                    variant: AppButtonVariant.text,
                     onPressed: () => Navigator.pop(context),
-                    child: Text(
+                    child: AppText(
                       'Quay lại đăng nhập',
+                      variant: AppTextVariant.labelLarge,
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         color: AppTheme.primary,
@@ -227,7 +225,6 @@ class _ForgotpasswordScreenState extends State<ForgotpasswordScreen>
               ),
             ),
           ),
-        ),
       ),
     );
   }
