@@ -12,6 +12,7 @@ class AboutTab extends StatelessWidget {
   final String language;
   final String tags;
   final String level;
+  final bool hasBottomBar;
   const AboutTab({
     super.key,
     required this.description,
@@ -22,13 +23,20 @@ class AboutTab extends StatelessWidget {
     required this.language,
     required this.tags,
     required this.level,
+    this.hasBottomBar = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 112),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        8,
+        20,
+        hasBottomBar ? bottomInset + 96 : bottomInset + 24,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

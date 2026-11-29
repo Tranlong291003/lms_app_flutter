@@ -73,13 +73,72 @@ class AppLoadingState extends StatelessWidget {
         return const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AspectRatio(aspectRatio: 16 / 9, child: AppSkeleton.card()),
-            SizedBox(height: AppSpacing.lg),
-            AppSkeleton.text(),
-            SizedBox(height: AppSpacing.md),
-            AppSkeleton.text(width: 180),
-            SizedBox(height: AppSpacing.xxl),
-            AppSkeleton.card(height: 100),
+            AppSkeleton(
+              width: double.infinity,
+              height: 220,
+              borderRadius: BorderRadius.zero,
+            ),
+            Padding(
+              padding: EdgeInsets.all(AppSpacing.xl),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(child: AppSkeleton(width: double.infinity, height: 22)),
+                      SizedBox(width: AppSpacing.md),
+                      AppSkeleton(width: 28, height: 28),
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.md),
+                  Row(
+                    children: [
+                      AppSkeleton(
+                        width: 120,
+                        height: 28,
+                        borderRadius: AppRadius.borderPill,
+                      ),
+                      SizedBox(width: AppSpacing.md),
+                      AppSkeleton.text(width: 110),
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.lg),
+                  AppSkeleton(width: 140, height: 24),
+                  SizedBox(height: AppSpacing.lg),
+                  AppSkeleton.card(height: 48),
+                  SizedBox(height: AppSpacing.xl),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      AppSkeleton.text(width: 72),
+                      AppSkeleton.text(width: 72),
+                      AppSkeleton.text(width: 72),
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.xl),
+                  AppSkeleton.text(width: 100),
+                  SizedBox(height: AppSpacing.md),
+                  Row(
+                    children: [
+                      AppSkeleton.avatar(size: 60),
+                      SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            AppSkeleton.text(width: 150),
+                            SizedBox(height: AppSpacing.sm),
+                            AppSkeleton.text(),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.xl),
+                  AppSkeleton.card(height: 88),
+                ],
+              ),
+            ),
           ],
         );
       case AppLoadingVariant.quizDetail:

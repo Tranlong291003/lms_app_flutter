@@ -17,6 +17,7 @@ class EnrollButton extends StatefulWidget {
   /// trả tiền.
   final int price;
   final int discountPrice;
+  final VoidCallback? onEnrolled;
 
   const EnrollButton({
     super.key,
@@ -24,6 +25,7 @@ class EnrollButton extends StatefulWidget {
     required this.courseId,
     this.price = 0,
     this.discountPrice = 0,
+    this.onEnrolled,
   });
 
   @override
@@ -106,6 +108,7 @@ class _EnrollButtonState extends State<EnrollButton> {
         _isRegistered = true;
         _isSubmitting = false;
       });
+      widget.onEnrolled?.call();
       CustomSnackBar.showSuccess(
         context: ctx,
         message: 'Đăng ký khoá học thành công!',

@@ -10,8 +10,13 @@ import 'package:lms/screens/login/cubit/auth_cubit.dart';
 
 class ReviewsTab extends StatefulWidget {
   final int courseId;
+  final bool hasBottomBar;
 
-  const ReviewsTab({super.key, required this.courseId});
+  const ReviewsTab({
+    super.key,
+    required this.courseId,
+    this.hasBottomBar = false,
+  });
 
   @override
   State<ReviewsTab> createState() => _ReviewsTabState();
@@ -190,9 +195,15 @@ class _ReviewsTabState extends State<ReviewsTab> {
 
           final showReviewButton = userReview.reviewId == -1;
           final headerCount = showReviewButton ? 1 : 0;
+          final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
 
           return ListView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 112),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              16,
+              16,
+              widget.hasBottomBar ? bottomInset + 96 : bottomInset + 24,
+            ),
             itemCount: reviews.length + headerCount,
             itemBuilder: (context, index) {
               if (showReviewButton && index == 0) {

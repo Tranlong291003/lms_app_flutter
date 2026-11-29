@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/api_config.dart';
 import 'package:lms/apps/config/app_dimens.dart';
+import 'package:lms/apps/config/app_theme.dart';
 import 'package:lms/apps/ui/app_ui.dart';
+import 'package:lms/apps/utils/course_card.dart' show formatVnd;
 import 'package:lms/cubits/bookmark/bookmark_cubit.dart';
 import 'package:lms/cubits/courses/course_cubit.dart';
 import 'package:lms/models/courses/course_detail_model.dart';
@@ -28,6 +30,9 @@ class CourseDetailScreen extends StatefulWidget {
 
 class _CourseDetailScreenState extends State<CourseDetailScreen> {
   late BookmarkCubit _bookmarkCubit;
+  final ScrollController _scrollController = ScrollController();
+  bool _showCollapsedHeader = false;
+  bool? _isEnrolled;
 
   @override
   void initState() {
@@ -39,12 +44,51 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     if (uid != null && uid.isNotEmpty) {
       _bookmarkCubit.getBookmarks(uid);
     }
+    _scrollController.addListener(_onScroll);
+    _loadEnrollmentStatus(uid ?? '');
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final shouldShow = _scrollController.offset > 210;
+    if (shouldShow != _showCollapsedHeader) {
+      setState(() => _showCollapsedHeader = shouldShow);
+    }
+  }
+
+  Future<void> _loadEnrollmentStatus(String userUid) async {
+    if (userUid.isEmpty) {
+      if (mounted) setState(() => _isEnrolled = false);
+      return;
+    }
+    try {
+      final enrolled = await CourseService().checkEnrollment(
+        userUid: userUid,
+        courseId: widget.courseId,
+      );
+      if (mounted) {
+        setState(() => _isEnrolled = enrolled);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isEnrolled = false);
+      }
+    }
   }
 
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     _bookmarkCubit.close();
     super.dispose();
+  }
+
+  String _formatPriceText(CourseDetail detail) {
+    if (detail.price <= 0) return 'Miễn phí';
+    final effective =
+        detail.discountPrice > 0 ? detail.discountPrice : detail.price;
+    return '${formatVnd(effective)} đ';
   }
 
   @override
@@ -52,9 +96,6 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     final theme = Theme.of(context);
     return BlocBuilder<CourseDetailCubit, CourseDetailState>(
       builder: (context, state) {
-        // Cả trạng thái lỗi lẫn đang tải trước đây đều trả về một `Scaffold`
-        // KHÔNG có `appBar` — người dùng nhìn thấy màn hình trắng/trống và
-        // không có nút quay lại, chỉ thoát được bằng cử chỉ hệ thống.
         if (state is CourseDetailError) {
           return AppScreen(
             safeArea: false,
@@ -65,17 +106,27 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               title: 'Không tải được khoá học',
               message: state.message,
               actionLabel: 'Thử lại',
-              onRetry:
-                  () => context.read<CourseDetailCubit>().fetchCourseDetail(
-                    widget.courseId,
-                  ),
+              onRetry: () {
+                final uid = context.read<AuthCubit>().state.userId ?? '';
+                setState(() => _isEnrolled = null);
+                _loadEnrollmentStatus(uid);
+                context.read<CourseDetailCubit>().fetchCourseDetail(
+                  widget.courseId,
+                );
+              },
             ),
           );
         }
 
-        if (state is CourseDetailLoaded) {
+        // Chờ cả dữ liệu khóa học lẫn trạng thái đăng ký để nút Đăng ký không
+        // hiện lên rồi ẩn đi gây nhấp nháy.
+        if (state is CourseDetailLoaded && _isEnrolled != null) {
           final detail = state.detail;
           final userUid = context.read<AuthCubit>().state.userId ?? '';
+          final hasBottomBar = _isEnrolled == false;
+          final priceText = _formatPriceText(detail);
+          final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+
           return BlocProvider.value(
             value: _bookmarkCubit,
             child: DefaultTabController(
@@ -84,20 +135,26 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                 safeArea: false,
                 backgroundColor: theme.scaffoldBackgroundColor,
                 body: NestedScrollView(
-                  headerSliverBuilder: (context, innerBoxIsScrolled) => [
-                    CourseAppBarDynamic(
-                      imageUrl: ApiConfig.getImageUrl(detail.thumbnailUrl),
-                    ),
-                    SliverToBoxAdapter(
-                      child: _CourseHeaderSection(detail: detail),
-                    ),
-                    SliverPersistentHeader(
-                      pinned: true,
-                      delegate: CourseTabBarDelegate(
-                        backgroundColor: theme.scaffoldBackgroundColor,
-                      ),
-                    ),
-                  ],
+                  controller: _scrollController,
+                  headerSliverBuilder:
+                      (context, innerBoxIsScrolled) => [
+                        CourseAppBarDynamic(
+                          imageUrl: ApiConfig.getImageUrl(detail.thumbnailUrl),
+                          title: detail.title,
+                          priceText: priceText,
+                          isFree: detail.price <= 0,
+                          showCollapsedHeader: _showCollapsedHeader,
+                        ),
+                        SliverToBoxAdapter(
+                          child: _CourseHeaderSection(detail: detail),
+                        ),
+                        SliverPersistentHeader(
+                          pinned: true,
+                          delegate: CourseTabBarDelegate(
+                            backgroundColor: theme.scaffoldBackgroundColor,
+                          ),
+                        ),
+                      ],
                   body: TabBarView(
                     children: [
                       AboutTab(
@@ -109,77 +166,81 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                         language: detail.language,
                         tags: detail.tags,
                         level: detail.level,
+                        hasBottomBar: hasBottomBar,
                       ),
-                      LessonsTab(courseId: detail.courseId),
-                      ReviewsTab(courseId: detail.courseId),
+                      LessonsTab(
+                        courseId: detail.courseId,
+                        hasBottomBar: hasBottomBar,
+                      ),
+                      ReviewsTab(
+                        courseId: detail.courseId,
+                        hasBottomBar: hasBottomBar,
+                      ),
                     ],
                   ),
                 ),
-                bottomNavigationBar: FutureBuilder<bool>(
-                future: CourseService().checkEnrollment(
-                  userUid: userUid,
-                  courseId: detail.courseId,
-                ),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return Container(
-                      decoration: BoxDecoration(
-                        color: theme.scaffoldBackgroundColor,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.05),
-                            blurRadius: 10,
-                            offset: const Offset(0, -5),
+                bottomNavigationBar:
+                    hasBottomBar
+                        ? Container(
+                          decoration: BoxDecoration(
+                            color: theme.scaffoldBackgroundColor,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.08),
+                                blurRadius: 12,
+                                offset: const Offset(0, -4),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                      child: const SafeArea(
-                        minimum: EdgeInsets.all(20),
-                        child: AppSkeleton(
-                          width: double.infinity,
-                          height: 48,
-                          borderRadius: AppRadius.borderPill,
-                        ),
-                      ),
-                    );
-                  }
-                  if (snapshot.hasData && snapshot.data == true) {
-                    return const SizedBox.shrink();
-                  }
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: theme.scaffoldBackgroundColor,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 10,
-                          offset: const Offset(0, -5),
-                        ),
-                      ],
-                    ),
-                    child: SafeArea(
-                      minimum: const EdgeInsets.all(20),
-                      child: EnrollButton(
-                        userUid: userUid,
-                        courseId: detail.courseId,
-                        price: detail.price,
-                        discountPrice: detail.discountPrice,
-                      ),
-                    ),
-                  );
-                },
+                          padding: EdgeInsets.fromLTRB(
+                            AppSpacing.xl,
+                            AppSpacing.md,
+                            AppSpacing.xl,
+                            bottomInset + AppSpacing.md,
+                          ),
+                          child: EnrollButton(
+                            userUid: userUid,
+                            courseId: detail.courseId,
+                            price: detail.price,
+                            discountPrice: detail.discountPrice,
+                            onEnrolled: () {
+                              if (mounted) setState(() => _isEnrolled = true);
+                            },
+                          ),
+                        )
+                        : null,
               ),
             ),
-          ),
-        );
-      }
+          );
+        }
 
-        // Đang tải (và mọi trạng thái chưa xác định khác).
+        // Đang tải đồng bộ toàn bộ màn hình bằng skeleton sát bố cục thật.
         return AppScreen(
           safeArea: false,
           backgroundColor: theme.scaffoldBackgroundColor,
-          appBar: const AppSearchAppBar(title: 'Khoá học', showBack: true),
-          body: const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.courseDetail)),
+          body: Stack(
+            children: [
+              const AppLoadingState(variant: AppLoadingVariant.courseDetail),
+              Positioned(
+                top: MediaQuery.viewPaddingOf(context).top + 8,
+                left: 8,
+                child: AppIconButton(
+                  size: AppSize.small,
+                  icon: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: theme.scaffoldBackgroundColor.withValues(
+                        alpha: 0.85,
+                      ),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.arrow_back_ios_new, size: 16),
+                  ),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ),
+            ],
+          ),
         );
       },
     );
@@ -188,30 +249,87 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
 
 class CourseAppBarDynamic extends StatelessWidget {
   final String? imageUrl;
-  const CourseAppBarDynamic({super.key, this.imageUrl});
+  final String title;
+  final String priceText;
+  final bool isFree;
+  final bool showCollapsedHeader;
+
+  const CourseAppBarDynamic({
+    super.key,
+    this.imageUrl,
+    required this.title,
+    required this.priceText,
+    required this.isFree,
+    required this.showCollapsedHeader,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final semantic = AppColors.of(context);
+
     return SliverAppBar(
       pinned: true,
-      expandedHeight: 240,
+      expandedHeight: 220,
       backgroundColor: theme.scaffoldBackgroundColor,
+      surfaceTintColor: Colors.transparent,
+      titleSpacing: 0,
       leading: AppIconButton(
         size: AppSize.small,
         icon: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: theme.scaffoldBackgroundColor.withValues(alpha: 0.8),
+            color: theme.scaffoldBackgroundColor.withValues(alpha: 0.85),
             shape: BoxShape.circle,
           ),
           child: const Icon(Icons.arrow_back_ios_new, size: 16),
         ),
         onPressed: () => Navigator.of(context).pop(),
       ),
-      // Ảnh bìa phải chừa vùng tai thỏ/status bar: nếu để `FlexibleSpaceBar`
-      // tràn lên trên thì nút back chồng lên đồng hồ hệ thống và ảnh bị thanh
-      // trạng thái cắt mất phần trên.
+      title: AnimatedOpacity(
+        duration: const Duration(milliseconds: 180),
+        opacity: showCollapsedHeader ? 1.0 : 0.0,
+        child: IgnorePointer(
+          ignoring: !showCollapsedHeader,
+          child: Padding(
+            padding: const EdgeInsets.only(right: AppSpacing.lg),
+            child: Row(
+              children: [
+                Expanded(
+                  child: AppText(
+                    title,
+                    variant: AppTextVariant.titleMedium,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: (isFree ? semantic.success : colors.primary)
+                        .withValues(alpha: 0.14),
+                    borderRadius: AppRadius.borderPill,
+                  ),
+                  child: AppText(
+                    priceText,
+                    variant: AppTextVariant.labelMedium,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: isFree ? semantic.success : colors.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
       flexibleSpace: FlexibleSpaceBar(
         background: SafeArea(
           top: true,
@@ -229,18 +347,14 @@ class CourseAppBarDynamic extends StatelessWidget {
                         child: Icon(
                           Icons.broken_image,
                           size: 60,
-                          color: theme.colorScheme.primary,
+                          color: colors.primary,
                         ),
                       ),
                 )
               else
                 Container(
                   color: theme.scaffoldBackgroundColor,
-                  child: Icon(
-                    Icons.image,
-                    size: 60,
-                    color: theme.colorScheme.primary,
-                  ),
+                  child: Icon(Icons.image, size: 60, color: colors.primary),
                 ),
               Container(
                 decoration: BoxDecoration(

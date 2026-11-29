@@ -14,7 +14,12 @@ import 'package:lms/services/course_service.dart';
 
 class LessonsTab extends StatefulWidget {
   final int courseId;
-  const LessonsTab({super.key, required this.courseId});
+  final bool hasBottomBar;
+  const LessonsTab({
+    super.key,
+    required this.courseId,
+    this.hasBottomBar = false,
+  });
 
   @override
   State<LessonsTab> createState() => _LessonsTabState();
@@ -63,6 +68,7 @@ class _LessonsTabState extends State<LessonsTab> {
           return _LessonsList(
             lessons: state.lessons,
             courseId: widget.courseId,
+            hasBottomBar: widget.hasBottomBar,
           );
         }
         return const AppScreenPadding(child: AppLoadingState(variant: AppLoadingVariant.lessons));
@@ -74,8 +80,13 @@ class _LessonsTabState extends State<LessonsTab> {
 class _LessonsList extends StatelessWidget {
   final List<Lesson> lessons;
   final int courseId;
+  final bool hasBottomBar;
 
-  const _LessonsList({required this.lessons, required this.courseId});
+  const _LessonsList({
+    required this.lessons,
+    required this.courseId,
+    required this.hasBottomBar,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -99,12 +110,13 @@ class _LessonsList extends StatelessWidget {
       builder: (context, snapshot) {
         final isEnrolled = snapshot.data == true;
 
+        final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
         return ListView.builder(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppSpacing.lg,
             AppSpacing.lg,
             AppSpacing.lg,
-            112,
+            hasBottomBar ? bottomInset + 96 : bottomInset + AppSpacing.xl,
           ),
           itemCount: lessons.length,
           itemBuilder: (context, index) {
