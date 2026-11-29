@@ -1,159 +1,115 @@
-# LMS App (Flutter)
+# MindBridge — LMS App
 
-Ứng dụng học trực tuyến (Learning Management System) xây dựng bằng Flutter, hoạt động dựa trên REST API backend trên Cloudflare Workers.
+Ứng dụng học trực tuyến xây dựng bằng Flutter, kết nối với backend qua REST API. Ứng dụng có các chức năng dành cho học viên, mentor và admin.
 
-Ứng dụng hỗ trợ 3 nhóm vai trò: **Học viên**, **Mentor** (giảng viên) và **Admin**.
+## Chức năng chính
 
-## Tính năng chính
+- **Học viên:** đăng ký, đăng nhập, tìm và đăng ký khóa học, xem bài giảng, theo dõi tiến độ, làm quiz, xem kết quả, lưu khóa học và quản lý hồ sơ.
+- **Mentor:** quản lý khóa học, bài giảng, quiz và câu hỏi; hỗ trợ tạo câu hỏi bằng AI thông qua backend.
+- **Admin:** xem thống kê, quản lý người dùng, khóa học, danh mục và yêu cầu trở thành mentor.
+- **Khác:** thông báo, giao diện sáng/tối và cài đặt ứng dụng.
 
-### Học viên
-- Đăng ký / đăng nhập bằng API và JWT, quên mật khẩu, đổi mật khẩu
-- Trang chủ: khóa học nổi bật, danh mục, mentor hàng đầu
-- Khóa học: xem chi tiết, danh sách bài giảng (video YouTube), đăng ký học
-- Khóa học của tôi: đang học / đã hoàn thành, theo dõi tiến độ
-- Quiz: làm bài có tính giờ, xem kết quả và lịch sử làm bài
-- Mentor: xem danh sách, chi tiết mentor, gửi yêu cầu trở thành mentor
-- Bookmark khóa học, thông báo (push FCM + local notification)
-- Hồ sơ cá nhân: chỉnh sửa thông tin, avatar
-- Cài đặt: dark/light mode, ngôn ngữ, bảo mật, quyền riêng tư, trợ giúp, mời bạn bè, thanh toán
+Một số chức năng phụ thuộc vào cấu hình và dữ liệu của backend hoặc Firebase.
 
-### Mentor
-- Dashboard mentor
-- Quản lý khóa học (tạo, sửa, xóa), quản lý bài giảng
-- Tạo quiz và câu hỏi (thủ công hoặc sinh bằng AI)
+## Công nghệ và cấu trúc
 
-### Admin
-- Dashboard thống kê ứng dụng (số người dùng, khóa học, ...)
-- Quản lý người dùng (khóa/mở khóa tài khoản), quản lý khóa học, quản lý danh mục
-- Duyệt yêu cầu mentor
+- Flutter, Dart; state management với `flutter_bloc` và `provider`.
+- Kết nối REST API bằng `dio`; lưu dữ liệu cục bộ bằng `shared_preferences`.
+- Firebase Cloud Messaging và `flutter_local_notifications` cho thông báo.
+- Cấu trúc phân lớp: màn hình → BLoC/Cubit → repository → service → API.
 
-## Kiến trúc
-
-Dự án theo mô hình phân lớp, luồng dữ liệu một chiều:
-
-```
-Screen (UI)  →  Bloc/Cubit (state)  →  Repository  →  Service (Dio)  →  REST API
-```
-
-- **State management**: `flutter_bloc` (BLoC cho theme/user/mentor, Cubit cho auth và các feature còn lại)
-- **Dependency injection**: `provider` (MultiProvider / RepositoryProvider / BlocProvider) khai báo tập trung tại `lib/main.dart`
-- **Routing**: `AppRouter.generateRoute` — named routes kèm hiệu ứng chuyển trang
-- **Xác thực**: JWT token lưu trong `SharedPreferences`, tự động gắn header `Authorization: Bearer` qua Dio interceptor; nhận `401` sẽ tự động đăng xuất
-
-### Cấu trúc thư mục
-
-```
+```text
 lib/
-├── apps/
-│   ├── config/        # api_config, app_router, app_theme, app_dimens
-│   └── utils/         # widget dùng chung (button, app bar, dialog, ...)
-├── blocs/             # BLoC: mentors, theme, user
-├── cubits/            # Cubit: admin, bookmark, category, courses, lessons, quiz, ...
-├── models/            # Data models (course, lesson, quiz, user, ...)
-├── repositories/      # Lớp trung gian giữa state và service
-├── screens/           # UI theo từng feature (home, course_detail, quiz, dashboard, ...)
-└── services/          # Gọi API qua Dio, kế thừa BaseService
+  apps/config/     Cấu hình API, điều hướng và giao diện
+  apps/ui/         Component và token giao diện dùng chung
+  blocs/           BLoC quản lý trạng thái
+  cubits/          Cubit theo chức năng
+  models/          Model dữ liệu
+  repositories/    Repository
+  screens/         Màn hình theo chức năng
+  services/        Service và kết nối API
+test/              Unit test, widget test và test tích hợp
+integration_test/  Test chạy trên thiết bị hoặc emulator
 ```
 
-## Hệ thống thiết kế
+## Chuẩn bị môi trường
 
-Mọi màu sắc và kích thước lấy từ **một** nguồn, không viết số trực tiếp trong
-màn hình:
+- Flutter SDK tương thích với Dart `^3.7.2` trong `pubspec.yaml`. Dự án trước đây sử dụng Flutter 3.29.3 / Dart 3.7.2.
+- Android SDK, Android Studio hoặc công cụ dòng lệnh Android, cùng thiết bị Android hoặc emulator. `minSdk` hiện là 23.
+- JDK tương thích với Android Gradle Plugin của dự án; kiểm tra cấu hình bằng `flutter doctor -v`.
+- Kết nối tới backend LMS. Android là nền tảng chính; cấu hình Firebase cho iOS chưa hoàn thiện.
 
-| Cần gì | Dùng gì |
-|---|---|
-| Màu theo vai trò Material (nền, chữ, viền…) | `Theme.of(context).colorScheme.*` |
-| Màu trạng thái (thành công / cảnh báo / lỗi / thông tin) | `AppColors.of(context).success` … — tự đổi theo sáng/tối |
-| Khoảng cách | `AppSpacing.xs/sm/md/lg/xl/xxl/xxxl` (bội của 4) |
-| Bo góc | `AppRadius.sm/md/lg/xl/xxl/pill` |
-| Kích thước cố định | `AppSizes.minTapTarget/buttonHeight/appBarHeight` |
-
-Widget dùng chung cho các khối lặp lại nhiều nơi:
-
-- `CourseCard` — thẻ khoá học (trang chủ, tìm kiếm, đã lưu)
-- `EmptyStateWidget` — trạng thái rỗng/lỗi, kèm `listPaddingWithBottomInset`
-- `StatusChip` — nhãn trạng thái (có cả chấm màu **và** chữ)
-- `StatGrid` — lưới số liệu trên dashboard
-- `CustomSnackBar`, `CustomDialog`, `CustomAppBar`, `LoadingIndicator`
-
-### Test bảo vệ giao diện
+Kiểm tra môi trường:
 
 ```bash
-flutter test test/design_consistency_test.dart   # tương phản màu, token
-flutter test test/screen_layout_audit_test.dart  # 17 màn hình × 3 kích thước × 2 chế độ
-flutter test test/stat_grid_layout_test.dart     # lưới số liệu ở cỡ chữ lớn
-flutter test test/layout_responsive_test.dart    # thẻ khoá học, trạng thái rỗng
+flutter --version
+flutter doctor -v
+flutter devices
 ```
 
-`design_consistency_test.dart` kiểm tra bằng số (công thức tương phản WCAG) nên
-không phụ thuộc vào việc nhìn ảnh chụp: nếu ai đó đổi một màu làm chữ khó đọc,
-test đổ ngay.
+## Cài đặt và chạy
 
-## Công nghệ sử dụng
-
-| Nhóm | Packages |
-|---|---|
-| State management | `flutter_bloc`, `provider`, `equatable` |
-| Networking | `dio` |
-| Firebase / thông báo | `firebase_core`, `firebase_messaging`, `flutter_local_notifications` |
-| Lưu trữ cục bộ | `shared_preferences` |
-| UI / Media | `cached_network_image`, `shimmer`, `flutter_slidable`, `google_fonts`, `page_transition`, `smooth_page_indicator`, `animated_text_kit`, `introduction_screen`, `loading_animation_widget` |
-| Video | `youtube_player_flutter` |
-| Tiện ích | `image_picker`, `file_picker`, `permission_handler`, `url_launcher`, `intl`, `flutter_datetime_picker_plus` |
-
-Yêu cầu môi trường: Flutter SDK 3.29.3 (Dart 3.7.2). Ứng dụng hiện chỉ hỗ trợ **Android**.
-
-## Bắt đầu
-
-### Yêu cầu
-- Flutter SDK 3.29.3
-- Android SDK / thiết bị hoặc emulator Android
-- Backend LMS API (mặc định là Cloudflare Workers production)
-
-### Cài đặt
-
-1. Cài dependencies:
-   ```bash
-   flutter pub get
-   ```
-
-2. App mặc định dùng `https://lms.tranlong291003.workers.dev`. Khi cần chạy với backend khác, ghi đè địa chỉ bằng `--dart-define`:
-   ```dart
-   flutter run --dart-define=API_BASE_URL=http://192.168.10.203:3000
-   ```
-   Lưu ý: khi chạy trên máy thật hoặc emulator, dùng IP LAN của máy chạy backend, không dùng `localhost`.
-
-   Backend production hiện giới hạn file tải lên 1,5 MiB và chưa có dịch vụ gửi email đặt lại mật khẩu.
-
-3. Cấu hình Firebase: file `android/app/google-services.json` đã có trong repo, cần đảm bảo đúng project Firebase đang dùng.
-
-4. Chạy ứng dụng:
-   ```bash
-   flutter run
-   ```
-
-### Build
+Tại thư mục gốc dự án:
 
 ```bash
-# APK release
+flutter pub get
+flutter run
+```
+
+Nếu có nhiều thiết bị, chọn thiết bị bằng `flutter run -d <device_id>`; xem ID bằng `flutter devices`.
+
+### Cấu hình backend
+
+Mặc định ứng dụng dùng `https://lms.tranlong291003.workers.dev`, được cấu hình trong `lib/apps/config/api_config.dart`. Để dùng backend khác, truyền `API_BASE_URL` khi chạy hoặc build:
+
+```bash
+flutter run --dart-define=API_BASE_URL=https://your-api.example.com
+flutter build apk --release --dart-define=API_BASE_URL=https://your-api.example.com
+```
+
+Với backend chạy trên máy tính, thiết bị thật cần dùng địa chỉ mạng mà thiết bị truy cập được; Android emulator thường dùng `10.0.2.2` để truy cập máy host. Địa chỉ `localhost` trên thiết bị trỏ về chính thiết bị đó. Nếu backend dùng HTTP, cần kiểm tra chính sách cleartext của Android; ưu tiên HTTPS khi phát hành.
+
+### Firebase
+
+Android dùng `android/app/google-services.json` hiện có trong repository. Nếu sử dụng Firebase project khác, thay bằng file cấu hình phù hợp với Android application ID. Firebase được khởi tạo tại `lib/main.dart`; cấu hình iOS hiện có giá trị dự phòng nên chưa đảm bảo các chức năng Firebase hoạt động trên iOS.
+
+## Build Android
+
+Build APK release để cài thử:
+
+```bash
 flutter build apk --release
+```
 
-# App Bundle (Google Play)
+File đầu ra: `build/app/outputs/flutter-apk/app-release.apk`.
+
+Build Android App Bundle:
+
+```bash
 flutter build appbundle --release
 ```
 
-### Kiểm tra chất lượng code
+File đầu ra: `build/app/outputs/bundle/release/app-release.aab`.
+
+**Lưu ý:** cấu hình hiện tại trong `android/app/build.gradle.kts` ký bản release bằng **debug key**, và `applicationId` đang là `com.example.lms`. Trước khi phát hành lên Google Play, cần cấu hình application ID và release signing bằng keystore phù hợp. Không đưa keystore hoặc mật khẩu vào repository.
+
+## Kiểm tra
 
 ```bash
 flutter analyze
+flutter test test/api_cache_test.dart
+flutter test test/design_consistency_test.dart
+flutter test test/screen_layout_audit_test.dart
 ```
 
-## Quyền hệ thống
+Test tích hợp trên thiết bị hoặc emulator:
 
-Ứng dụng yêu cầu các quyền: thông báo (Android 13+), đọc/ghi bộ nhớ ngoài (dùng cho tải/chọn file). Quyền được xin ngay khi khởi động app trong `lib/main.dart`.
+```bash
+flutter test integration_test/ui_e2e_test.dart -d <device_id>
+```
 
-## Ghi chú
+`test/live_api_integration_test.dart` gọi API thật và có thể tạo hoặc thay đổi dữ liệu. Mặc định test dùng backend production; chỉ chạy khi đã chủ động chọn môi trường test phù hợp bằng `--dart-define=API_BASE_URL=...`.
 
-- Entry point: `lib/main.dart` — khởi tạo Firebase, đăng ký toàn bộ Service / Repository / Bloc-Cubit vào widget tree.
-- Màn hình đầu tiên là `AppEntryGate`, tự điều hướng dựa trên trạng thái đăng nhập và trạng thái xem màn hình giới thiệu (intro).
-- Xử lý `401 Unauthorized` tập trung tại `lib/services/base_service.dart`: xóa token và đưa người dùng về màn hình đăng nhập.
+## Quy ước giao diện
+
+Import `package:lms/apps/ui/app_ui.dart` và ưu tiên các component `App*` dùng chung. Sử dụng `AppSize`, `AppTokens`, `AppTheme`, `AppColors`, `AppSpacing` và `AppRadius` theo hướng dẫn trong `AGENTS.md`. Trạng thái tải nội dung dùng `AppLoadingState` hoặc `AppSkeleton` phù hợp bố cục.
