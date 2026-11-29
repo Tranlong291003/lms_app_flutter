@@ -112,6 +112,7 @@ Danh sách là điểm bắt đầu, không phải giới hạn: bổ sung compo
 - [x] Chuyển `NotificationSettingScreen` sang screen, card, switch, button và skeleton chung; chưa kiểm tra lưu tùy chọn hoặc giao diện thực tế.
 - [x] Chuyển trạng thái tải/rỗng/lỗi của `MyOngoingCoursesScreen`, `MyCompletedCoursesScreen` và card khóa học sang core; chưa kiểm tra giao diện và thao tác thực tế. Nhóm học viên vẫn còn màn hình khác.
 - [x] Chuyển trạng thái tải/rỗng/lỗi và card trong `NotificationsScreen` sang component chung; chưa kiểm tra tải lại, đánh dấu đã đọc và xoá thực tế.
+- [x] Chuyển trạng thái tải/rỗng/lỗi của `BookmarkScreen` sang core; giữ `CustomAppBar` vì màn này cần tìm kiếm. Chưa kiểm tra thao tác thực tế.
 
 ## Sử dụng core UI
 

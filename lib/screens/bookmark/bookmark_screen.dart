@@ -5,7 +5,7 @@ import 'package:lms/apps/config/app_router.dart';
 import 'package:lms/apps/utils/course_card.dart';
 import 'package:lms/apps/utils/customAppBar.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
-import 'package:lms/apps/utils/loading_animation_widget.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/cubits/bookmark/bookmark_cubit.dart';
 import 'package:lms/cubits/bookmark/bookmark_state.dart';
 import 'package:lms/cubits/courses/course_cubit.dart';
@@ -155,7 +155,10 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
           showBack: true,
           showSearch: true,
         ),
-        body: const Center(child: LoadingIndicator()),
+        body: const Padding(
+          padding: EdgeInsets.all(AppSpacing.lg),
+          child: AppLoadingState(),
+        ),
       );
     }
 
@@ -193,22 +196,24 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
           body: BlocBuilder<BookmarkCubit, BookmarkState>(
             builder: (context, bookmarkState) {
               if (bookmarkState.status == BookmarkStatus.loading) {
-                return const Center(child: LoadingIndicator());
+                return const Padding(
+                  padding: EdgeInsets.all(AppSpacing.lg),
+                  child: AppLoadingState(),
+                );
               }
 
               if (bookmarkState.status == BookmarkStatus.error) {
-                return EmptyStateWidget(
+                return AppErrorState(
                   icon: Icons.cloud_off_rounded,
                   title: 'Không tải được danh sách đã lưu',
                   message: bookmarkState.errorMessage,
-                  isError: true,
                   actionLabel: 'Thử lại',
-                  onAction: () => _bookmarkCubit.getBookmarks(widget.userUid),
+                  onRetry: () => _bookmarkCubit.getBookmarks(widget.userUid),
                 );
               }
 
               if (bookmarkState.bookmarks.isEmpty) {
-                return EmptyStateWidget(
+                return AppEmptyState(
                   icon: Icons.bookmark_border_rounded,
                   title: 'Bạn chưa lưu khoá học nào',
                   message:
@@ -237,7 +242,7 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
     // Tìm kiếm không khớp kết quả nào — nói rõ là do từ khoá, khác hẳn với
     // "chưa lưu khoá học nào".
     if (_filteredCourses.isEmpty) {
-      return EmptyStateWidget(
+      return AppEmptyState(
         icon: Icons.search_off_rounded,
         title: 'Không tìm thấy khoá học',
         message: 'Không có khoá học nào trong danh sách đã lưu khớp "$_searchQuery".',
