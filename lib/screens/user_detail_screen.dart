@@ -59,21 +59,14 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
                   pinned: true,
                   stretch: true,
                   backgroundColor: colorScheme.surface,
-                  leading: Container(
-                    margin: const EdgeInsets.only(left: 8),
-                    decoration: BoxDecoration(
-                      color:
+                  leading: Padding(
+                    padding: const EdgeInsets.only(left: 8.0),
+                    child: AppBackButton(
+                      color: isDark ? Colors.white : Colors.black,
+                      backgroundColor:
                           isDark
                               ? Colors.black.withValues(alpha: 0.3)
                               : Colors.white.withValues(alpha: 0.7),
-                      shape: BoxShape.circle,
-                    ),
-                    child: AppIconButton(
-                      icon: Icon(
-                        Icons.arrow_back,
-                        color: isDark ? Colors.white : Colors.black,
-                      ),
-                      onPressed: () => Navigator.pop(context),
                     ),
                   ),
                   flexibleSpace: FlexibleSpaceBar(

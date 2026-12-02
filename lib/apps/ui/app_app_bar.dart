@@ -2,6 +2,44 @@ import 'package:flutter/material.dart';
 import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/utils/customAppBar.dart';
 
+/// Nút quay lại chuẩn toàn ứng dụng, luôn nằm bên trái header.
+class AppBackButton extends StatelessWidget {
+  const AppBackButton({
+    super.key,
+    this.onPressed,
+    this.color,
+    this.backgroundColor,
+  });
+
+  final VoidCallback? onPressed;
+  final Color? color;
+  final Color? backgroundColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final iconColor = color ?? theme.colorScheme.onSurface;
+    return IconButton(
+      tooltip: 'Quay lại',
+      onPressed: onPressed ?? () => Navigator.maybePop(context),
+      icon: Icon(
+        Icons.arrow_back_ios_new_rounded,
+        color: iconColor,
+        size: 20,
+      ),
+      style: IconButton.styleFrom(
+        backgroundColor: backgroundColor ?? Colors.transparent,
+        shape:
+            backgroundColor != null
+                ? const CircleBorder()
+                : RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+      ),
+    );
+  }
+}
+
 class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   const AppAppBar({
     super.key,
@@ -11,6 +49,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.bottom,
     this.centerTitle,
     this.automaticallyImplyLeading = true,
+    this.backgroundColor,
   });
 
   final Widget? title;
@@ -19,6 +58,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   final PreferredSizeWidget? bottom;
   final bool? centerTitle;
   final bool automaticallyImplyLeading;
+  final Color? backgroundColor;
 
   @override
   Size get preferredSize => Size.fromHeight(
@@ -26,15 +66,28 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   );
 
   @override
-  Widget build(BuildContext context) => AppBar(
-    toolbarHeight: AppSizes.appBarHeight,
-    title: title,
-    leading: leading,
-    actions: actions,
-    bottom: bottom,
-    centerTitle: centerTitle ?? false,
-    automaticallyImplyLeading: automaticallyImplyLeading,
-  );
+  Widget build(BuildContext context) {
+    final canPop = ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
+    final resolvedLeading =
+        leading ??
+        (automaticallyImplyLeading && canPop
+            ? const Padding(
+              padding: EdgeInsets.only(left: 8.0),
+              child: AppBackButton(),
+            )
+            : null);
+
+    return AppBar(
+      toolbarHeight: AppSizes.appBarHeight,
+      backgroundColor: backgroundColor,
+      title: title,
+      leading: resolvedLeading,
+      actions: actions,
+      bottom: bottom,
+      centerTitle: centerTitle ?? false,
+      automaticallyImplyLeading: false,
+    );
+  }
 }
 
 /// Thanh tiêu đề có tìm kiếm và menu, dùng lại hành vi hiện có của ứng dụng.

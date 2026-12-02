@@ -106,6 +106,7 @@ class _ForgotpasswordScreenState extends State<ForgotpasswordScreen>
         isDark ? AppTheme.textSecondaryDark : AppTheme.textSecondaryLight;
     return AppScreen(
       backgroundColor: backgroundColor,
+      appBar: AppAppBar(backgroundColor: backgroundColor),
       body: Center(
         child: SingleChildScrollView(
             child: Padding(

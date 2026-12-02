@@ -282,17 +282,11 @@ class CourseAppBarDynamic extends StatelessWidget {
       backgroundColor: theme.scaffoldBackgroundColor,
       surfaceTintColor: Colors.transparent,
       titleSpacing: 0,
-      leading: AppIconButton(
-        size: AppSize.small,
-        icon: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: theme.scaffoldBackgroundColor.withValues(alpha: 0.85),
-            shape: BoxShape.circle,
-          ),
-          child: const Icon(Icons.arrow_back_ios_new, size: 16),
+      leading: Padding(
+        padding: const EdgeInsets.only(left: 8.0),
+        child: AppBackButton(
+          backgroundColor: theme.scaffoldBackgroundColor.withValues(alpha: 0.85),
         ),
-        onPressed: () => Navigator.of(context).pop(),
       ),
       title: AnimatedOpacity(
         duration: const Duration(milliseconds: 180),

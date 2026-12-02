@@ -110,6 +110,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           builder: (context, state) {
             return AppScreen(
               backgroundColor: backgroundColor,
+              appBar: AppAppBar(backgroundColor: backgroundColor),
               body: Center(
                 child: SingleChildScrollView(
                     child: Padding(

@@ -20,7 +20,10 @@ class ProfileScreen extends StatelessWidget {
 
     return AppScreen(
       safeArea: false,
-      appBar: const AppSearchAppBar(title: 'Hồ sơ cá nhân'),
+      appBar: AppSearchAppBar(
+        title: 'Hồ sơ cá nhân',
+        showBack: ModalRoute.of(context)?.impliesAppBarDismissal ?? false,
+      ),
       body: Column(
         children: [
           const SizedBox(height: 16),

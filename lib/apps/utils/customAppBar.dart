@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lms/apps/ui/app_app_bar.dart';
 
 class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
   /// Hiện nút back (nếu true)
@@ -124,21 +125,8 @@ class _CustomAppBarState extends State<CustomAppBar>
       leading:
           widget.showBack
               ? Padding(
-                padding: const EdgeInsets.only(left: 16.0),
-                child: IconButton(
-                  icon: Icon(
-                    Icons.arrow_back_ios_new_rounded,
-                    color: theme.colorScheme.onSurface,
-                    size: 20,
-                  ),
-                  onPressed: widget.onBack ?? () => Navigator.maybePop(context),
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
+                padding: const EdgeInsets.only(left: 8.0),
+                child: AppBackButton(onPressed: widget.onBack),
               )
               : null,
 

@@ -79,6 +79,7 @@ class _MentorRequestScreenState extends State<MentorRequestScreen> {
           appBar: const AppAppBar(
             title: AppText('Đăng ký Mentor', variant: AppTextVariant.titleLarge),
             centerTitle: true,
+            automaticallyImplyLeading: false,
           ),
           body: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),

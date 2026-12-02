@@ -248,13 +248,13 @@ class _QuizDetailScreenState extends State<QuizDetailScreen> {
     print('DEBUG: build args = $args');
     if (args == null || args is! Map<String, dynamic>) {
       return AppScreen(
-        appBar: AppAppBar(
+        appBar: const AppAppBar(
           centerTitle: true,
-          leading: AppIconButton(
-            icon: const Icon(Icons.arrow_back_ios),
-            onPressed: () => Navigator.pop(context),
+          leading: Padding(
+            padding: EdgeInsets.only(left: 8.0),
+            child: AppBackButton(),
           ),
-          title: const AppText(
+          title: AppText(
             'Chi tiết bài kiểm tra',
             variant: AppTextVariant.titleLarge,
             style: TextStyle(fontWeight: FontWeight.bold),
@@ -274,13 +274,13 @@ class _QuizDetailScreenState extends State<QuizDetailScreen> {
     final timeLimit = quizInfo?.timeLimit ?? 30;
 
     return AppScreen(
-      appBar: AppAppBar(
+      appBar: const AppAppBar(
         centerTitle: true,
-        leading: AppIconButton(
-          icon: const Icon(Icons.arrow_back_ios),
-          onPressed: () => Navigator.pop(context),
+        leading: Padding(
+          padding: EdgeInsets.only(left: 8.0),
+          child: AppBackButton(),
         ),
-        title: const AppText(
+        title: AppText(
           'Chi tiết bài kiểm tra',
           variant: AppTextVariant.titleLarge,
           style: TextStyle(fontWeight: FontWeight.bold),

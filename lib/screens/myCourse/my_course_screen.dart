@@ -46,6 +46,7 @@ class _MyCourseScreenState extends State<MyCourseScreen> {
         child: AppScreen(
           appBar: AppAppBar(
             centerTitle: true,
+            automaticallyImplyLeading: false,
             title: const AppText(
               'Khoá học của tôi',
               variant: AppTextVariant.titleLarge,

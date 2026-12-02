@@ -116,6 +116,7 @@ class _QuizListScreenState extends State<QuizListScreen>
       return const AppScreen(
         appBar: AppAppBar(
           centerTitle: true,
+          automaticallyImplyLeading: false,
           title: AppText(
             'Bài kiểm tra',
             variant: AppTextVariant.titleLarge,
@@ -133,6 +134,7 @@ class _QuizListScreenState extends State<QuizListScreen>
       child: AppScreen(
         appBar: AppAppBar(
           centerTitle: true,
+          automaticallyImplyLeading: false,
           title: const AppText(
             'Bài kiểm tra',
             variant: AppTextVariant.titleLarge,

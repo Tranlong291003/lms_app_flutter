@@ -46,6 +46,7 @@ class LoginWithPasswordScreen extends StatelessWidget {
       builder: (context, state) {
         return AppScreen(
           backgroundColor: backgroundColor,
+          appBar: AppAppBar(backgroundColor: backgroundColor),
           body: Center(
             child: SingleChildScrollView(
                 child: Padding(

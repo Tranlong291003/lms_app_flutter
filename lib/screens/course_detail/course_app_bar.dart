@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:lms/apps/ui/app_ui.dart';
 
 class CourseAppBar extends StatelessWidget {
   const CourseAppBar({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return SliverAppBar(
+    return const SliverAppBar(
       pinned: true,
       expandedHeight: 200,
-      leading: BackButton(onPressed: () => Navigator.of(context).pop()),
+      leading: Padding(
+        padding: EdgeInsets.only(left: 8.0),
+        child: AppBackButton(),
+      ),
       flexibleSpace: const FlexibleSpaceBar(
         background: Image(
           image: NetworkImage(
