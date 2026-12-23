@@ -16,7 +16,8 @@ class EnrolledCourseCubit extends Cubit<EnrolledCourseState> {
   /// Lấy danh sách khóa học đã đăng ký của người dùng
   Future<void> loadEnrolledCourses(String userUid) async {
     print('[EnrolledCourseCubit] Bắt đầu tải khóa học cho user: $userUid');
-    emit(const EnrolledCourseLoading());
+    // Đã có danh sách thì giữ nguyên trong lúc nạp lại để màn hình không nháy.
+    if (state is! EnrolledCourseLoaded) emit(const EnrolledCourseLoading());
 
     try {
       print('[EnrolledCourseCubit] Gọi repository để lấy dữ liệu');

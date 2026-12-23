@@ -31,6 +31,7 @@ class _QuizListScreenState extends State<QuizListScreen>
   late QuizCubit _quizCubit;
   String? _userUid;
   bool _isInitialized = false;
+  bool _wasVisible = true;
 
   // Set để lưu trạng thái mở rộng của các khóa học
   final Set<int> _expandedEnrolledCourses = {};
@@ -67,10 +68,29 @@ class _QuizListScreenState extends State<QuizListScreen>
     }
   }
 
+  Future<void> _refreshQuizzes() async {
+    final uid = _userUid;
+    if (uid != null) await _quizCubit.refreshQuizzes(uid);
+  }
+
   Future<void> _loadQuizzes() async {
     if (_userUid != null) {
       await _quizCubit.getQuizzesByUser(_userUid!);
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Thanh điều hướng giữ sống mọi tab, nên phải nạp lại khi tab được mở;
+    // nếu không, khóa học vừa đăng ký sẽ không xuất hiện.
+    final isVisible = Visibility.of(context);
+    if (isVisible && !_wasVisible) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _refreshQuizzes();
+      });
+    }
+    _wasVisible = isVisible;
   }
 
   @override

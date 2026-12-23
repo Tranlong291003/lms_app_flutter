@@ -15,6 +15,7 @@ class MyCourseScreen extends StatefulWidget {
 
 class _MyCourseScreenState extends State<MyCourseScreen> {
   bool showCircular = false;
+  bool _wasVisible = true;
   late EnrolledCourseCubit _enrolledCourseCubit;
 
   @override
@@ -22,6 +23,20 @@ class _MyCourseScreenState extends State<MyCourseScreen> {
     super.initState();
     _enrolledCourseCubit = EnrolledCourseCubit();
     _loadEnrolledCourses();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Thanh điều hướng giữ sống mọi tab, nên phải nạp lại khi tab được mở;
+    // nếu không, khóa học vừa đăng ký sẽ không xuất hiện.
+    final isVisible = Visibility.of(context);
+    if (isVisible && !_wasVisible) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _loadEnrolledCourses();
+      });
+    }
+    _wasVisible = isVisible;
   }
 
   @override
