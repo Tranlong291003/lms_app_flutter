@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:lms/apps/utils/duration_formatter.dart';
 import 'package:lms/services/course_service.dart';
 import 'package:lms/apps/config/app_theme.dart';
 import 'package:intl/intl.dart';
@@ -124,7 +125,9 @@ class InfoTab extends StatelessWidget {
               ),
               _InfoChip(
                 icon: Icons.layers,
-                label: course['level'] ?? 'Cơ bản',
+                label: courseLevelLabel(
+                  normalizeCourseLevel(course['level']?.toString()),
+                ),
                 color: colors.secondary,
               ),
               _InfoChip(
@@ -191,7 +194,10 @@ class InfoTab extends StatelessWidget {
                   const SizedBox(width: 12),
                   _InfoStatCard(
                     icon: Icons.timer,
-                    label: course['total_video_duration'] ?? '00:00:00',
+                    label: formatDurationText(
+                      course['total_video_duration']?.toString(),
+                      emptyFallback: '0 phút',
+                    ),
                     color: colors.tertiary,
                   ),
                 ],

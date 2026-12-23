@@ -5,7 +5,9 @@ import 'package:lms/apps/config/app_dimens.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/api_config.dart';
 import 'package:lms/apps/config/app_router.dart';
+import 'package:lms/apps/utils/course_card.dart' show formatVnd;
 import 'package:lms/apps/utils/custom_snackbar.dart';
+import 'package:lms/apps/utils/duration_formatter.dart';
 import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/searchBarWidget.dart';
 import 'package:lms/cubits/category/category_cubit.dart';
@@ -656,7 +658,7 @@ class CourseCardWidget extends StatelessWidget {
 
                   CourseStatsRow(
                     lessons: course.lessonCount,
-                    duration: _parseDuration(course.totalDuration),
+                    duration: formatDurationText(course.totalDuration),
                   ),
                   const SizedBox(height: 16),
                   AppButton.label(
@@ -673,21 +675,6 @@ class CourseCardWidget extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  double _parseDuration(String duration) {
-    try {
-      final parts = duration.split(':');
-      if (parts.length == 3) {
-        final hours = int.parse(parts[0]);
-        final minutes = int.parse(parts[1]);
-        final seconds = int.parse(parts[2]);
-        return hours + (minutes / 60) + (seconds / 3600);
-      }
-    } catch (e) {
-      print('Error parsing duration: $e');
-    }
-    return 0;
   }
 }
 
@@ -757,7 +744,7 @@ class PendingCourseCard extends StatelessWidget {
 
                   CourseStatsRow(
                     lessons: course.lessonCount,
-                    duration: _parseDuration(course.totalDuration),
+                    duration: formatDurationText(course.totalDuration),
                   ),
 
                   const SizedBox(height: 16),
@@ -825,45 +812,18 @@ class PendingCourseCard extends StatelessWidget {
       ),
     );
   }
-
-  double _parseDuration(String duration) {
-    try {
-      final parts = duration.split(':');
-      if (parts.length == 3) {
-        final hours = int.parse(parts[0]);
-        final minutes = int.parse(parts[1]);
-        final seconds = int.parse(parts[2]);
-        return hours + (minutes / 60) + (seconds / 3600);
-      }
-    } catch (e) {
-      print('Error parsing duration: $e');
-    }
-    return 0;
-  }
 }
 
 // Widget hiển thị thống kê khóa học
 class CourseStatsRow extends StatelessWidget {
   final int lessons;
-  final double duration;
+  final String duration;
 
   const CourseStatsRow({
     super.key,
     required this.lessons,
     required this.duration,
   });
-
-  String _formatDuration(double hours) {
-    final int totalMinutes = (hours * 60).round();
-    final int displayHours = totalMinutes ~/ 60;
-    final int displayMinutes = totalMinutes % 60;
-
-    if (displayHours > 0) {
-      return '$displayHours giờ ${displayMinutes > 0 ? '$displayMinutes phút' : ''}';
-    } else {
-      return '$displayMinutes phút';
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -898,7 +858,7 @@ class CourseStatsRow extends StatelessWidget {
             Icon(Icons.access_time, size: 16, color: _c(context).info),
             const SizedBox(width: 4),
             Text(
-              _formatDuration(duration),
+              duration,
               style: theme.textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: _c(context).info,
@@ -943,7 +903,7 @@ class CourseThumbnail extends StatelessWidget {
             child:
                 thumbnail != null
                     ? Image.network(
-                      '${ApiConfig.baseUrl}$thumbnail',
+                      ApiConfig.getImageUrl(thumbnail),
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) {
                         return Container(
@@ -1007,7 +967,7 @@ class CourseThumbnail extends StatelessWidget {
                   borderRadius: AppRadius.borderPill,
                 ),
                 child: Text(
-                  price! > 0 ? '${price!.toStringAsFixed(0)} VNĐ' : 'Miễn phí',
+                  price! > 0 ? '${formatVnd(price!.round())} đ' : 'Miễn phí',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: price! > 0
                         ? colorScheme.onTertiaryContainer
@@ -1050,7 +1010,7 @@ class MentorInfo extends StatelessWidget {
           backgroundColor: colorScheme.primary.withValues(alpha: 0.1),
           backgroundImage:
               avatar != null
-                  ? NetworkImage('${ApiConfig.baseUrl}$avatar')
+                  ? NetworkImage(ApiConfig.getImageUrl(avatar))
                   : null,
           child:
               avatar == null
@@ -1058,18 +1018,22 @@ class MentorInfo extends StatelessWidget {
                   : null,
         ),
         const SizedBox(width: 8),
-        Text(
-          name,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: colorScheme.onSurfaceVariant,
+        Expanded(
+          child: Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
         if (rating != null && rating! > 0) ...[
-          const Spacer(),
+          const SizedBox(width: 8),
           Icon(Icons.star, color: _c(context).warning, size: 16),
           const SizedBox(width: 4),
           Text(
-            rating.toString(),
+            rating!.toStringAsFixed(1),
             style: theme.textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),
