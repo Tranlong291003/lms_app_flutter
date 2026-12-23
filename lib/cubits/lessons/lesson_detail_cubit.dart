@@ -9,7 +9,11 @@ class LessonDetailCubit extends Cubit<LessonDetailState> {
     : _lessonRepository = lessonRepository ?? LessonRepository(),
       super(LessonDetailInitial());
 
-  Future<void> loadLessonDetail(int lessonId) async {
+  /// [isCompleted] lấy từ danh sách bài học vì API chi tiết không trả tiến độ.
+  Future<void> loadLessonDetail(
+    int lessonId, {
+    bool isCompleted = false,
+  }) async {
     try {
       print('[LessonDetailCubit] ▶️ Bắt đầu tải chi tiết bài học');
       print('[LessonDetailCubit] 📝 LessonId: $lessonId');
@@ -20,7 +24,12 @@ class LessonDetailCubit extends Cubit<LessonDetailState> {
       print('[LessonDetailCubit] ✅ Đã tải chi tiết bài học thành công');
       print('[LessonDetailCubit] 📝 Lesson title: ${lesson.title}');
 
-      emit(LessonDetailLoaded(lesson: lesson));
+      emit(
+        LessonDetailLoaded(
+          lesson: lesson,
+          isCompleted: isCompleted || lesson.isCompleted,
+        ),
+      );
     } catch (e) {
       if (isClosed) return;
       print('[LessonDetailCubit] ❌ Lỗi khi tải chi tiết bài học: $e');

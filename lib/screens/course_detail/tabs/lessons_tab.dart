@@ -179,6 +179,7 @@ class _LessonsList extends StatelessWidget {
                             arguments: {
                               'lessonId': lesson.lessonId,
                               'courseId': lesson.courseId,
+                              'isCompleted': lesson.isCompleted,
                             },
                           );
                           // Sau khi quay lại, refresh lại danh sách bài học để

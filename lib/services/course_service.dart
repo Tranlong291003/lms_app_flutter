@@ -41,6 +41,16 @@ String normalizeCourseLevel(String? level) {
   }
 }
 
+/// Đổi mã ngôn ngữ của API ("vi") sang nhãn tiếng Việt để hiển thị.
+String courseLanguageLabel(String? language) {
+  final value = language?.trim() ?? '';
+  return switch (value.toLowerCase()) {
+    '' || 'vi' => 'Tiếng Việt',
+    'en' => 'Tiếng Anh',
+    _ => value,
+  };
+}
+
 /// Đổi giá trị API ("beginner") sang nhãn tiếng Việt để hiển thị.
 String courseLevelLabel(String? level) {
   final value = (level ?? '').trim();

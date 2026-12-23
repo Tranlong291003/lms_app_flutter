@@ -17,6 +17,8 @@ import 'package:lms/apps/config/app_theme.dart';
 import 'package:lms/apps/utils/empty_state_widget.dart';
 import 'package:lms/apps/utils/listCourses_widget.dart';
 import 'package:lms/models/courses/courses_model.dart';
+import 'package:lms/screens/course_detail/lesson_detail_screen.dart';
+import 'package:lms/services/course_service.dart';
 
 /// Các kích thước màn hình đại diện (theo đơn vị logic).
 const _sizes = <String, Size>{
@@ -184,6 +186,23 @@ void main() {
     expect(course(899000, 0).displayPrice, '899.000 đ');
     expect(course(899000, 899000).hasDiscount, isFalse);
     expect(course(0, 0).displayPrice, 'Miễn phí');
+  });
+
+  test('Link tài liệu đứng riêng được tách khỏi nội dung bài học', () {
+    final parsed = splitLessonContent(
+      r'Mục tiêu bài học.\n\nXem https://a.dev trước.\n\n'
+      'Tài liệu học chính thức: https://react.dev/learn',
+    );
+    expect(parsed.body, 'Mục tiêu bài học.\n\nXem https://a.dev trước.');
+    expect(parsed.links, [Uri.parse('https://react.dev/learn')]);
+    expect(splitLessonContent(null).body, isEmpty);
+  });
+
+  test('Mã ngôn ngữ khóa học hiển thị bằng tiếng Việt', () {
+    expect(courseLanguageLabel('vi'), 'Tiếng Việt');
+    expect(courseLanguageLabel(null), 'Tiếng Việt');
+    expect(courseLanguageLabel('en'), 'Tiếng Anh');
+    expect(courseLanguageLabel('Tiếng Việt'), 'Tiếng Việt');
   });
 }
 

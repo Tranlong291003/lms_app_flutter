@@ -133,7 +133,7 @@ class AboutTab extends StatelessWidget {
                   color: theme.colorScheme.primary,
                 ),
                 label: Text(
-                  language,
+                  courseLanguageLabel(language),
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 backgroundColor: theme.colorScheme.surface,

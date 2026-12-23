@@ -41,7 +41,9 @@ class _QuizDetailScreenState extends State<QuizDetailScreen> {
       case 90:
         return 50;
       default:
-        return 0;
+        // Giảng viên có thể đặt thời gian ngoài các mốc trên; giữ cùng tỉ lệ
+        // 2 câu cho 3 phút thay vì trả 0, vì 0 bị hiểu là bài chưa có câu hỏi.
+        return timeLimit <= 0 ? 0 : (timeLimit * 2 / 3).ceil();
     }
   }
 
@@ -409,7 +411,7 @@ class _QuizDetailScreenState extends State<QuizDetailScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Với thời gian $timeLimit phút, bài kiểm tra này yêu cầu ${getQuestionCountByTime(timeLimit)} câu hỏi. Hiện tại có $_loadedQuestionsCount câu hỏi trong ngân hàng đề.',
+                          'Bạn có $timeLimit phút để làm $_questionsCount câu hỏi, chọn từ $_loadedQuestionsCount câu trong ngân hàng đề.',
                           textAlign: TextAlign.justify,
                           style: TextStyle(
                             fontSize: 13,

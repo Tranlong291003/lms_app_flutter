@@ -199,6 +199,7 @@ class AppRouter {
             child: LessonDetailScreen(
               lessonId: lessonId,
               courseId: courseId,
+              isCompleted: args is Map && args['isCompleted'] == true,
             ),
           );
         } else {

@@ -207,8 +207,11 @@ class QuizTab extends StatelessWidget {
   }) async {
     final isEdit = quiz != null;
     final titleController = TextEditingController(text: quiz?.title ?? '');
-    final timeLimitOptions = [15, 30, 60, 90];
-    final attemptLimitOptions = [1, 2, 3, 4, 5];
+    // Giá trị đang lưu phải có trong danh sách, nếu không dropdown báo lỗi assert.
+    final timeLimitOptions =
+        {15, 30, 60, 90, if (quiz != null) quiz.timeLimit}.toList()..sort();
+    final attemptLimitOptions =
+        {1, 2, 3, 4, 5, if (quiz != null) quiz.attemptLimit}.toList()..sort();
     int selectedTimeLimit = quiz?.timeLimit ?? 60;
     int selectedAttemptLimit = quiz?.attemptLimit ?? 3;
     final adminUid = parentContext.read<AuthCubit>().state.userId ?? '';

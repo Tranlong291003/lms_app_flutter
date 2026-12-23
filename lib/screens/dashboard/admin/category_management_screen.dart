@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:lms/apps/config/api_config.dart';
+import 'package:lms/apps/utils/courseCategory_widget.dart';
 import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/config/app_theme.dart';
 import 'package:lms/apps/ui/app_ui.dart';
@@ -38,12 +38,6 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
-  }
-
-  String? _getIconUrl(String? icon) {
-    if (icon == null || icon.isEmpty) return null;
-    final url = ApiConfig.getImageUrl(icon);
-    return url.isEmpty ? null : url;
   }
 
   @override
@@ -176,16 +170,13 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
             color: colorScheme.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
           ),
-          child:
-              _getIconUrl(iconPath) != null
-                  ? ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.network(
-                      _getIconUrl(iconPath)!,
-                      fit: BoxFit.cover,
-                    ),
-                  )
-                  : Icon(Icons.category, color: colorScheme.primary, size: 28),
+          child: Center(
+            child: CategoryIcon(
+              icon: iconPath,
+              size: 28,
+              color: colorScheme.primary,
+            ),
+          ),
         ),
         title: Text(
           name,
@@ -399,17 +390,13 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
                                             fit: BoxFit.cover,
                                           ),
                                         );
-                                      } else if (iconPath != null &&
-                                          _getIconUrl(iconPath) != null) {
-                                        return ClipRRect(
-                                          borderRadius: BorderRadius.circular(
-                                            20,
-                                          ),
-                                          child: Image.network(
-                                            _getIconUrl(iconPath)!,
-                                            width: 100,
-                                            height: 100,
-                                            fit: BoxFit.cover,
+                                      } else if (iconPath?.isNotEmpty ??
+                                          false) {
+                                        return Center(
+                                          child: CategoryIcon(
+                                            icon: iconPath,
+                                            size: 48,
+                                            color: colorScheme.primary,
                                           ),
                                         );
                                       } else {

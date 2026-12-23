@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:lms/services/course_service.dart';
 import 'package:lms/apps/config/app_theme.dart';
 import 'package:intl/intl.dart';
 import 'package:lms/apps/config/api_config.dart';
@@ -128,7 +129,7 @@ class InfoTab extends StatelessWidget {
               ),
               _InfoChip(
                 icon: Icons.language,
-                label: course['language'] ?? 'Tiếng Việt',
+                label: courseLanguageLabel(course['language']?.toString()),
                 color: colors.tertiary,
               ),
             ],

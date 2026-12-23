@@ -8,6 +8,48 @@ import 'package:lms/cubits/category/category_cubit.dart';
 import 'package:lms/cubits/courses/course_cubit.dart';
 import 'package:lms/models/category_model.dart';
 
+/// Icon danh mục: backend lưu tên icon (`code`, `database`…) hoặc đường dẫn ảnh.
+class CategoryIcon extends StatelessWidget {
+  const CategoryIcon({
+    super.key,
+    required this.icon,
+    required this.size,
+    required this.color,
+  });
+
+  final String? icon;
+  final double size;
+  final Color color;
+
+  static const _icons = <String, IconData>{
+    'code': Icons.code_rounded,
+    'database': Icons.storage_rounded,
+    'design': Icons.palette_outlined,
+    'briefcase': Icons.work_outline_rounded,
+    'layers': Icons.layers_outlined,
+    'sparkles': Icons.auto_awesome_outlined,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final value = icon?.trim() ?? '';
+    final fallback = Icon(
+      _icons[value.toLowerCase()] ?? Icons.category_outlined,
+      size: size,
+      color: color,
+    );
+    // Tên icon không có `/`; gọi nó như ảnh sẽ luôn nhận 404.
+    if (!value.contains('/')) return fallback;
+    return Image.network(
+      ApiConfig.getImageUrl(value),
+      width: size,
+      height: size,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => fallback,
+    );
+  }
+}
+
 class CourseCategoryWidget extends StatelessWidget {
   const CourseCategoryWidget({super.key});
 
@@ -98,13 +140,13 @@ class CourseCategoryWidget extends StatelessWidget {
 
                 Widget iconWidget = const SizedBox.shrink();
                 if (cat.icon?.isNotEmpty == true) {
-                  final fullUrl = ApiConfig.getImageUrl(cat.icon);
-                  iconWidget = Image.network(
-                    fullUrl,
-                    width: 16,
-                    height: 16,
-                    // Ảnh icon lỗi thì bỏ hẳn, không để lộ khung ảnh vỡ.
-                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  iconWidget = CategoryIcon(
+                    icon: cat.icon,
+                    size: 16,
+                    color:
+                        isSelected
+                            ? selectedFg
+                            : theme.colorScheme.onSurfaceVariant,
                   );
                 }
 

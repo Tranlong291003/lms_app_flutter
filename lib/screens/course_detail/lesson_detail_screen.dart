@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:lms/apps/config/app_theme.dart';
+import 'package:lms/apps/config/app_dimens.dart';
 import 'package:lms/apps/utils/custom_snackbar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:lms/apps/config/api_config.dart';
 import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/duration_formatter.dart';
 import 'package:lms/apps/utils/youtube_video_player.dart';
 import 'package:lms/cubits/lessons/lesson_detail_cubit.dart';
 import 'package:lms/cubits/lessons/lesson_detail_state.dart';
+import 'package:lms/models/lesson_model.dart';
 import 'package:lms/screens/login/cubit/auth_cubit.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
@@ -17,8 +17,14 @@ import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 class LessonDetailScreen extends StatefulWidget {
   final int lessonId;
   final int? courseId;
+  final bool isCompleted;
 
-  const LessonDetailScreen({super.key, required this.lessonId, this.courseId});
+  const LessonDetailScreen({
+    super.key,
+    required this.lessonId,
+    this.courseId,
+    this.isCompleted = false,
+  });
 
   @override
   State<LessonDetailScreen> createState() => _LessonDetailScreenState();
@@ -61,7 +67,10 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
 
   void _loadLessonDetail() async {
     print('[LessonDetailScreen] ▶️ Bắt đầu tải chi tiết bài học');
-    await _lessonDetailCubit.loadLessonDetail(widget.lessonId);
+    await _lessonDetailCubit.loadLessonDetail(
+      widget.lessonId,
+      isCompleted: widget.isCompleted,
+    );
     print('[LessonDetailScreen] ✅ Đã gọi loadLessonDetail');
   }
 
@@ -167,8 +176,6 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
 
     return AppScreen(
       safeArea: false,
@@ -230,282 +237,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                 );
               }
 
-              return CustomScrollView(
-                slivers: [
-                  // Video Section
-                  if (lesson.videoId != null && lesson.videoId!.isNotEmpty)
-                    SliverToBoxAdapter(
-                      child: Container(
-                        width: double.infinity,
-                        color: Colors.black,
-                        child: YoutubeVideoPlayer(
-                          videoId: lesson.videoId!,
-                          onEnterFullScreen: enterFullScreen,
-                          onExitFullScreen: exitFullScreen,
-                          controller: _controller,
-                        ),
-                      ),
-                    ),
-
-                  // Lesson Info Section
-                  SliverToBoxAdapter(
-                    child: Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color:
-                            isDark
-                                ? colorScheme.surfaceContainerHighest
-                                    .withValues(alpha: 0.3)
-                                : colorScheme.primary.withValues(alpha: 0.05),
-                        borderRadius: const BorderRadius.only(
-                          bottomLeft: Radius.circular(24),
-                          bottomRight: Radius.circular(24),
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Tiêu đề và trạng thái
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  lesson.title,
-                                  style: theme.textTheme.headlineSmall
-                                      ?.copyWith(
-                                        color: colorScheme.onSurface,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              if (state.isCompleted)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 6,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color:
-                                        AppColors.of(context).successContainer,
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.check_circle,
-                                        color: AppColors.of(context).success,
-                                        size: 16,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        'Đã hoàn thành',
-                                        style: theme.textTheme.bodySmall
-                                            ?.copyWith(
-                                              color:
-                                                  AppColors.of(context).success,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                            ],
-                          ),
-
-                          const SizedBox(height: 16),
-
-                          // Thông tin bổ sung
-                          Wrap(
-                            spacing: 16,
-                            runSpacing: 8,
-                            children: [
-                              _buildInfoChip(
-                                context,
-                                Icons.access_time,
-                                'Thời lượng: ${lesson.videoDuration != null && lesson.videoDuration!.trim().isNotEmpty ? formatDurationText(lesson.videoDuration) : formatDurationSeconds(_controller?.metadata.duration.inSeconds ?? 0)}',
-                              ),
-                              _buildInfoChip(
-                                context,
-                                Icons.calendar_today,
-                                'Ngày tạo: ${DateFormat('dd/MM/yyyy').format(lesson.createdAt)}',
-                              ),
-                              _buildInfoChip(
-                                context,
-                                Icons.folder,
-                                'Khóa học ID: ${lesson.courseId}',
-                              ),
-                              _buildInfoChip(
-                                context,
-                                Icons.sort,
-                                'Thứ tự: ${lesson.order}',
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  // Nội dung bài học
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Tiêu đề nội dung
-                          Container(
-                            margin: const EdgeInsets.only(bottom: 16),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color:
-                                  isDark
-                                      ? colorScheme.primaryContainer.withValues(
-                                        alpha: 0.3,
-                                      )
-                                      : colorScheme.primaryContainer.withValues(
-                                        alpha: 0.2,
-                                      ),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: colorScheme.primary.withValues(
-                                  alpha: 0.2,
-                                ),
-                                width: 1,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.menu_book,
-                                  color: colorScheme.primary,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'Nội dung bài học',
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    color: colorScheme.primary,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          // Nội dung chính
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color:
-                                  isDark ? colorScheme.surface : Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow:
-                                  isDark
-                                      ? []
-                                      : [
-                                        BoxShadow(
-                                          color: Colors.black.withValues(
-                                            alpha: 0.05,
-                                          ),
-                                          blurRadius: 10,
-                                          offset: const Offset(0, 4),
-                                        ),
-                                      ],
-                              border:
-                                  isDark
-                                      ? Border.all(
-                                        color: colorScheme.outline.withValues(
-                                          alpha: 0.1,
-                                        ),
-                                        width: 1,
-                                      )
-                                      : null,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                SelectableText(
-                                  lesson.content ?? '',
-                                  style: theme.textTheme.bodyLarge?.copyWith(
-                                    color: colorScheme.onSurface,
-                                    height: 1.6,
-                                  ),
-                                  textAlign: TextAlign.justify,
-                                ),
-
-                                // Tài liệu đính kèm (nếu có)
-                                if (lesson.pdfUrl != null ||
-                                    lesson.slideUrl != null)
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      const SizedBox(height: 24),
-                                      Text(
-                                        'Tài liệu đính kèm',
-                                        style: theme.textTheme.titleMedium
-                                            ?.copyWith(
-                                              color: colorScheme.primary,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                      ),
-                                      const SizedBox(height: 12),
-                                      if (lesson.pdfUrl != null)
-                                        _buildAttachmentItem(context, {
-                                          'name': 'Tài liệu PDF',
-                                          'url':
-                                              '${ApiConfig.baseUrl}${lesson.pdfUrl}',
-                                          'type': 'pdf',
-                                        }),
-                                      if (lesson.slideUrl != null)
-                                        _buildAttachmentItem(context, {
-                                          'name': 'Slide bài giảng',
-                                          'url':
-                                              '${ApiConfig.baseUrl}${lesson.slideUrl}',
-                                          'type': 'ppt',
-                                        }),
-                                    ],
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  // Nút đánh dấu hoàn thành (nếu chưa hoàn thành)
-                  if (!state.isCompleted)
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: AppButton.label(
-                          fullWidth: true,
-                          size: AppSize.large,
-                          onPressed: () {
-                            _lessonDetailCubit.completeLesson(
-                              widget.lessonId,
-                              _userUid,
-                              lesson.courseId,
-                            );
-                          },
-                          icon: const Icon(Icons.check_circle_outline),
-                          label: 'Đánh dấu đã hoàn thành',
-                        ),
-                      ),
-                    ),
-
-                  // Khoảng trống cuối cùng
-                  const SliverToBoxAdapter(child: SizedBox(height: 40)),
-                ],
-              );
+              return _buildLesson(context, lesson, state.isCompleted);
             }
 
             return const SizedBox.shrink();
@@ -515,181 +247,256 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
     );
   }
 
-  Widget _buildInfoChip(BuildContext context, IconData icon, String label) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
+  Widget _buildLesson(BuildContext context, Lesson lesson, bool isCompleted) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final hasVideo = lesson.videoId?.isNotEmpty ?? false;
+    final duration = lesson.videoDuration?.trim() ?? '';
+    final (:body, :links) = splitLessonContent(lesson.content);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color:
-            isDark
-                ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.3)
-                : colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: colorScheme.primary),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
+    return Column(
+      children: [
+        // Video nằm ngoài vùng cuộn để học viên vừa xem vừa đọc nội dung.
+        if (hasVideo)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: ClipRRect(
+              borderRadius: AppRadius.borderLg,
+              child: YoutubeVideoPlayer(
+                videoId: lesson.videoId!,
+                onEnterFullScreen: enterFullScreen,
+                onExitFullScreen: exitFullScreen,
+                controller: _controller,
+              ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAttachmentItem(
-    BuildContext context,
-    Map<String, dynamic> attachment,
-  ) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-
-    final String fileName = attachment['name'] ?? 'Tài liệu';
-    final String fileUrl = attachment['url'] ?? '';
-    final String fileType =
-        attachment['type'] ?? fileName.split('.').last.toLowerCase();
-
-    IconData fileIcon;
-    Color iconColor;
-
-    // Màu icon theo loại tệp lấy từ theme: bộ `Colors.red/blue/green/orange/
-    // purple` cố định chỉ là quy ước phân loại, nhưng ở dark mode chúng chói
-    // và lệch tông hoàn toàn so với phần còn lại của app.
-    final semantic = AppColors.of(context);
-    switch (fileType) {
-      case 'pdf':
-        fileIcon = Icons.picture_as_pdf;
-        iconColor = semantic.error;
-        break;
-      case 'doc':
-      case 'docx':
-        fileIcon = Icons.description;
-        iconColor = semantic.info;
-        break;
-      case 'xls':
-      case 'xlsx':
-        fileIcon = Icons.table_chart;
-        iconColor = semantic.success;
-        break;
-      case 'ppt':
-      case 'pptx':
-        fileIcon = Icons.slideshow;
-        iconColor = semantic.warning;
-        break;
-      case 'jpg':
-      case 'jpeg':
-      case 'png':
-        fileIcon = Icons.image;
-        iconColor = semantic.info;
-        break;
-      default:
-        fileIcon = Icons.insert_drive_file;
-        iconColor = semantic.neutral;
-    }
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color:
-            isDark
-                ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.2)
-                : colorScheme.surfaceContainerHighest.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color:
-              isDark
-                  ? colorScheme.outline.withValues(alpha: 0.1)
-                  : colorScheme.outline.withValues(alpha: 0.05),
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: iconColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.xl,
+              AppSpacing.lg,
+              AppSpacing.xxl,
             ),
-            child: Icon(fileIcon, color: iconColor, size: 24),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  fileName,
-                  style: theme.textTheme.bodyMedium?.copyWith(
+            children: [
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  AppText(
+                    [
+                      'Bài ${lesson.order}',
+                      if (duration.isNotEmpty) formatDurationText(duration),
+                    ].join(' · '),
+                    variant: AppTextVariant.labelLarge,
+                    style: TextStyle(color: colorScheme.primary),
+                  ),
+                  if (isCompleted)
+                    const AppStatusChip(
+                      label: 'Đã hoàn thành',
+                      tone: StatusTone.success,
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppText(
+                lesson.title,
+                variant: AppTextVariant.headlineSmall,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              if (body.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xxl),
+                const _LessonSectionTitle('Nội dung bài học'),
+                SelectableText(
+                  body,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w500,
+                    height: 1.6,
                   ),
                 ),
-                if (attachment['size'] != null)
-                  Text(
-                    _formatFileSize(attachment['size']),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+              ],
+              if (links.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xxl),
+                const _LessonSectionTitle('Tài liệu tham khảo'),
+                for (final link in links)
+                  _LessonResourceTile(
+                    icon: Icons.link_rounded,
+                    title: link.host.replaceFirst('www.', ''),
+                    subtitle: 'Mở trong trình duyệt',
+                    onTap: () => _openLink(link),
                   ),
               ],
-            ),
+              if (lesson.pdfUrl != null || lesson.slideUrl != null) ...[
+                const SizedBox(height: AppSpacing.xxl),
+                const _LessonSectionTitle('Tài liệu đính kèm'),
+                if (lesson.pdfUrl != null)
+                  _LessonResourceTile(
+                    icon: Icons.picture_as_pdf_rounded,
+                    title: 'Tài liệu PDF',
+                    subtitle: 'Mở hoặc tải xuống',
+                    onTap: () => _openAttachment(lesson.pdfUrl),
+                  ),
+                if (lesson.slideUrl != null)
+                  _LessonResourceTile(
+                    icon: Icons.slideshow_rounded,
+                    title: 'Slide bài giảng',
+                    subtitle: 'Mở hoặc tải xuống',
+                    onTap: () => _openAttachment(lesson.slideUrl),
+                  ),
+              ],
+            ],
           ),
-          AppIconButton(
-            onPressed: () async {
-              if (fileUrl.isEmpty) {
-                CustomSnackBar.showError(
-                  context: context,
-                  message: 'Không tìm thấy đường dẫn tải xuống.',
-                );
-                return;
-              }
+        ),
+        _buildBottomBar(context, lesson, isCompleted),
+      ],
+    );
+  }
 
-              try {
-                final Uri url = Uri.parse(fileUrl);
-                if (!await launchUrl(
-                  url,
-                  mode: LaunchMode.externalApplication,
-                )) {
-                  if (context.mounted) {
-                    CustomSnackBar.showError(
-                      context: context,
-                      message: 'Không mở được đường dẫn tải xuống.',
-                    );
-                  }
-                }
-              } catch (_) {
-                if (context.mounted) {
-                  CustomSnackBar.showError(
-                    context: context,
-                    message: 'Không tải xuống được tệp. Vui lòng thử lại.',
-                  );
-                }
-              }
-            },
-            icon: Icon(Icons.download, color: colorScheme.primary),
-            tooltip: 'Tải xuống',
+  Widget _buildBottomBar(
+    BuildContext context,
+    Lesson lesson,
+    bool isCompleted,
+  ) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        border: Border(
+          top: BorderSide(color: colorScheme.outline.withValues(alpha: 0.5)),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.sm,
           ),
-        ],
+          child:
+              isCompleted
+                  ? AppButton.label(
+                    fullWidth: true,
+                    size: AppSize.large,
+                    variant: AppButtonVariant.tonal,
+                    onPressed: () => Navigator.maybePop(context),
+                    label: 'Về danh sách bài học',
+                  )
+                  : AppButton.label(
+                    fullWidth: true,
+                    size: AppSize.large,
+                    onPressed:
+                        () => _lessonDetailCubit.completeLesson(
+                          widget.lessonId,
+                          _userUid,
+                          lesson.courseId,
+                        ),
+                    icon: const Icon(Icons.check_circle_outline),
+                    label: 'Đánh dấu đã hoàn thành',
+                  ),
+        ),
       ),
     );
   }
 
-  String _formatFileSize(int bytes) {
-    if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    if (bytes < 1024 * 1024 * 1024) {
-      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+  Future<void> _openAttachment(String? path) async {
+    final uri = Uri.tryParse(ApiConfig.getImageUrl(path));
+    if (uri != null) await _openLink(uri);
+  }
+
+  Future<void> _openLink(Uri uri) async {
+    var opened = false;
+    try {
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      // Báo chung một thông điệp với trường hợp hệ điều hành từ chối mở.
     }
-    return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
+    if (!opened && mounted) {
+      CustomSnackBar.showError(
+        context: context,
+        message: 'Không mở được tài liệu. Vui lòng thử lại.',
+      );
+    }
+  }
+}
+
+/// Tách link đứng riêng một dòng để hiển thị thành mục bấm được; link nằm giữa
+/// câu được giữ nguyên cho câu không bị cụt.
+///
+/// Một số bài cũ lưu xuống dòng dưới dạng hai ký tự `\n`, nên đổi lại trước.
+@visibleForTesting
+({String body, List<Uri> links}) splitLessonContent(String? content) {
+  final text = (content ?? '').replaceAll(r'\n', '\n');
+  final pattern = RegExp(
+    r'^[^\S\n]*(?:Tài liệu[^:\n]*:)?[^\S\n]*(https?://\S+)[^\S\n]*$',
+    multiLine: true,
+  );
+  final links = <Uri>[];
+  final body = text.replaceAllMapped(pattern, (match) {
+    final uri = Uri.tryParse(match[1]!);
+    if (uri == null || uri.host.isEmpty) return match[0]!;
+    links.add(uri);
+    return '';
+  });
+  return (
+    body: body.replaceAll(RegExp(r'\n{3,}'), '\n\n').trim(),
+    links: links,
+  );
+}
+
+class _LessonSectionTitle extends StatelessWidget {
+  const _LessonSectionTitle(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+    child: AppText(
+      label,
+      variant: AppTextVariant.titleMedium,
+      style: const TextStyle(fontWeight: FontWeight.bold),
+    ),
+  );
+}
+
+class _LessonResourceTile extends StatelessWidget {
+  const _LessonResourceTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return AppCard(
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      onTap: onTap,
+      child: AppListTile(
+        leading: AppSurface(
+          padding: const EdgeInsets.all(AppSpacing.sm),
+          color: colorScheme.primaryContainer,
+          borderRadius: AppRadius.borderSm,
+          child: Icon(icon, size: 20, color: colorScheme.onPrimaryContainer),
+        ),
+        title: AppText(title, variant: AppTextVariant.titleSmall),
+        subtitle: AppText(subtitle, variant: AppTextVariant.bodySmall),
+        trailing: Icon(
+          Icons.open_in_new_rounded,
+          size: 18,
+          color: colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
   }
 }

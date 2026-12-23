@@ -83,7 +83,7 @@ class _CourseFormScreenState extends State<CourseFormScreen> {
       }
       _selectedCategoryName = d['category_name']?.toString();
       _selectedLevel = normalizeCourseLevel(d['level']?.toString());
-      _selectedLanguage = d['language']?.toString() ?? 'Tiếng Việt';
+      _selectedLanguage = courseLanguageLabel(d['language']?.toString());
       _priceController.text = d['price']?.toString() ?? '';
       _discountPriceController.text = d['discount_price']?.toString() ?? '';
       _tagsController.text = d['tags']?.toString() ?? '';
