@@ -105,7 +105,7 @@ class _IntroScreenState extends State<IntroScreen> {
             ),
             pages: [
               buildPage(
-                "Chào mừng bạn đến với LearnPro",
+                "Chào mừng bạn đến với MindBridge",
                 "Ứng dụng học tập với hàng trăm khoá học chất lượng, phù hợp với mọi đối tượng.",
                 'assets/images/illustration1.png',
               ),
