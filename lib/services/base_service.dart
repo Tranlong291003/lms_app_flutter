@@ -188,7 +188,16 @@ class BaseService {
           final path = e.requestOptions.path;
           final isAuthEndpoint = _authEndpoints.any(path.contains);
 
-          if (e.response?.statusCode == 401 && !isAuthEndpoint) {
+          final responseData = e.response?.data;
+          // Mật khẩu hiện tại sai là lỗi của biểu mẫu, không phải hết phiên.
+          // Middleware gắn TOKEN_EXPIRED nếu access token thực sự hết hạn.
+          final isWrongCurrentPassword =
+              e.requestOptions.uri.path == '/api/auth/change-password' &&
+              responseData is Map &&
+              responseData['error'] == 'Mật khẩu hiện tại không đúng';
+          if (e.response?.statusCode == 401 &&
+              !isAuthEndpoint &&
+              !isWrongCurrentPassword) {
             // Đánh dấu request đã được phát lại một lần.
             //
             // Cần thiết vì request phát lại vẫn đi qua interceptor này: nếu 401
