@@ -31,6 +31,8 @@ class QuizNavigation extends StatelessWidget {
     final isFirstQuestion = currentQuestionIndex == 0;
     final isLastQuestion = currentQuestionIndex == totalQuestions - 1;
 
+    final canRetryAfterTimeout = isTimeUp && submitFailed && !isSubmitted;
+
     return Container(
       padding: const EdgeInsets.all(0),
       color: Colors.transparent,
@@ -50,47 +52,52 @@ class QuizNavigation extends StatelessWidget {
               ),
             ],
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // Previous button
-              AppButton.label(
-                variant: AppButtonVariant.tonal,
-                size: AppSize.small,
-                onPressed:
-                    isFirstQuestion || isTimeUp || isSubmitted
-                        ? null
-                        : onPrevious,
-                icon: const Icon(Icons.arrow_back),
-                label: 'Câu trước',
-              ),
-              // Question counter
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: AppText(
-                  'Câu ${currentQuestionIndex + 1}/$totalQuestions',
-                  variant: AppTextVariant.titleMedium,
-                  style: const TextStyle(fontWeight: FontWeight.w500),
-                ),
-              ),
-              // Next/Submit button
-              if (isLastQuestion)
-                AppButton.label(
-                  size: AppSize.small,
-                  onPressed:
-                      isSubmitted || (isTimeUp && !submitFailed) ? null : onSubmit,
-                  icon: const Icon(Icons.check),
-                  label: 'Nộp bài',
-                )
-              else
-                AppButton.label(
-                  size: AppSize.small,
-                  onPressed: isTimeUp || isSubmitted ? null : onNext,
-                  icon: const Icon(Icons.arrow_forward),
-                  label: 'Câu tiếp',
-                ),
-            ],
-          ),
+          child:
+              canRetryAfterTimeout
+                  ? AppButton.label(
+                    size: AppSize.small,
+                    fullWidth: true,
+                    onPressed: onSubmit,
+                    icon: const Icon(Icons.check),
+                    label: 'Nộp bài',
+                  )
+                  : Row(
+                    children: [
+                      Expanded(
+                        child: AppButton.label(
+                          variant: AppButtonVariant.tonal,
+                          size: AppSize.small,
+                          onPressed:
+                              isFirstQuestion || isTimeUp || isSubmitted
+                                  ? null
+                                  : onPrevious,
+                          icon: const Icon(Icons.arrow_back),
+                          label: 'Câu trước',
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: AppText(
+                          'Câu ${currentQuestionIndex + 1}/$totalQuestions',
+                          variant: AppTextVariant.titleMedium,
+                          style: const TextStyle(fontWeight: FontWeight.w500),
+                        ),
+                      ),
+                      Expanded(
+                        child: AppButton.label(
+                          size: AppSize.small,
+                          onPressed:
+                              isTimeUp || isSubmitted
+                                  ? null
+                                  : (isLastQuestion ? onSubmit : onNext),
+                          icon: Icon(
+                            isLastQuestion ? Icons.check : Icons.arrow_forward,
+                          ),
+                          label: isLastQuestion ? 'Nộp bài' : 'Câu tiếp',
+                        ),
+                      ),
+                    ],
+                  ),
         ),
       ),
     );

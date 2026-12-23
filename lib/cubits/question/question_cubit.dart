@@ -74,7 +74,7 @@ class QuestionCubit extends Cubit<QuestionState> {
       if (quizInfo != null &&
           quizInfo.questions != null &&
           quizInfo.questions!.isNotEmpty) {
-        final random = quizInfo.questions!..shuffle();
+        final random = List<QuestionModel>.of(quizInfo.questions!)..shuffle();
         final randomQuestions =
             maxQuestions != null && random.length > maxQuestions
                 ? random.take(maxQuestions).toList()
@@ -93,6 +93,7 @@ class QuestionCubit extends Cubit<QuestionState> {
         quizId,
         maxQuestions: maxQuestions,
       );
+      if (isClosed) return;
       emit(
         state.copyWith(
           status: QuestionStatus.loaded,
@@ -230,6 +231,11 @@ class QuestionCubit extends Cubit<QuestionState> {
         state.questions,
         explanation: explanation,
       );
+      if (isClosed) return {'success': false, 'message': 'Đã huỷ'};
+      if (result['success'] != true) {
+        emit(state.copyWith(status: QuestionStatus.loaded));
+        return result;
+      }
       emit(
         state.copyWith(
           status: QuestionStatus.submitted,
@@ -242,7 +248,7 @@ class QuestionCubit extends Cubit<QuestionState> {
       if (isClosed) return {'success': false, 'message': 'Đã huỷ'};
       emit(
         state.copyWith(
-          status: QuestionStatus.error,
+          status: QuestionStatus.loaded,
           errorMessage: e.toString(),
         ),
       );

@@ -62,6 +62,14 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
     _questionCubit = QuestionCubit(questionRepository);
   }
 
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _pageController.dispose();
+    _questionCubit.close();
+    super.dispose();
+  }
+
   Future<void> _initQuiz() async {
     setState(() {
       _isLoading = true;
@@ -108,6 +116,8 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
 
       // Khởi tạo timer nếu có giới hạn thời gian
       if (mounted &&
+          _questionCubit.state.status == QuestionStatus.loaded &&
+          _questionCubit.state.questions.isNotEmpty &&
           widget.quizInfo != null &&
           widget.quizInfo!.timeLimit > 0) {
         _startTimer(widget.quizInfo!.timeLimit);
@@ -127,27 +137,25 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
       _isTimeUp = false;
     });
 
-    // Khởi tạo timer mới
+    // Chốt ngay khi đồng hồ tới 0 để không cho thêm một nhịp trả lời.
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (mounted) {
-        setState(() {
-          if (_remainingSeconds > 0) {
-            _remainingSeconds--;
-          } else {
-            _isTimeUp = true;
-            _timer?.cancel();
-            _autoSubmitQuiz();
-          }
-        });
-      } else {
-        // Nếu widget đã bị dispose thì hủy timer
+      if (!mounted || _questionCubit.state.isQuizSubmitted) {
         timer.cancel();
+        return;
+      }
+      setState(() {
+        _remainingSeconds--;
+        _isTimeUp = _remainingSeconds <= 0;
+      });
+      if (_isTimeUp) {
+        timer.cancel();
+        _autoSubmitQuiz();
       }
     });
   }
 
   void _autoSubmitQuiz() async {
-    if (!_questionCubit.state.isQuizSubmitted && mounted) {
+    if (mounted && !_questionCubit.state.isQuizSubmitted && !_isLoading) {
       setState(() {
         _isTimeUp = true;
       });
@@ -157,6 +165,7 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
   }
 
   Future<void> _submitQuizAuto() async {
+    if (!mounted || _isLoading || _questionCubit.state.isQuizSubmitted) return;
     setState(() {
       _isLoading = true;
       // Xoá cờ thất bại trước mỗi lần thử để không giữ trạng thái cũ.
@@ -190,10 +199,11 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
           _isLoading = false;
         });
         if (result['success'] == true) {
+          _timer?.cancel();
           _showResult();
         } else {
           _showAutoSubmitFailed(
-            result['message'] ?? 'Có lỗi xảy ra khi nộp bài',
+            result['message']?.toString() ?? 'Có lỗi xảy ra khi nộp bài',
           );
         }
       }
@@ -443,69 +453,7 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
             onCancel: () => Navigator.of(context).pop(),
             onSubmit: () async {
               Navigator.of(context).pop();
-
-              setState(() {
-                _isLoading = true;
-                // Xoa co that bai: nguoi dung dang chu dong nop lai.
-                _submitFailed = false;
-              });
-
-              try {
-                final userUid =
-                    context.read<UserBloc>().state is UserLoaded
-                        ? (context.read<UserBloc>().state as UserLoaded)
-                            .user
-                            .uid
-                        : null;
-
-                if (userUid == null) {
-                  throw Exception('Không tìm thấy thông tin người dùng');
-                }
-
-                final Map<String, int?> answers = {};
-                final questions = _questionCubit.state.questions;
-                for (int i = 0; i < questions.length; i++) {
-                  answers[questions[i].questionId.toString()] =
-                      _questionCubit.state.userAnswers[i] >= 0
-                          ? _questionCubit.state.userAnswers[i]
-                          : null;
-                }
-
-                final result = await _questionCubit.submitQuizResult(
-                  widget.quizId,
-                  userUid,
-                  answers,
-                  explanation:
-                      _explanationText.isEmpty ? null : _explanationText,
-                );
-
-                if (mounted) {
-                  setState(() {
-                    _isLoading = false;
-                  });
-
-                  if (result['success'] == true) {
-                    _showResult();
-                  } else {
-                    CustomSnackBar.showError(
-                      context: context,
-                      message:
-                          result['message']?.toString() ??
-                          'Có lỗi xảy ra khi nộp bài',
-                    );
-                  }
-                }
-              } catch (e) {
-                if (mounted) {
-                  setState(() {
-                    _isLoading = false;
-                  });
-                  CustomSnackBar.showError(
-                    context: context,
-                    message: 'Lỗi khi nộp bài. Vui lòng thử lại.',
-                  );
-                }
-              }
+              await _submitQuizAuto();
             },
           ),
     );
@@ -525,15 +473,20 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        if (!mounted) return;
+        if (!mounted || _isLoading) return;
 
-        if (!_questionCubit.state.isQuizSubmitted && !_isTimeUp) {
+        if (!_questionCubit.state.isQuizSubmitted &&
+            (!_isTimeUp || _submitFailed) &&
+            _questionCubit.state.questions.isNotEmpty) {
           final shouldSubmit = await showDialog<bool>(
             context: context,
             barrierDismissible: false,
             builder:
                 (context) => AppAlertDialog(
-                  title: const AppText('Cảnh báo', variant: AppTextVariant.titleLarge),
+                  title: const AppText(
+                    'Cảnh báo',
+                    variant: AppTextVariant.titleLarge,
+                  ),
                   content: const AppText(
                     'Không thể quay lại khi đang làm kiểm tra. Nếu quay lại, hệ thống sẽ tự động nộp bài.',
                   ),
@@ -551,9 +504,9 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
                 ),
           );
           if (shouldSubmit == true) {
-            await _submitQuizAuto();
             if (!mounted) return;
-            Navigator.of(context).pop();
+            // Giữ màn làm bài nếu nộp thất bại, và không tự đóng dialog kết quả.
+            await _submitQuizAuto();
           }
           return;
         }
@@ -570,7 +523,9 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
             actions: [
               if (widget.quizInfo != null &&
                   widget.quizInfo!.timeLimit > 0 &&
-                  !_isTimeUp)
+                  !_isTimeUp &&
+                  !_questionCubit.state.isQuizSubmitted &&
+                  _questionCubit.state.questions.isNotEmpty)
                 Center(
                   child: Padding(
                     padding: const EdgeInsets.only(right: 8),
@@ -589,11 +544,17 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
           ),
           body:
               _isLoading
-                  ? const AppScreenPadding(child: AppLoadingState(child: _QuizQuestionsSkeleton()))
+                  ? const AppScreenPadding(
+                    child: AppLoadingState(child: _QuizQuestionsSkeleton()),
+                  )
                   : BlocBuilder<QuestionCubit, QuestionState>(
                     builder: (context, state) {
                       if (state.status == QuestionStatus.loading) {
-                        return const AppScreenPadding(child: AppLoadingState(child: _QuizQuestionsSkeleton()));
+                        return const AppScreenPadding(
+                          child: AppLoadingState(
+                            child: _QuizQuestionsSkeleton(),
+                          ),
+                        );
                       }
 
                       if (state.status == QuestionStatus.error) {
