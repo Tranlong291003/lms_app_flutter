@@ -177,14 +177,9 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
           isFullScreen
               ? null
               : AppAppBar(
-                title: AppText(
+                title: const AppText(
                   'Chi tiết bài học',
                   variant: AppTextVariant.titleLarge,
-                  style: TextStyle(
-                    color:
-                        isDark ? colorScheme.onSurface : colorScheme.onPrimary,
-                    fontWeight: FontWeight.bold,
-                  ),
                 ),
               ),
       body: BlocProvider.value(

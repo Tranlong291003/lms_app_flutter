@@ -232,7 +232,7 @@ class CourseCard extends StatelessWidget {
             ),
           ),
         ),
-        if (course.discountPrice > 0 && course.price > 0) ...[
+        if (course.hasDiscount) ...[
           const SizedBox(width: AppSpacing.sm),
           Flexible(
             child: AppText(

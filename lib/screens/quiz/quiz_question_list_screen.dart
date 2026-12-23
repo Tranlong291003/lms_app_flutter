@@ -39,7 +39,7 @@ class _QuizQuestionListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppScreen(
-      appBar: const AppAppBar(title: AppText('Danh sách câu hỏi')),
+      appBar: const AppAppBar(title: AppText('Danh sách câu hỏi', variant: AppTextVariant.titleLarge)),
       floatingActionButton: AppFloatingButton(
         onPressed: () => showCreateQuestionDialog(context, quizId),
         tooltip: 'Thêm câu hỏi mới',

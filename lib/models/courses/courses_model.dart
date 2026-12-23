@@ -244,9 +244,12 @@ class Course {
   // Getter kiểm tra miễn phí
   bool get isFree => price == 0;
 
-  // Hàm hiển thị giá
+  /// Chỉ coi là khuyến mãi khi giá giảm thực sự thấp hơn giá gốc.
+  bool get hasDiscount => discountPrice > 0 && discountPrice < price;
+
+  // Hàm hiển thị giá học viên thực trả, khớp với màn chi tiết khoá học.
   String get displayPrice =>
       isFree
           ? 'Miễn phí'
-          : '${price.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]}.')} đ';
+          : '${(hasDiscount ? discountPrice : price).toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]}.')} đ';
 }

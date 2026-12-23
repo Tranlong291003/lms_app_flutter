@@ -171,6 +171,20 @@ void main() {
     );
     expect(failures, isEmpty, reason: failures.join('\n'));
   });
+
+  test('Giá trên thẻ khóa học dùng giá khuyến mãi hợp lệ', () {
+    Course course(int price, int discount) => Course.fromJson({
+      'course_id': 1,
+      'price': price,
+      'discount_price': discount,
+    });
+
+    expect(course(899000, 599000).displayPrice, '599.000 đ');
+    expect(course(899000, 599000).hasDiscount, isTrue);
+    expect(course(899000, 0).displayPrice, '899.000 đ');
+    expect(course(899000, 899000).hasDiscount, isFalse);
+    expect(course(0, 0).displayPrice, 'Miễn phí');
+  });
 }
 
 void _noop() {}

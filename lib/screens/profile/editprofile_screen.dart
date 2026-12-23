@@ -217,7 +217,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             _gender ??=
                 _genderOptions.contains(user.gender)
                     ? user.gender
-                    : _genderOptions.first;
+                    // Không tự gán "Nam" cho hồ sơ chưa rõ giới tính.
+                    : _genderOptions.last;
             _birthdate ??= user.birthdate;
             final avatarUrl =
                 user.avatarUrl.startsWith('http')

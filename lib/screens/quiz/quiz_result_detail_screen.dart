@@ -19,7 +19,7 @@ class QuizResultDetailScreen extends StatelessWidget {
     final resultId = args != null ? asIntOrNull(args['resultId']) : null;
     if (resultId == null) {
       return const AppScreen(
-        appBar: AppAppBar(title: AppText('Kết quả kiểm tra')),
+        appBar: AppAppBar(title: AppText('Kết quả kiểm tra', variant: AppTextVariant.titleLarge)),
         body: Center(child: AppText('Không tìm thấy kết quả.')),
       );
     }
@@ -39,7 +39,7 @@ class _QuizResultDetailView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppScreen(
-      appBar: const AppAppBar(title: AppText('Kết quả kiểm tra')),
+      appBar: const AppAppBar(title: AppText('Kết quả kiểm tra', variant: AppTextVariant.titleLarge)),
       body: BlocBuilder<QuizResultCubit, QuizResultState>(
         builder: (context, state) {
           if (state is QuizResultLoading) {
