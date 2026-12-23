@@ -24,6 +24,7 @@ class LessonDetailCubit extends Cubit<LessonDetailState> {
       print('[LessonDetailCubit] ✅ Đã tải chi tiết bài học thành công');
       print('[LessonDetailCubit] 📝 Lesson title: ${lesson.title}');
 
+      if (isClosed) return;
       emit(
         LessonDetailLoaded(
           lesson: lesson,
@@ -45,7 +46,6 @@ class LessonDetailCubit extends Cubit<LessonDetailState> {
     try {
       print('[LessonDetailCubit] ▶️ Bắt đầu xử lý đánh dấu bài học hoàn thành');
       print('[LessonDetailCubit] 📝 LessonId: $lessonId');
-      print('[LessonDetailCubit] 📝 UserUid: $userUid');
       print('[LessonDetailCubit] 📝 CourseId: $courseId');
 
       if (state is LessonDetailLoaded) {
@@ -57,6 +57,7 @@ class LessonDetailCubit extends Cubit<LessonDetailState> {
         await _lessonRepository.completeLesson(lessonId, userUid, courseId);
         print('[LessonDetailCubit] ✅ Đã gọi repository đánh dấu hoàn thành');
 
+        if (isClosed) return;
         emit(currentState.copyWith(isCompleted: true));
         print('[LessonDetailCubit] ✅ Đã cập nhật state thành hoàn thành');
       } else {

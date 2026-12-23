@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lms/apps/config/api_config.dart';
 import 'package:lms/apps/ui/app_ui.dart';
 import 'package:lms/apps/utils/duration_formatter.dart';
+import 'package:lms/apps/utils/lesson_video_progress.dart';
 import 'package:lms/apps/utils/youtube_video_player.dart';
 import 'package:lms/cubits/lessons/lesson_detail_cubit.dart';
 import 'package:lms/cubits/lessons/lesson_detail_state.dart';
@@ -35,7 +36,6 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
   YoutubePlayerController? _controller;
   String? _currentVideoId;
   bool _hasCompleted = false;
-  bool _isStateLoaded = false;
   late final LessonDetailCubit _lessonDetailCubit;
   String get _userUid => context.read<AuthCubit>().state.userId ?? '';
 
@@ -48,24 +48,12 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
       print('[LessonDetailScreen] 📝 CourseId từ tham số: ${widget.courseId}');
     }
     _lessonDetailCubit = LessonDetailCubit();
-    _lessonDetailCubit.stream.listen(_onStateChanged);
     _loadLessonDetail();
   }
 
-  void _onStateChanged(LessonDetailState state) {
-    print('[LessonDetailScreen] 📝 State changed: $state');
-    if (state is LessonDetailLoaded) {
-      setState(() {
-        _isStateLoaded = true;
-      });
-    } else {
-      setState(() {
-        _isStateLoaded = false;
-      });
-    }
-  }
-
   void _loadLessonDetail() async {
+    // Tải lại sau lỗi đồng bộ phải cho phép gửi lại tiến độ chưa được lưu.
+    _hasCompleted = false;
     print('[LessonDetailScreen] ▶️ Bắt đầu tải chi tiết bài học');
     await _lessonDetailCubit.loadLessonDetail(
       widget.lessonId,
@@ -98,49 +86,38 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
   }
 
   void _videoListener() {
-    if (_controller == null || !_isStateLoaded) return;
-
-    final duration = _controller!.metadata.duration.inSeconds;
-    final currentPosition = _controller!.value.position.inSeconds;
-    final progress = (currentPosition / duration * 100).toStringAsFixed(1);
-
-    // In ra tiến độ video mỗi 10%
-    if (currentPosition % (duration / 10).round() < 1) {
-      print('[LessonDetailScreen] 📊 Tiến độ video: $progress%');
-      print(
-        '[LessonDetailScreen] 📝 Thời gian hiện tại: $currentPosition giây',
-      );
-      print('[LessonDetailScreen] 📝 Tổng thời gian: $duration giây');
+    final controller = _controller;
+    final state = _lessonDetailCubit.state;
+    if (!mounted ||
+        controller == null ||
+        _hasCompleted ||
+        state is! LessonDetailLoaded ||
+        state.isCompleted) {
+      return;
     }
 
-    // Nếu video đã phát được 90% và chưa đánh dấu hoàn thành
-    if (currentPosition >= duration * 0.9 && !_hasCompleted) {
-      print('[LessonDetailScreen] 🎯 Video đã phát được $progress%');
-      print('[LessonDetailScreen] 📝 Bắt đầu đánh dấu hoàn thành');
-      print('[LessonDetailScreen] 📝 LessonId: ${widget.lessonId}');
-      print('[LessonDetailScreen] 📝 UserUid: $_userUid');
-
-      // Kiểm tra state trước khi gọi completeLesson
-      final state = _lessonDetailCubit.state;
-      if (state is LessonDetailLoaded) {
-        print('[LessonDetailScreen] ✅ State hợp lệ, đang đánh dấu hoàn thành');
-
-        // Lấy courseId từ lesson
-        final courseId = state.lesson.courseId;
-        print('[LessonDetailScreen] 📝 CourseId từ lesson: $courseId');
-
-        _hasCompleted = true;
-        _lessonDetailCubit.completeLesson(widget.lessonId, _userUid, courseId);
-      } else {
-        print('[LessonDetailScreen] ⚠️ State không hợp lệ: $state');
-        print('[LessonDetailScreen] ⚠️ Không thể đánh dấu hoàn thành');
-      }
+    // Trình phát báo thời lượng 0 trong lúc tải metadata; chưa thể tính tiến độ.
+    if (!hasReachedLessonCompletion(
+      position: controller.value.position,
+      duration: controller.metadata.duration,
+    )) {
+      return;
     }
+
+    final userUid = _userUid;
+    if (userUid.isEmpty) return;
+    _hasCompleted = true;
+    _lessonDetailCubit.completeLesson(
+      widget.lessonId,
+      userUid,
+      state.lesson.courseId,
+    );
   }
 
   void enterFullScreen() {
     setState(() => isFullScreen = true);
     Future.delayed(Duration.zero, () {
+      if (!mounted) return;
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
       SystemChrome.setPreferredOrientations([
         DeviceOrientation.landscapeLeft,
@@ -152,6 +129,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
   void exitFullScreen() {
     setState(() => isFullScreen = false);
     Future.delayed(Duration.zero, () {
+      if (!mounted) return;
       SystemChrome.setEnabledSystemUIMode(
         SystemUiMode.manual,
         overlays: [SystemUiOverlay.top, SystemUiOverlay.bottom],
@@ -196,14 +174,12 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
             print('[LessonDetailScreen] 📝 Current state: $state');
 
             if (state is LessonDetailLoading) {
-              _isStateLoaded = false;
               return const AppScreenPadding(
                 child: AppLoadingState(variant: AppLoadingVariant.courseDetail),
               );
             }
 
             if (state is LessonDetailError) {
-              _isStateLoaded = false;
               return AppErrorState(
                 title: 'Không thể tải bài học',
                 message: state.message,
@@ -212,7 +188,6 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
             }
 
             if (state is LessonDetailLoaded) {
-              _isStateLoaded = true;
               final lesson = state.lesson;
               print('[LessonDetailScreen] 📝 Loaded lesson: ${lesson.title}');
 
